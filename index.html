@@ -283,6 +283,25 @@ button:active { transform: scale(.97); }
 .area-card.grammar { background: var(--gram-bg); color: var(--gram-tx); }
 .area-card.reading { background: var(--read-bg); color: var(--read-tx); }
 .area-card.active { border-color: currentColor; box-shadow: 0 10px 20px rgba(74,63,130,.16); transform: translateY(-1px); }
+/* 4단계 하루 미션 체크: 카드 우측 상단 ✅ / 미완료 ○ */
+.area-card { position: relative; }
+.mission-tick {
+  position: absolute; top: 5px; right: 5px; width: 18px; height: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; line-height: 1; font-weight: 800; color: currentColor; opacity: .30;
+}
+.mission-tick.on { opacity: 1; font-size: 15px; filter: drop-shadow(0 2px 4px rgba(21,128,61,.28)); }
+.area-card.mission-done { box-shadow: inset 0 0 0 2px var(--green), 0 6px 14px rgba(21,128,61,.16); }
+.area-card.mission-done.active { box-shadow: inset 0 0 0 2px var(--green), 0 10px 20px rgba(74,63,130,.16); }
+.mission-badge { font-weight: 800; }
+.mission-banner {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  margin: 0 0 8px; padding: 11px 14px; border-radius: 18px; text-align: center;
+  background: linear-gradient(135deg, var(--green-bg) 0%, var(--amber-bg) 100%);
+  border: 1.5px solid var(--green); color: var(--green);
+}
+.mission-banner-main { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.mission-banner-sub { font-size: 11.5px; font-weight: 700; color: var(--quiet); }
 
 /* Tablet split layout for Solve workspace */
 .workspace {
@@ -357,7 +376,13 @@ button:active { transform: scale(.97); }
   font-size: 13.5px; line-height: 1.6; color: var(--text);
 }
 .tip-box strong { font-weight: 800; color: var(--read-tx); margin-right: 2px; }
-#q-trans-box { white-space: pre-line; }
+.tip-box .tip-head { font-weight: 800; color: var(--read-tx); margin-bottom: 6px; font-size: 13.5px; }
+.tip-box .tip-sec { margin: 0 0 8px; }
+.tip-box .tip-sec:last-of-type { margin-bottom: 0; }
+.tip-box .tip-ko { margin: 3px 0 0; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.66); color: var(--text); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .tip-box .tip-ko { background: rgba(255,255,255,.08); } }
+.tip-box .tip-step { margin: 3px 0; }
+.tip-box .tip-spoiler { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--read-line); font-size: 12px; font-weight: 700; color: var(--quiet); }
 .opt {
   width: 100%; min-height: 48px; padding: 10px 12px; border-radius: var(--r-part);
   background: var(--fill); text-align: left; font-size: 14px; line-height: 1.45;
@@ -762,10 +787,17 @@ canvas#pad {
   <section id="view-solve">
     <div class="card" style="padding:14px;">
       <div class="card-h" style="margin-bottom:8px;">
-        <h2 class="card-title">필수단어 · 단어 · 문법 · 독해</h2>
-        <span class="tag" id="course-progress-label">단어 · 기초 0/4</span>
+        <h2 class="card-title">필수단어 › 단어활용 › 문법 › 독해</h2>
+        <div class="tag-row">
+          <span class="tag mission-badge" id="mission-badge" aria-live="polite">하루 미션 0/4</span>
+          <span class="tag" id="course-progress-label">단어활용 · 기초 0/4</span>
+        </div>
       </div>
       <div class="areas" id="area-cards"></div>
+      <div class="mission-banner hidden" id="mission-banner" role="status" aria-live="polite">
+        <p class="mission-banner-main" style="margin:0;">🎉 오늘 하루 미션 완료! (4/4)</p>
+        <p class="mission-banner-sub" id="mission-banner-sub" style="margin:0;"></p>
+      </div>
       <div class="chips hidden" id="level-chips" style="margin-bottom:8px;"></div>
       <p class="caption mb-8 hidden" id="course-desc"></p>
       <div class="bar-track hidden"><div class="bar-fill" id="course-prog-fill" style="width:0%"></div></div>
@@ -808,18 +840,13 @@ canvas#pad {
           <input class="field mb-8" id="q-write-input" type="text" placeholder="답을 입력하고 채점하세요" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
 
-        <div class="btn-row mt-8">
-          <button class="btn sm" id="q-ai-btn" style="background:linear-gradient(135deg,#0EA5E9,#10B981);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(16,185,129,.28);">✨ AI 풀이 보기</button>
-          <button class="btn sm" id="q-toggle-btn">해석팁</button>
-          <button class="btn sm" id="q-trans-btn">해석 보기</button>
+        <div class="btn-row mt-8" id="q-action-row">
           <button class="btn sm" id="q-hint-btn">힌트 1/3</button>
-          <button class="btn sm" id="q-reveal-btn">정답 보기</button>
+          <button class="btn sm" id="q-toggle-btn">해석팁</button>
+          <button class="btn sm reveal-orange" id="q-reveal-btn" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(249,115,22,.28);">정답 보기</button>
           <button class="btn sm" id="q-prev-btn">이전</button>
           <button class="btn sm" id="q-next-btn">다음</button>
         </div>
-
-        <div class="feedback hidden" id="q-ai-box" style="background:linear-gradient(135deg,rgba(14,165,233,.08),rgba(16,185,129,.09));border:1px solid rgba(16,185,129,.25);"></div>
-        <div class="feedback hidden" id="q-trans-box"></div>
         <button class="btn primary mt-8 hidden" style="width:100%;" id="q-write-submit">답 제출 · 채점</button>
 
         <div class="feedback hidden" id="q-hint" style="color:var(--amber);"></div>
@@ -1141,7 +1168,7 @@ canvas#pad {
       <div class="chips mb-8" id="rep-filter">
         <button class="chip active" data-rf="all">전체</button>
         <button class="chip" data-rf="blocked">막힘(×) 있음</button>
-        <button class="chip" data-rf="word">단어</button>
+        <button class="chip" data-rf="word">단어활용</button>
         <button class="chip" data-rf="grammar">문법</button>
         <button class="chip" data-rf="reading">독해</button>
       </div>
@@ -1205,13 +1232,13 @@ canvas#pad {
     csat: "2029 수능 트랙 · 영어Ⅰ·Ⅱ"
   };
   const TRACK_HERO = {
-    school: "단어·문법·독해 × 3난이도 · 서술형까지",
-    csat: "단어·문법·독해 × 3난이도 · 90점 컷"
+    school: "단어활용·문법·독해 × 3난이도 · 서술형까지",
+    csat: "단어활용·문법·독해 × 3난이도 · 90점 컷"
   };
   const SCOPE_SCHOOL = "내신_고1공통";
   const SCOPE_CSAT = "2029대입_필수";
-  const AREAS = [["word", "단어"], ["grammar", "문법"], ["reading", "독해"]];
-  const AREA_NAME = { word: "단어", grammar: "문법", reading: "독해" };
+  const AREAS = [["word", "단어활용"], ["grammar", "문법"], ["reading", "독해"]];
+  const AREA_NAME = { word: "단어활용", grammar: "문법", reading: "독해" };
   const LEVELS = [[1, "기초"], [2, "중급"], [3, "심화"]];
   const LEVEL_NAME = { 1: "기초", 2: "중급", 3: "심화" };
   const COURSE_DESC = {
@@ -1231,7 +1258,7 @@ canvas#pad {
   const QUESTIONS = [
     // ================= 단어활용 · 기초 (Lv.1) : 핵심 다의어 · 쉬운 기초 문장 활용 =================
     {
-      id: "w11", area: "word", level: 1, day: 1, label: "다의어 address", cat: "단어 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w11", area: "word", level: 1, day: 1, label: "다의어 address", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "The school decided to ______ the problem of late arrivals by changing the bus route. (단어힌트: 다루다, 해결하다)",
@@ -1251,7 +1278,7 @@ canvas#pad {
       padGuide: "tip: a-d-d-r-e-s-s를 한 글자씩 끊어 태블릿에 써 보세요."
     },
     {
-      id: "w12", area: "word", level: 1, day: 2, label: "다의어 account", cat: "단어 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w12", area: "word", level: 1, day: 2, label: "다의어 account", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 문맥에 맞는 어형으로 입력하세요.",
       body: "Listening ______ for about 17 questions on the English test. (단어힌트: 차지하다, 설명하다)",
@@ -1271,7 +1298,7 @@ canvas#pad {
       padGuide: "tip: account for 덩어리로 쓰고 for에 동그라미!"
     },
     {
-      id: "w13", area: "word", level: 1, day: 3, label: "다의어 article", cat: "단어 · 다의어·어형", unit: "어휘", type: "write",
+      id: "w13", area: "word", level: 1, day: 3, label: "다의어 article", cat: "단어활용 · 다의어·어형", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "She read two short ______ about climate change. (단어힌트: 기사)",
@@ -1291,7 +1318,7 @@ canvas#pad {
       padGuide: "tip: article → articles 어형 변화를 직접 써 보세요!"
     },
     {
-      id: "w14", area: "word", level: 1, day: 4, label: "다의어 release", cat: "단어 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w14", area: "word", level: 1, day: 4, label: "다의어 release", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Regular practice can ______ stress before an exam. (단어힌트: 방출하다, 풀다)",
@@ -1311,7 +1338,7 @@ canvas#pad {
       padGuide: "tip: re-lease 나눠 쓰고 ‘풀어주다’ 이미지 붙이기!"
     },
     {
-      id: "w15", area: "word", level: 1, day: 1, label: "기초 활용 practice", cat: "단어 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w15", area: "word", level: 1, day: 1, label: "기초 활용 practice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "You need a lot of ______ to play the piano well. (단어힌트: 연습)",
@@ -1331,7 +1358,7 @@ canvas#pad {
       padGuide: "tip: p-r-a-c-t-i-c-e 한 글자씩 끊어 써 보세요."
     },
     {
-      id: "w16", area: "word", level: 1, day: 1, label: "기초 활용 notice", cat: "단어 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w16", area: "word", level: 1, day: 1, label: "기초 활용 notice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "I didn’t ______ the new sign on the door. (단어힌트: 알아차리다)",
@@ -1351,7 +1378,7 @@ canvas#pad {
       padGuide: "tip: n-o-t-i-c-e, ti는 한 덩어리로 써 보세요."
     },
     {
-      id: "w17", area: "word", level: 1, day: 3, label: "기초 활용 allow", cat: "단어 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w17", area: "word", level: 1, day: 3, label: "기초 활용 allow", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "My parents ______ me to go out on Saturdays. (단어힌트: 허락하다)",
@@ -1371,9 +1398,9 @@ canvas#pad {
       padGuide: "tip: allow A to V 틀에 동그라미! l 두 개 확인."
     },
 
-    // ================= 단어 · 중급 (Lv.2) : 파생어 · 어형 변화 쓰기 =================
+    // ================= 단어활용 · 중급 (Lv.2) : 파생어 · 어형 변화 쓰기 =================
     {
-      id: "w21", area: "word", level: 2, day: 1, label: "파생어 admission", cat: "단어 · 파생어 쓰기", unit: "어휘", type: "write",
+      id: "w21", area: "word", level: 2, day: 1, label: "파생어 admission", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "The museum offers free ______ to high school students on weekends. (단어힌트: 입장, 입장료)",
@@ -1393,7 +1420,7 @@ canvas#pad {
       padGuide: "tip: ad-mis-sion 3덩어리로 써 보세요!"
     },
     {
-      id: "w22", area: "word", level: 2, day: 2, label: "어형 efficient", cat: "단어 · 어형 변화", unit: "어휘", type: "write",
+      id: "w22", area: "word", level: 2, day: 2, label: "어형 efficient", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Working in pairs is often more ______ than studying alone, because partners catch each other’s mistakes. (단어힌트: 효율적인)",
@@ -1413,7 +1440,7 @@ canvas#pad {
       padGuide: "tip: ef-fi-cient 나눠 쓰고 ‘효율’ 이미지 그리기!"
     },
     {
-      id: "w23", area: "word", level: 2, day: 3, label: "파생어 considerate", cat: "단어 · 파생어 쓰기", unit: "어휘", type: "write",
+      id: "w23", area: "word", level: 2, day: 3, label: "파생어 considerate", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "It was very ______ of her to wait for the new student. (단어힌트: 사려 깊은, 배려하는)",
@@ -1433,7 +1460,7 @@ canvas#pad {
       padGuide: "tip: con·sid·er·ate 4덩어리로 써 보세요!"
     },
     {
-      id: "w24", area: "word", level: 2, day: 4, label: "어형 recommends", cat: "단어 · 어형 변화", unit: "어휘", type: "write",
+      id: "w24", area: "word", level: 2, day: 4, label: "어형 recommends", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "문맥에 맞는 어형(시제·수일치)으로 빈칸을 채워 영작하세요.",
       body: "The teacher ______ this book to anyone who wants to improve their writing skills. (단어힌트: 추천하다)",
@@ -1453,9 +1480,9 @@ canvas#pad {
       padGuide: "tip: recommend에 밑줄, 주어 teacher에 ○!"
     },
 
-    // ================= 단어 · 심화 (Lv.3) : 문맥 collocation · 서술형 영작 어휘 =================
+    // ================= 단어활용 · 심화 (Lv.3) : 문맥 collocation · 서술형 영작 어휘 =================
     {
-      id: "w31", area: "word", level: 3, day: 1, label: "collocation contribute to", cat: "단어 · 문맥 collocation", unit: "어휘", type: "write",
+      id: "w31", area: "word", level: 3, day: 1, label: "collocation contribute to", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Small daily habits ______ more to health than occasional intense exercise. (단어힌트: 기여하다)",
@@ -1475,7 +1502,7 @@ canvas#pad {
       padGuide: "tip: con-tri-bute 나눠 쓰고 to는 동그라미!"
     },
     {
-      id: "w32", area: "word", level: 3, day: 2, label: "collocation opportunity", cat: "단어 · 문맥 collocation", unit: "어휘", type: "write",
+      id: "w32", area: "word", level: 3, day: 2, label: "collocation opportunity", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Studying abroad gave her the ______ to practice English every day. (단어힌트: 기회)",
@@ -1495,7 +1522,7 @@ canvas#pad {
       padGuide: "tip: op-por-tu-ni-ty 4덩어리로!"
     },
     {
-      id: "w33", area: "word", level: 3, day: 3, label: "영작 free admission", cat: "단어 · 서술형 영작", unit: "서술형", type: "write",
+      id: "w33", area: "word", level: 3, day: 3, label: "영작 free admission", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write",
       scope: [SCOPE_SCHOOL], purpose: "서술형_대비",
       prompt: "다음 우리말을 [조건]에 맞게 영작하세요. 태블릿에 먼저 써 본 뒤 입력하세요.",
       body: "‘그 박물관은 주말마다 학생들에게 무료 입장을 제공한다.’ [조건: offer A to B · ‘무료 입장’ = free admission · ‘주말마다’ = every weekend]",
@@ -1521,7 +1548,7 @@ canvas#pad {
       padGuide: "tip: offer A to B를 상자로 묶고 4요소 체크!"
     },
     {
-      id: "w34", area: "word", level: 3, day: 4, label: "영작 release stress", cat: "단어 · 서술형 영작", unit: "서술형", type: "write",
+      id: "w34", area: "word", level: 3, day: 4, label: "영작 release stress", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write",
       scope: [SCOPE_SCHOOL], purpose: "서술형_대비",
       prompt: "다음 우리말을 [조건]에 맞게 영작하세요. 태블릿에 먼저 써 본 뒤 입력하세요.",
       body: "‘규칙적인 연습은 시험 전에 스트레스를 푸는 데 도움이 된다.’ [조건: help (to) V · ‘스트레스를 풀다’ = release stress · ‘시험 전에’ = before an exam]",
@@ -2150,7 +2177,7 @@ canvas#pad {
     tabName = name;
     ["solve", "vcheck", "vocab", "curri", "report"].forEach(t => document.getElementById("view-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    if (name === "solve") { resizeCanvas(); loadPadForCurrent(); }
+    if (name === "solve") { resizeCanvas(); loadPadForCurrent(); renderCourseBar(); }
     if (name === "vcheck") renderVCheck();
     if (name === "vocab") renderWord();
     if (name === "curri") renderCurri();
@@ -2449,11 +2476,65 @@ canvas#pad {
 
   // ===== 영역·난이도·Day 선택 / 문항 픽커 =====
   const AREA_PIC = { word: "notebook", grammar: "highlighters", reading: "books-headphones" };
+  // ===== 4단계 하루 미션 체크: ① 필수단어 30/30 ② 단어활용 15/15 ③ 문법 10/10 ④ 독해 10/10 =====
+  const MISSION_STEPS = [
+    { key: "vcheck", name: "필수단어", goal: 30 },
+    { key: "word", name: "단어활용", goal: 15 },
+    { key: "grammar", name: "문법", goal: 10 },
+    { key: "reading", name: "독해", goal: 10 }
+  ];
+  const missionProgress = () => {
+    let vcDone = 0;
+    ["1", "2", "3"].forEach(s => { vcDone += vcStageStat(s).answered; });
+    const areaDone = (k) => QUESTIONS.filter(q => q.area === k && !!lsGet("j3_q_" + q.id, null)).length;
+    const raw = { vcheck: vcDone, word: areaDone("word"), grammar: areaDone("grammar"), reading: areaDone("reading") };
+    const out = {};
+    MISSION_STEPS.forEach(st => {
+      const done = Math.min(raw[st.key], st.goal);
+      out[st.key] = { done, goal: st.goal, ok: raw[st.key] >= st.goal, left: Math.max(0, st.goal - raw[st.key]) };
+    });
+    return out;
+  };
+  const missionDoneCount = (mp) => MISSION_STEPS.filter(st => mp[st.key].ok).length;
+  // 미션 배지(하루 미션 N/4) + 4/4 축하 배너 + localStorage 일차 완료 기록(j3_mission_done_{YYYY-MM-DD})
+  const renderMissionStatus = () => {
+    const mp = missionProgress();
+    const n = missionDoneCount(mp);
+    const badge = document.getElementById("mission-badge");
+    if (badge) {
+      badge.textContent = `하루 미션 ${n}/4`;
+      badge.classList.toggle("good", n === 4);
+      badge.classList.toggle("p1", n > 0 && n < 4);
+    }
+    const banner = document.getElementById("mission-banner");
+    if (banner) {
+      const allDone = n === 4;
+      banner.classList.toggle("hidden", !allDone);
+      const sub = document.getElementById("mission-banner-sub");
+      if (allDone) {
+        const date = todayStr();
+        const storeKey = "j3_mission_done_" + date;
+        let rec = lsGet(storeKey, null);
+        if (!rec || typeof rec !== "object" || !rec.done) {
+          rec = { done: true, date, at: new Date().toISOString(), steps: { vcheck: mp.vcheck.done, word: mp.word.done, grammar: mp.grammar.done, reading: mp.reading.done } };
+          lsSet(storeKey, rec);
+        }
+        if (sub) sub.textContent = `완료 기록 저장됨 · ${rec.date || date}`;
+      } else if (sub) {
+        sub.textContent = "";
+      }
+    }
+    return mp;
+  };
+  const missionTickHTML = (on) => `<span class="mission-tick ${on ? "on" : ""}" aria-hidden="true">${on ? "✅" : "○"}</span>`;
   const renderCourseBar = () => {
     const ac = document.getElementById("area-cards");
+    const mp = missionProgress();
     let vcDone = 0;
     ["1","2","3"].forEach(s => { vcDone += vcStageStat(s).answered; });
-    const vcCard = `<button class="area-card vcheck" id="go-vcheck-card" aria-label="필수단어 테스트 바로가기 ${vcDone} of 30">
+    const vOk = mp.vcheck.ok;
+    const vcCard = `<button class="area-card vcheck ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 테스트 바로가기 ${vcDone} of 30${vOk ? " · 미션 완료" : ""}">
+      ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
       <span class="area-name">필수단어</span>
       <span class="area-sub">${vcDone}/30 오늘 목표</span>
@@ -2462,12 +2543,15 @@ canvas#pad {
       const all = QUESTIONS.filter(q => q.area === k);
       const dn = all.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
       const act = pickMode === "course" && area === k;
-      return `<button class="area-card ${k} ${act ? "active" : ""}" data-area="${k}" aria-label="${n} 영역 ${dn} of ${all.length}">
+      const mOk = !!(mp[k] && mp[k].ok);
+      return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""}" data-area="${k}" aria-label="${n} 영역 ${dn} of ${all.length}${mOk ? " · 미션 완료" : ""}">
+        ${missionTickHTML(mOk)}
         <img src="assets/${AREA_PIC[k]}.png" alt="">
         <span class="area-name">${n}</span>
         <span class="area-sub">${dn}/${all.length} 완료</span>
       </button>`;
     }).join("");
+    renderMissionStatus();
     const vcBtn = document.getElementById("go-vcheck-card");
     if (vcBtn) vcBtn.addEventListener("click", () => showTab("vcheck"));
     ac.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => {
@@ -2553,8 +2637,14 @@ canvas#pad {
     document.getElementById("q-toggle-btn").textContent = showAlt ? "해석팁 숨기기" : "해석팁";
     const tipEl = document.getElementById("q-tip-box");
     if (tipEl) {
-      if (showAlt && q.tip) {
-        tipEl.innerHTML = `<strong>💡 독해 팁:</strong> ${esc(q.tip)}`;
+      if (showAlt) {
+        const koHtml = q.ko ? `<div class="tip-sec"><strong>📖 문장 해석</strong><p class="tip-ko">${esc(q.ko)}</p></div>` : "";
+        const tipHtml = q.tip ? `<div class="tip-sec"><strong>💡 독해·풀이 팁</strong>: ${esc(q.tip)}</div>` : "";
+        const stepsHtml = (q.steps || []).map((st, i) => `<div class="tip-step"><strong>${i + 1}단계 · ${esc(STEPS[i] || "")}</strong>: ${esc(st)}</div>`).join("");
+        tipEl.innerHTML = `<div class="tip-head">📖 문장 해석 · 💡 독해팁 · ✨ AI 핵심 풀이</div>`
+          + koHtml + tipHtml
+          + (stepsHtml ? `<div class="tip-sec"><strong>✨ AI 핵심 풀이</strong>${stepsHtml}</div>` : "")
+          + `<div class="tip-spoiler">최종 정답과 해설은 <b>정답 보기</b> 버튼에서 확인해요.</div>`;
         tipEl.classList.remove("hidden");
       } else {
         tipEl.classList.add("hidden");
@@ -2587,14 +2677,6 @@ canvas#pad {
     document.getElementById("q-toggle-btn").textContent = "해석팁";
     const tipEl = document.getElementById("q-tip-box");
     if (tipEl) { tipEl.classList.add("hidden"); tipEl.innerHTML = ""; }
-    const tb = document.getElementById("q-trans-box");
-    if (tb) { tb.classList.add("hidden"); tb.textContent = ""; }
-    const tbtn = document.getElementById("q-trans-btn");
-    if (tbtn) tbtn.textContent = "해석 보기";
-    const ab = document.getElementById("q-ai-box");
-    if (ab) { ab.classList.add("hidden"); ab.innerHTML = ""; }
-    const abtn = document.getElementById("q-ai-btn");
-    if (abtn) abtn.textContent = "✨ AI 풀이 보기";
 
     document.getElementById("q-hint").classList.add("hidden");
     document.getElementById("q-hint").innerHTML = "";
@@ -2731,45 +2813,6 @@ canvas#pad {
     showAlt = !showAlt;
     applyAlt();
   });
-  const aiBtn = document.getElementById("q-ai-btn");
-  if (aiBtn) {
-    aiBtn.addEventListener("click", () => {
-      const ab = document.getElementById("q-ai-box");
-      if (!ab) return;
-      const open = ab.classList.contains("hidden");
-      if (open) {
-        const q = curQ();
-        const stepsHtml = (q.steps || []).map((st, i) => `<div style="margin:3px 0;"><strong>${i + 1}단계 · ${esc(STEPS[i] || "")}</strong>: ${esc(st)}</div>`).join("");
-        const ansTxt = q.type === "mcq" ? `${q.ans + 1}번 (${q.opts[q.ans]})` : q.ans;
-        ab.innerHTML = `<div style="font-weight:800;color:#0F766E;margin-bottom:6px;">✨ 한눈에 보는 핵심 AI 풀이</div>`
-          + (q.tip ? `<div style="margin-bottom:6px;"><strong>💡 핵심 독해·풀이 팁</strong>: ${esc(q.tip)}</div>` : "")
-          + (stepsHtml ? `<div style="margin-bottom:6px;">${stepsHtml}</div>` : "")
-          + `<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(16,185,129,.22);"><strong>정답</strong>: ${esc(ansTxt)} · ${esc(q.exp || "")}</div>`;
-        ab.classList.remove("hidden");
-        aiBtn.textContent = "✨ AI 풀이 닫기";
-      } else {
-        ab.classList.add("hidden");
-        aiBtn.textContent = "✨ AI 풀이 보기";
-      }
-    });
-  }
-  const transBtn = document.getElementById("q-trans-btn");
-  if (transBtn) {
-    transBtn.addEventListener("click", () => {
-      const tb = document.getElementById("q-trans-box");
-      if (!tb) return;
-      const open = tb.classList.contains("hidden");
-      if (open) {
-        const q = curQ();
-        tb.textContent = "문장 해석: " + (q.ko || "");
-        tb.classList.remove("hidden");
-        transBtn.textContent = "해석 숨기기";
-      } else {
-        tb.classList.add("hidden");
-        transBtn.textContent = "해석 보기";
-      }
-    });
-  }
   document.getElementById("q-hint-btn").addEventListener("click", () => {
     const q = curQ();
     const hs = (q.hints && q.hints.length === 3) ? q.hints : [q.hint, q.hint, q.hint];
@@ -3103,9 +3146,10 @@ canvas#pad {
   const vcStageOf = (id) => { const w = WORDS.find(x => x.id === id); return w ? w.stage : 1; };
   const vcStageStat = (s) => {
     const d = vcLoad();
-    const rec = (d.stages && d.stages[String(s)]) || {};
+    const sn = Number(s);
+    const rec = (d.stages && d.stages[String(sn)]) || {};
     const res = (rec.results && typeof rec.results === "object") ? rec.results : {};
-    const pool = WORDS.filter(w => w.stage === s);
+    const pool = WORDS.filter(w => w.stage === sn);
     let right = 0, wrong = 0, answered = 0;
     pool.forEach(w => {
       if (Object.prototype.hasOwnProperty.call(res, w.id)) {
@@ -3201,6 +3245,7 @@ canvas#pad {
     const ok = i === vcAnswer;
     if (!ok) vcWrong.push(w.id);
     vcSaveResult(w.id, ok);
+    renderMissionStatus();
     const optsEl = document.getElementById("vc-opts");
     optsEl.querySelectorAll(".opt").forEach((x, xi) => {
       x.disabled = true;
