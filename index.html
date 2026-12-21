@@ -2747,7 +2747,7 @@ canvas#pad {
   };
   const enterVCheckScreen = () => {
     if (yrActive) renderYReview();
-    else if (!yrDoneToday() && !vcheckResumeInfo()) yrShowIntro();   // 첫날이든 다음날이든 3초컷 리뷰를 먼저(리뷰 스타트 버튼)
+    else if (yrYesterdayWords().length > 0 && !yrDoneToday() && !vcheckResumeInfo()) yrShowIntro();   // 1일차(전날 기록 없음)에는 3초컷 없이 바로 단어테스트 직행!
     else { hideYReviewCard(); renderVCheck(); }
     renderYReviewTop();
   };
