@@ -752,6 +752,44 @@ canvas#pad {
 .wl-sum-v { margin: 5px 0 2px; font-family: Hahmlet, Pretendard, serif; font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.15; word-break: keep-all; }
 .wl-sum-v.none { color: var(--quiet); }
 .wl-sum-s { margin: 0; font-size: 10px; font-weight: 600; color: var(--quiet); line-height: 1.35; word-break: keep-all; }
+
+/* ===== v2.0 : 독해 통합 세트 · 문법 23탭 목차 · 연결 단어 칩 · 복습 큐 · 메인 CTA ===== */
+.cta-main { width: 100%; min-height: 54px; padding: 12px 16px; border: 0; border-radius: 18px; background: var(--primary-grad); color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.2px; box-shadow: var(--shadow-lift); cursor: pointer; }
+.cta-main:active { transform: translateY(1px); }
+.iset-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.iset-step { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.iset-gram { background: var(--fill); border-radius: var(--r-part); padding: 10px 12px; margin: 8px 0; font-size: 13px; line-height: 1.55; }
+.iset-gram .iset-rule { font-weight: 800; margin: 0 0 6px; }
+.iset-gram .iset-ox { margin: 6px 0 0; }
+.iset-gram .iset-o { color: var(--green); }
+.iset-gram .iset-x { color: var(--red); }
+.iset-word { background: var(--fill); border-radius: var(--r-part); padding: 10px 12px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.55; }
+.iset-word b { font-size: 14px; }
+.iset-tip { background: var(--fill); border-radius: var(--r-part); padding: 10px 12px; font-size: 13px; line-height: 1.6; }
+.w-link-chip { font-size: 11.5px; padding: 5px 9px; }
+.g-toc-level { margin: 10px 0 4px; font-size: 12px; font-weight: 800; color: var(--quiet); }
+.g-toc-row { width: 100%; text-align: left; }
+.g-toc-row.open { box-shadow: inset 0 0 0 2px var(--plum); }
+.g-toc-detail { margin-top: 10px; background: var(--fill); border-radius: var(--r-part); padding: 12px; }
+.g-toc-block { margin-top: 10px; }
+.g-toc-block .fb-title { margin: 0 0 4px; }
+.g-ox-good { color: var(--green); font-weight: 700; margin: 4px 0; }
+.g-ox-bad { color: var(--red); font-weight: 700; margin: 4px 0; }
+.g-quiz-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.g-quiz-opt { min-height: 44px; padding: 8px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--text); }
+.g-quiz-opt.correct { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+.g-quiz-opt.wrong { background: var(--red-bg); color: var(--red); border-color: var(--red); }
+.g-toc-list { display: flex; flex-direction: column; gap: 6px; }
+
+/* ===== ⚡ 3초컷 리뷰 (전날 단어 초고속 플래시 리뷰) ===== */
+.yr-bar { height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; margin: 10px 0 12px; }
+.yr-bar-fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #8B5FD6 0%, #F59E0B 100%); }
+.yr-stage { text-align: center; padding: 6px 0 2px; }
+.yr-stage .word-big { margin: 0; }
+.yr-pos { margin: 0 0 4px; }
+.yr-mean { font-size: 20px; font-weight: 800; color: var(--text); margin: 4px 0 2px; line-height: 1.35; }
+#yr-poly { font-size: 13px; font-weight: 600; color: var(--quiet); }
+.yr-reveal { text-align: center; padding: 8px 4px; border-radius: var(--r-part); background: var(--fill); }
 </style>
 </head>
 <body>
@@ -828,6 +866,11 @@ canvas#pad {
 
   <!-- TAB 1: TABLET SOLVE WORKSPACE -->
   <section id="view-solve">
+    <div class="card" id="hero-cta-card" style="padding:12px 14px;">
+      <button class="cta-main" id="hero-cta-btn" type="button">🚀 학습 시작하기</button>
+      <p class="caption" id="hero-cta-sub" style="margin:6px 0 0;text-align:center;font-weight:600;">1단계 필수단어 (30개) 시작</p>
+    </div>
+
     <div class="card" style="padding:14px;">
       <div class="card-h" style="margin-bottom:8px;">
         <h2 class="card-title">필수단어 › 단어활용 › 문법 › 독해</h2>
@@ -845,6 +888,18 @@ canvas#pad {
       <p class="caption mb-8 hidden" id="course-desc"></p>
       <div class="bar-track hidden"><div class="bar-fill" id="course-prog-fill" style="width:0%"></div></div>
       <div class="chips hidden" id="q-picker" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="iset-banner-card" style="padding:12px 14px;">
+      <div class="card-h" style="margin-bottom:8px;">
+        <h2 class="card-title">📖 독해 통합 세트 <span class="tag p1">신규 체험</span></h2>
+        <span class="tag" id="iset-progress">STEP 1~4</span>
+      </div>
+      <p class="caption mb-8">한 문단으로 <b>주제 → 문법 → 어휘 → 해석</b>을 순서대로 여는 ‘주제 문단 통합 세트’예요. 기존 독해 10문항·하루 미션 카운트와 별도로 풀 수 있어요.</p>
+      <div class="iset-head" id="iset-head"></div>
+      <div class="btn-row mt-8">
+        <button class="btn primary grow" id="iset-open-btn" type="button">독해 통합 세트 바로 풀기 →</button>
+      </div>
     </div>
 
     <div class="card hidden" style="padding:12px 14px;">
@@ -865,12 +920,15 @@ canvas#pad {
             <span class="tag p1" id="q-scope">내신_고1공통</span>
             <span class="tag" id="q-unit">U04</span>
             <span class="tag" id="q-kind">문법 · 동사 자리</span>
+            <span class="tag area-reading hidden" id="q-structure"></span>
           </div>
           <span class="timer-pill" id="q-timer"><svg class="glyph" width="14" height="14"><use href="#glyph-timer"></use></svg>0초</span>
         </div>
         <p class="caption mb-8" id="q-track-note"></p>
         <p class="q-prompt" id="q-prompt"></p>
         <div class="passage" id="q-body"></div>
+        <div class="chips hidden" id="q-word-chips" style="margin-top:8px;"></div>
+        <p class="caption hidden" id="q-word-note" style="margin-top:4px;"></p>
         <div class="btn-row mt-8" style="gap:6px;">
           <button class="btn sm" id="q-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 듣기 (미국 여성)</button>
           <button class="btn sm" id="q-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
@@ -945,6 +1003,60 @@ canvas#pad {
       </div>
     </div>
 
+    <div class="card iset-panel hidden" id="iset-panel">
+      <div class="card-h">
+        <h2 class="card-title">📖 주제 문단 통합 세트</h2>
+        <div class="tag-row">
+          <span class="tag area-reading" id="iset-structure">문제-해결</span>
+          <span class="tag" id="iset-meta">6문장 · 62단어 · 새 단어 3</span>
+          <button class="btn sm" id="iset-close-btn" type="button">닫기</button>
+        </div>
+      </div>
+      <p class="caption mb-8" id="iset-guide">STEP 0 · 문단을 끝까지 읽고 첫 문장에 ○ 표시하며 ‘무엇에 대한 글일까?’를 생각해 보세요. 주제 문제를 풀기 전에는 문법·단어·해석팁이 보이지 않아요.</p>
+      <div class="passage" id="iset-passage"></div>
+      <div class="btn-row mt-8">
+        <button class="btn sm" id="iset-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 듣기 (미국 여성)</button>
+        <button class="btn sm" id="iset-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
+        <button class="btn sm" id="iset-speak-stop-btn" style="color:var(--muted);">■ 정지</button>
+      </div>
+
+      <div class="iset-step" id="iset-step1">
+        <p class="fb-title">STEP 1 · 주제·핵심어</p>
+        <p class="q-prompt" id="iset-q1-prompt"></p>
+        <div id="iset-opts1"></div>
+        <div class="btn-row mt-8">
+          <button class="btn sm" id="iset-q1-hint-btn" type="button">힌트 1/3</button>
+          <button class="btn sm" id="iset-q1-reveal-btn" type="button" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;">정답 보기</button>
+        </div>
+        <div class="feedback hidden" id="iset-hint1" style="color:var(--amber);"></div>
+        <div class="feedback hidden" id="iset-fb1"></div>
+      </div>
+
+      <div class="iset-step hidden" id="iset-step2">
+        <p class="fb-title">STEP 2 · 문법 포인트</p>
+        <div class="iset-gram" id="iset-gram-box"></div>
+        <p class="q-prompt" id="iset-q2-prompt"></p>
+        <div class="passage" id="iset-q2-body"></div>
+        <div id="iset-opts2"></div>
+        <div class="feedback hidden" id="iset-fb2"></div>
+      </div>
+
+      <div class="iset-step hidden" id="iset-step3">
+        <p class="fb-title">STEP 3 · 문맥 단어 카드 3장</p>
+        <div id="iset-words"></div>
+        <p class="q-prompt" id="iset-q3-prompt"></p>
+        <div class="passage" id="iset-q3-body"></div>
+        <div id="iset-opts3"></div>
+        <div class="feedback hidden" id="iset-fb3"></div>
+      </div>
+
+      <div class="iset-step hidden" id="iset-step4">
+        <p class="fb-title">STEP 4 · 해석팁 3줄 + 1문장 요약</p>
+        <div id="iset-tip"></div>
+        <div class="feedback hidden" id="iset-summary-model"></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-h">
         <h2 class="card-title">이 초안의 현재 범위 · 다음 확장</h2>
@@ -974,12 +1086,60 @@ canvas#pad {
       </div>
     </div>
 
+    <div class="card" style="padding:8px 12px;display:flex;justify-content:flex-end;">
+      <button class="btn sm" id="yr-open-btn" type="button">⚡ 전날 30개 3초컷</button>
+    </div>
+
+    <div class="card hidden" id="yr-firstday-card" style="padding:12px 14px;">
+      <div class="card-h" style="margin-bottom:6px;">
+        <h2 class="card-title">⚡ 3초컷 리뷰</h2>
+        <span class="tag">첫날</span>
+      </div>
+      <p class="caption mb-8" id="yr-firstday-note">어제 기록이 없어요 — 오늘은 현재 단어 30개 미리 훑기 또는 바로 테스트 시작!</p>
+      <div class="btn-row">
+        <button class="btn sm primary grow" id="yr-preview-btn" type="button">30개 3초컷 미리보기</button>
+        <button class="btn sm grow" id="yr-start-test-btn" type="button">바로 오늘 테스트 시작 →</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="yr-card" style="padding:12px 14px;">
+      <div class="card-h" style="margin-bottom:8px;">
+        <h2 class="card-title">⚡ <span id="yr-title">3초컷 리뷰</span></h2>
+        <div class="tag-row">
+          <span class="tag p1" id="yr-progress">1 / 30</span>
+          <button class="btn sm" id="yr-skip-btn" type="button">건너뛰기 → 오늘 테스트</button>
+        </div>
+      </div>
+      <p class="caption" id="yr-sub" style="margin:0 0 4px;">전날 단어 빠른 리뷰 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)</p>
+      <div class="yr-stage">
+        <p class="word-big" id="yr-word">address</p>
+        <p class="caption" id="yr-ipa"></p>
+      </div>
+      <div class="yr-bar"><div class="yr-bar-fill" id="yr-bar-fill" style="width:100%"></div></div>
+      <div class="yr-reveal hidden" id="yr-reveal">
+        <p class="yr-pos"><span class="tag area-word" id="yr-pos">동·명</span></p>
+        <p class="yr-mean" id="yr-mean"></p>
+        <p class="caption" id="yr-poly"></p>
+        <div class="btn-row" style="justify-content:center;margin-top:6px;">
+          <button class="btn sm" id="yr-speak-btn" type="button" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
+        </div>
+      </div>
+      <div class="btn-row mt-8" id="yr-pre-reveal-row">
+        <button class="btn sm grow" id="yr-reveal-btn" type="button">3초 안에 뜻 떠올리기 · 바로 보기</button>
+      </div>
+      <div class="btn-row mt-8 hidden" id="yr-answer-row">
+        <button class="btn good grow" id="yr-know-btn" type="button">○ 알았어</button>
+        <button class="btn warn grow" id="yr-confused-btn" type="button">△ 헷갈려</button>
+      </div>
+    </div>
+
     <div class="card" id="vc-quiz">
       <div class="card-h">
         <h2 class="card-title">필수단어 테스트</h2>
         <div class="tag-row">
           <span class="tag p1" id="vc-stage-tag">1단계 · 중학 필수</span>
           <span class="tag" id="vc-progress">1 / 10</span>
+          <span class="tag p1 hidden" id="vc-resume-badge"></span>
           <button class="vc-reset" id="vc-reset-btn" type="button" aria-label="현재 단계 다시 풀기 (이 단계 기록 초기화)">↻ 다시 풀기</button>
         </div>
       </div>
@@ -1008,6 +1168,7 @@ canvas#pad {
       <div class="vc-sum">
         <p class="vc-sum-rate" id="vc-sum-rate">0%</p>
         <p class="vc-sum-sub" id="vc-sum-sub"></p>
+        <p class="caption" id="vc-reexpose-sum"></p>
       </div>
       <div class="vc-wrong-list" id="vc-wrong-list"></div>
       <div class="btn-row mt-8">
@@ -1020,6 +1181,18 @@ canvas#pad {
 
   <!-- TAB: 단어 익히기 (1단계 5지선다 → 2·3단계 주관식, 제출 직후 다의어·파생어 확장) -->
   <section id="view-vocab" class="hidden">
+    <div class="card" style="padding:10px 12px;" id="v-queue-card">
+      <div class="card-h" style="margin-bottom:8px;">
+        <h2 class="card-title">오늘의 복습 큐</h2>
+        <span class="tag p1" id="v-due-badge">도래 복습 0개</span>
+      </div>
+      <div class="chips" role="group" aria-label="단어 학습 큐 선택">
+        <button class="chip active" type="button" id="v-q-stage-btn" aria-pressed="true">단계별 코스</button>
+        <button class="chip" type="button" id="v-q-review-btn" aria-pressed="false">복습 큐</button>
+      </div>
+      <p class="caption mt-8" id="v-queue-desc"></p>
+    </div>
+
     <div class="card" style="padding:10px 12px;">
       <div class="chips v-stage-chips" id="vstage-seg" role="group" aria-label="단어 3단계 코스 선택">
         <button class="chip v-stage-chip" type="button" data-vstage="1" aria-pressed="false">
@@ -1043,6 +1216,7 @@ canvas#pad {
         <div class="tag-row">
           <span class="tag" id="v-mode-tag">5지선다</span>
           <span class="tag p1" id="v-qtype">5지선다</span>
+          <span class="tag p1 hidden" id="v-resume-badge"></span>
         </div>
       </div>
       <p class="caption mb-8" id="v-desc">1단계 · 중학 핵심 — 영단어를 보고 알맞은 한글 뜻을 5개 보기 중에서 고르세요. 답을 내면 다의어·파생어·관련 표현 확장 카드가 펼쳐져요.</p>
@@ -1174,11 +1348,12 @@ canvas#pad {
 
     <div class="card">
       <div class="card-h">
-        <h2 class="card-title">영어 문법 24유닛 지도</h2>
-        <span class="tag" id="g-map-stat">0/24</span>
+        <h2 class="card-title">영어 문법 23탭 목차</h2>
+        <span class="tag" id="g-map-stat">0/23 탭</span>
       </div>
-      <p class="caption mb-8"><strong>P1</strong> = 어법 7코드 핵심 단원. <strong>● 주력</strong>은 지금 트랙의 주 단원, <strong>○ 연계</strong>는 지원 단원(2029 대입 반영 v1.1 매핑). 탭해서 완료 체크하세요.</p>
-      <div id="g-units"></div>
+      <p class="caption mb-8"><strong>기초 9탭 · 중급 10탭 · 심화 4탭</strong> · <strong>P1</strong> = 어법 7코드 핵심 단원 · <strong>빈출</strong> = 평가원 어법 밑줄·정답 참고 배지. 목차 탭을 누르면 <strong>① 핵심 원리 → ② O/X 최소쌍 대조 → ③ 주제 문장 속 적용 → ④ 빈칸·고치기 미니 퀴즈</strong>가 아래에 펼쳐져요. 완료 체크는 기존 24유닛 기록(<code>j3_u_*</code>)을 그대로 이어 씁니다.</p>
+      <div id="g-units" class="g-toc-list"></div>
+      <div id="g-toc-detail" class="g-toc-detail hidden"></div>
     </div>
 
     <div class="card">
@@ -1358,7 +1533,7 @@ canvas#pad {
   const QUESTIONS = [
     // ================= 단어활용 · 기초 (Lv.1) : 핵심 다의어 · 쉬운 기초 문장 활용 =================
     {
-      id: "w11", area: "word", level: 1, day: 1, label: "다의어 address", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w11", area: "word", level: 1, day: 1, label: "다의어 address", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write", wordIds: ["w01"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "The school decided to ______ the problem of late arrivals by changing the bus route. (단어힌트: 다루다, 해결하다)",
@@ -1378,7 +1553,7 @@ canvas#pad {
       padGuide: "tip: a-d-d-r-e-s-s를 한 글자씩 끊어 태블릿에 써 보세요."
     },
     {
-      id: "w12", area: "word", level: 1, day: 2, label: "다의어 account", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w12", area: "word", level: 1, day: 2, label: "다의어 account", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write", wordIds: ["w08"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 문맥에 맞는 어형으로 입력하세요.",
       body: "Listening ______ for about 17 questions on the English test. (단어힌트: 차지하다, 설명하다)",
@@ -1398,7 +1573,7 @@ canvas#pad {
       padGuide: "tip: account for 덩어리로 쓰고 for에 동그라미!"
     },
     {
-      id: "w13", area: "word", level: 1, day: 3, label: "다의어 article", cat: "단어활용 · 다의어·어형", unit: "어휘", type: "write",
+      id: "w13", area: "word", level: 1, day: 3, label: "다의어 article", cat: "단어활용 · 다의어·어형", unit: "어휘", type: "write", wordIds: ["w04"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "She read two short ______ about climate change. (단어힌트: 기사)",
@@ -1418,7 +1593,7 @@ canvas#pad {
       padGuide: "tip: article → articles 어형 변화를 직접 써 보세요!"
     },
     {
-      id: "w14", area: "word", level: 1, day: 4, label: "다의어 release", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write",
+      id: "w14", area: "word", level: 1, day: 4, label: "다의어 release", cat: "단어활용 · 다의어(철자)", unit: "어휘", type: "write", wordIds: ["w06"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Regular practice can ______ stress before an exam. (단어힌트: 방출하다, 풀다)",
@@ -1438,7 +1613,7 @@ canvas#pad {
       padGuide: "tip: re-lease 나눠 쓰고 ‘풀어주다’ 이미지 붙이기!"
     },
     {
-      id: "w15", area: "word", level: 1, day: 1, label: "기초 활용 practice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w15", area: "word", level: 1, day: 1, label: "기초 활용 practice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write", wordIds: ["w05"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "You need a lot of ______ to play the piano well. (단어힌트: 연습)",
@@ -1458,7 +1633,7 @@ canvas#pad {
       padGuide: "tip: p-r-a-c-t-i-c-e 한 글자씩 끊어 써 보세요."
     },
     {
-      id: "w16", area: "word", level: 1, day: 1, label: "기초 활용 notice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w16", area: "word", level: 1, day: 1, label: "기초 활용 notice", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write", wordIds: ["w27"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "I didn’t ______ the new sign on the door. (단어힌트: 알아차리다)",
@@ -1478,7 +1653,7 @@ canvas#pad {
       padGuide: "tip: n-o-t-i-c-e, ti는 한 덩어리로 써 보세요."
     },
     {
-      id: "w17", area: "word", level: 1, day: 3, label: "기초 활용 allow", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write",
+      id: "w17", area: "word", level: 1, day: 3, label: "기초 활용 allow", cat: "단어활용 · 기초 문장 활용", unit: "어휘", type: "write", wordIds: ["w30"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "My parents ______ me to go out on Saturdays. (단어힌트: 허락하다)",
@@ -1500,7 +1675,7 @@ canvas#pad {
 
     // ================= 단어활용 · 중급 (Lv.2) : 파생어 · 어형 변화 쓰기 =================
     {
-      id: "w21", area: "word", level: 2, day: 1, label: "파생어 admission", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write",
+      id: "w21", area: "word", level: 2, day: 1, label: "파생어 admission", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write", wordIds: ["w09"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "The museum offers free ______ to high school students on weekends. (단어힌트: 입장, 입장료)",
@@ -1520,7 +1695,7 @@ canvas#pad {
       padGuide: "tip: ad-mis-sion 3덩어리로 써 보세요!"
     },
     {
-      id: "w22", area: "word", level: 2, day: 2, label: "어형 efficient", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write",
+      id: "w22", area: "word", level: 2, day: 2, label: "어형 efficient", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write", wordIds: ["w10"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Working in pairs is often more ______ than studying alone, because partners catch each other’s mistakes. (단어힌트: 효율적인)",
@@ -1540,7 +1715,7 @@ canvas#pad {
       padGuide: "tip: ef-fi-cient 나눠 쓰고 ‘효율’ 이미지 그리기!"
     },
     {
-      id: "w23", area: "word", level: 2, day: 3, label: "파생어 considerate", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write",
+      id: "w23", area: "word", level: 2, day: 3, label: "파생어 considerate", cat: "단어활용 · 파생어 쓰기", unit: "어휘", type: "write", wordIds: ["w03"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "It was very ______ of her to wait for the new student. (단어힌트: 사려 깊은, 배려하는)",
@@ -1560,7 +1735,7 @@ canvas#pad {
       padGuide: "tip: con·sid·er·ate 4덩어리로 써 보세요!"
     },
     {
-      id: "w24", area: "word", level: 2, day: 4, label: "어형 recommends", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write",
+      id: "w24", area: "word", level: 2, day: 4, label: "어형 recommends", cat: "단어활용 · 어형 변화", unit: "어휘", type: "write", wordIds: ["w19"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "문맥에 맞는 어형(시제·수일치)으로 빈칸을 채워 영작하세요.",
       body: "The teacher ______ this book to anyone who wants to improve their writing skills. (단어힌트: 추천하다)",
@@ -1582,7 +1757,7 @@ canvas#pad {
 
     // ================= 단어활용 · 심화 (Lv.3) : 문맥 collocation · 서술형 영작 어휘 =================
     {
-      id: "w31", area: "word", level: 3, day: 1, label: "collocation contribute to", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write",
+      id: "w31", area: "word", level: 3, day: 1, label: "collocation contribute to", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write", wordIds: ["w18"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Small daily habits ______ more to health than occasional intense exercise. (단어힌트: 기여하다)",
@@ -1602,7 +1777,7 @@ canvas#pad {
       padGuide: "tip: con-tri-bute 나눠 쓰고 to는 동그라미!"
     },
     {
-      id: "w32", area: "word", level: 3, day: 2, label: "collocation opportunity", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write",
+      id: "w32", area: "word", level: 3, day: 2, label: "collocation opportunity", cat: "단어활용 · 문맥 collocation", unit: "어휘", type: "write", wordIds: ["w17"],
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "유형적용",
       prompt: "빈칸에 들어갈 단어를 태블릿에 먼저 써 본 뒤, 철자를 정확히 입력하세요.",
       body: "Studying abroad gave her the ______ to practice English every day. (단어힌트: 기회)",
@@ -1622,7 +1797,7 @@ canvas#pad {
       padGuide: "tip: op-por-tu-ni-ty 4덩어리로!"
     },
     {
-      id: "w33", area: "word", level: 3, day: 3, label: "영작 free admission", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write",
+      id: "w33", area: "word", level: 3, day: 3, label: "영작 free admission", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write", wordIds: ["w09"],
       scope: [SCOPE_SCHOOL], purpose: "서술형_대비",
       prompt: "다음 우리말을 [조건]에 맞게 영작하세요. 태블릿에 먼저 써 본 뒤 입력하세요.",
       body: "‘그 박물관은 주말마다 학생들에게 무료 입장을 제공한다.’ [조건: offer A to B · ‘무료 입장’ = free admission · ‘주말마다’ = every weekend]",
@@ -1648,7 +1823,7 @@ canvas#pad {
       padGuide: "tip: offer A to B를 상자로 묶고 4요소 체크!"
     },
     {
-      id: "w34", area: "word", level: 3, day: 4, label: "영작 release stress", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write",
+      id: "w34", area: "word", level: 3, day: 4, label: "영작 release stress", cat: "단어활용 · 서술형 영작", unit: "서술형", type: "write", wordIds: ["w06"],
       scope: [SCOPE_SCHOOL], purpose: "서술형_대비",
       prompt: "다음 우리말을 [조건]에 맞게 영작하세요. 태블릿에 먼저 써 본 뒤 입력하세요.",
       body: "‘규칙적인 연습은 시험 전에 스트레스를 푸는 데 도움이 된다.’ [조건: help (to) V · ‘스트레스를 풀다’ = release stress · ‘시험 전에’ = before an exam]",
@@ -1884,7 +2059,7 @@ canvas#pad {
 
     // ================= 독해 · 기초 (Lv.1) : 끊어읽기 · 핵심 소재 찾기 =================
     {
-      id: "r11", area: "reading", level: 1, day: 1, label: "끊어읽기 위치", cat: "독해 · 끊어읽기", unit: "독해", type: "mcq",
+      id: "r11", area: "reading", level: 1, day: 1, label: "끊어읽기 위치", cat: "독해 · 끊어읽기", unit: "독해", type: "mcq", structure: "설명",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "다음 문장을 의미 단위로 끊어읽을 때 가장 적절한 것은? (관계사·전치사구 앞에서 끊기)",
       body: "The students who practiced every morning improved their score in a month.",
@@ -1909,7 +2084,7 @@ canvas#pad {
       padGuide: "tip: who에 [ ], improved에 ○!"
     },
     {
-      id: "r12", area: "reading", level: 1, day: 2, label: "핵심 소재", cat: "독해 · 핵심 소재", unit: "독해", type: "mcq",
+      id: "r12", area: "reading", level: 1, day: 2, label: "핵심 소재", cat: "독해 · 핵심 소재", unit: "독해", type: "mcq", structure: "문제-해결",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "첫 문장에서 핵심 소재(주인공)를 찾아 밑줄 긋고, 이 글의 핵심 소재로 가장 적절한 것을 고르세요.",
       body: "Rain gardens are small gardens planted with special flowers and grass. When it rains, they catch water from roofs and streets. The water slowly sinks into the ground instead of flooding the roads. That is why many cities are now building rain gardens along their streets.",
@@ -1929,7 +2104,7 @@ canvas#pad {
       padGuide: "tip: 첫 문장 주어에 ○, they가 가리키는 곳에 화살표!"
     },
     {
-      id: "r13", area: "reading", level: 1, day: 3, label: "지시어 It", cat: "독해 · 지시어", unit: "독해", type: "mcq",
+      id: "r13", area: "reading", level: 1, day: 3, label: "지시어 It", cat: "독해 · 지시어", unit: "독해", type: "mcq", structure: "순서",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "두 번째 문장의 It이 가리키는 것으로 가장 적절한 것을 고르세요.",
       body: "During sleep, the brain replays what you practiced during the day. It then decides what to keep and what to let go.",
@@ -1949,7 +2124,7 @@ canvas#pad {
       padGuide: "tip: the brain에 ○, It에 화살표로 연결!"
     },
     {
-      id: "r14", area: "reading", level: 1, day: 4, label: "중심 내용", cat: "독해 · 중심 내용", unit: "독해", type: "mcq",
+      id: "r14", area: "reading", level: 1, day: 4, label: "중심 내용", cat: "독해 · 중심 내용", unit: "독해", type: "mcq", structure: "비교대조",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "개념확인",
       prompt: "however 뒤 필자의 핵심을 표시하고, 이 글의 중심 내용으로 가장 적절한 것을 고르세요.",
       body: "Writing notes by hand is slower than typing. That extra time, however, helps the brain choose what matters. Students who write by hand often remember more ideas later than students who type everything quickly.",
@@ -1971,7 +2146,7 @@ canvas#pad {
 
     // ================= 독해 · 중급 (Lv.2) : 연결어·빈칸·주제/요지 A+B =================
     {
-      id: "r21", area: "reading", level: 2, day: 1, label: "주제 A+B", cat: "독해 · 주제 A+B", unit: "독해", type: "mcq",
+      id: "r21", area: "reading", level: 2, day: 1, label: "주제 A+B", cat: "독해 · 주제 A+B", unit: "독해", type: "mcq", structure: "비교대조",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "절대평가_90",
       prompt: "끊어읽기(/)와 소재(A)+속성(B)을 필기한 뒤, 글의 주제를 고르세요.",
       body: "Many students believe that reading a textbook five times in one night guarantees a high score. However, memory researchers have found a different pattern. When you close the book and try to recall one key idea, your brain works harder to rebuild the path. That brief struggle is actually what makes the idea stay longer.",
@@ -1991,7 +2166,7 @@ canvas#pad {
       padGuide: "tip: However에 △, ‘A는 B하다’ 한 줄을 노트에 적어 보세요!"
     },
     {
-      id: "r22", area: "reading", level: 2, day: 2, label: "연결어", cat: "독해 · 연결어", unit: "독해", type: "mcq",
+      id: "r22", area: "reading", level: 2, day: 2, label: "연결어", cat: "독해 · 연결어", unit: "독해", type: "mcq", structure: "인과",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "절대평가_90",
       prompt: "빈칸 앞뒤 문장의 방향(같음/반대/인과)을 필기한 뒤, 들어갈 연결어를 고르세요.",
       body: "Learning a language takes time. Many learners feel stuck after a few weeks of study. ______, progress is often invisible during this period: the brain keeps collecting patterns before it can produce sentences. Experts therefore advise learners to record how often they study rather than how fast they improve.",
@@ -2011,7 +2186,7 @@ canvas#pad {
       padGuide: "tip: 앞 문장과 빈칸 문장 사이에 = 또는 → 화살표를 그려 보세요."
     },
     {
-      id: "r23", area: "reading", level: 2, day: 3, label: "빈칸", cat: "독해 · 빈칸", unit: "독해", type: "mcq",
+      id: "r23", area: "reading", level: 2, day: 3, label: "빈칸", cat: "독해 · 빈칸", unit: "독해", type: "mcq", structure: "문제-해결",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "절대평가_90",
       prompt: "However 뒤 주장과 So(결론)를 표시하고, 빈칸에 들어갈 말을 고르세요.",
       body: "People often think that studying alone is always more efficient. However, when students explain a concept to a partner, they quickly discover gaps in their own understanding. The effort to put an idea into clear words forces the brain to reorganize it. So a short study session with a friend can be ______ for learning.",
@@ -2031,7 +2206,7 @@ canvas#pad {
       padGuide: "tip: However에 △, So에 → 화살표를 그려 보세요!"
     },
     {
-      id: "r24", area: "reading", level: 2, day: 4, label: "주제 A+B", cat: "독해 · 주제 A+B", unit: "독해", type: "mcq",
+      id: "r24", area: "reading", level: 2, day: 4, label: "주제 A+B", cat: "독해 · 주제 A+B", unit: "독해", type: "mcq", structure: "비교대조",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "절대평가_90",
       prompt: "slow down ↔ speed up 대조와 필자의 해석을 표시한 뒤, 글의 주제를 고르세요.",
       body: "Good readers do not read every word at the same speed. When they meet a new term, they slow down and ask what the writer means. When they meet a familiar example, they speed up. This change of speed is not laziness. It is a sign that the reader is actively testing the text against what they already know.",
@@ -2053,7 +2228,7 @@ canvas#pad {
 
     // ================= 독해 · 심화 (Lv.3) : 주장 추론 · 요약문 완성 =================
     {
-      id: "r32", area: "reading", level: 3, day: 2, label: "요약문 완성", cat: "독해 · 요약문 완성", unit: "독해", type: "mcq",
+      id: "r32", area: "reading", level: 3, day: 2, label: "요약문 완성", cat: "독해 · 요약문 완성", unit: "독해", type: "mcq", structure: "인과",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "도전_고민",
       prompt: "다음 글의 요약문에서 (A), (B)에 들어갈 말로 가장 적절한 것을 고르세요.",
       body: "Sleep plays an important role in learning. While you sleep, the brain replays what you practiced during the day and decides which information to keep. Therefore, sleeping enough after studying helps you save what you learned, and skipping sleep can work against the effect of studying.\n\n<요약문> A full night’s sleep after studying helps you (A)______ what you learned, while lack of sleep may (B)______ the effect of studying.",
@@ -2073,7 +2248,7 @@ canvas#pad {
       padGuide: "tip: keep ↔ weaken에 각각 =와 ↔ 표시!"
     },
     {
-      id: "r33", area: "reading", level: 3, day: 3, label: "주장 추론", cat: "독해 · 주장 추론", unit: "독해", type: "mcq",
+      id: "r33", area: "reading", level: 3, day: 3, label: "주장 추론", cat: "독해 · 주장 추론", unit: "독해", type: "mcq", structure: "문제-해결",
       scope: [SCOPE_SCHOOL, SCOPE_CSAT], purpose: "절대평가_90",
       prompt: "Yet(반전) 뒤와 마지막 조언을 표시하고, 필자의 주장으로 알맞은 것을 고르세요.",
       body: "Many learners avoid speaking a new language because they fear making mistakes. Yet every error a speaker makes and then notices becomes a lesson that is hard to forget. Learners who speak early, even with broken grammar, collect far more of these lessons than those who wait until they are ready. The advice is simple: start talking before you feel ready.",
@@ -2135,6 +2310,18 @@ canvas#pad {
     { id: "w46", stage: 3, word: "distinguish", level: "고1 필수", mean: "구별하다, 구분하다", poly: "두각을 나타내다(distinguish oneself) · 알아보다", ipa: "/dɪˈstɪŋɡwɪʃ/", pos: "동", img: "따로(dis) 표시를 붙여 나누다", colloc: "distinguish A from B · distinguish between A and B · distinguish oneself", ex: "It is hard to distinguish the twins.", deriv: ["distinction (명) 구별, 차이", "distinctive (형) 독특한", "distinct (형) 뚜렷한", "distinguished (형) 저명한"], syn: ["tell apart", "differentiate", "discern", "separate"], ant: "confuse (혼동하다)", keys: ["구별", "구분", "두각", "알아보", "차이"] }
   ];
 
+  // ===== 의미군집 태그 (셔플 시 같은 군집·같은 4글자 접두 단어를 이웃에 배치하지 않음: N4) =====
+  const W_GROUPS = {
+    w01: "solve", w31: "solve", w14: "solve",
+    w28: "give", w29: "give", w30: "give", w18: "give",
+    w05: "study", w10: "study", w02: "study", w35: "study",
+    w15: "change", w36: "change", w06: "change",
+    w26: "say", w27: "say", w19: "say", w04: "say",
+    w39: "clear", w38: "clear", w07: "clear", w42: "clear",
+    w41: "think", w03: "think", w45: "think", w46: "think",
+    w40: "use", w09: "use", w17: "use", w12: "use"
+  };
+
   // ===== 영어 문법 24유닛 (v1.1 트랙 매핑: b=양 트랙, s=내신 주력, c=수능 주력) =====
   const UNITS = [
     ["U01", "8품사·문장성분", "P2", "s"], ["U02", "1~5형식·문장의 종류", "P2", "s"], ["U03", "it의 쓰임", "P3", "s"],
@@ -2145,6 +2332,166 @@ canvas#pad {
     ["U16", "관계대명사", "P1", "b"], ["U17", "관계부사·복합관계사", "P2", "c"], ["U18", "도치·강조·생략", "P2", "c"],
     ["U19", "수일치·시제 일치", "P1", "b"], ["U20", "대명사·대동사", "P2", "c"], ["U21", "병렬 구조", "P2", "b"],
     ["U22", "화법 전환", "P3", "s"], ["U23", "부정대명사·관사", "P3", "s"], ["U24", "어법 29번 실전 통합", "P1", "b"]
+  ];
+
+  // ===== 문법 3단계 23탭 목차 (기초 9 · 중급 10 · 심화 4) — 기존 U01~U24 완료 기록(j3_u_*) 계승 =====
+  // 1~5번(기초 P1 핵심)은 ① 원리 → ② O/X 최소쌍 → ③ 주제 문장 적용 → ④ 빈칸·고치기 미니 퀴즈 4블록 완비.
+  const G_TOC = [
+    { no: 1, level: 1, title: "문장 5형식·문장의 종류", unit: "U02", extraUnits: ["U01"], priority: "P2", freq: "국내 교재 공통 시작점 · 8품사(U01) 통합", jump: "g11",
+      principle: ["문장은 ‘누가(S) 무엇을(V) 어떻게(O·C)’로 뼈대를 잡고, 동사의 종류(5형식)가 뒤따르는 성분을 정한다.", "문장의 종류(평서·의문·명령·감탄)는 동사 자리와 어순으로 판단한다."],
+      why: "모든 어법 문항의 첫 단계는 S·V를 찾는 일이라, 5형식 감각이 있어야 긴 문장에서도 동사 자리를 놓치지 않는다.",
+      contrast: { good: { text: "The news made the students happy.", reason: "make + 목적어 + 형용사(목적격 보어) → 5형식." }, bad: { text: "The news made the students happily.", reason: "목적어 ‘the students’의 상태는 부사(happily)가 아니라 형용사(happy)로 보충한다." }, prompt: "O와 X에서 바뀐 것은? 왜 X는 틀렸을까? 한 줄로 써 보기." },
+      apply: { text: "The teacher asked us to write a short report about the problem.", highlight: "asked", prompt: "주어·본동사에 ○, 목적어와 목적격 보어를 찾아 몇 형식인지 한 줄로.", model: "S=The teacher / V=asked / O=us / O·C=to write a short report → 5형식" },
+      quiz: { type: "blank", q: "The music made me ______ relaxed.", opts: ["feel", "to feel", "feeling"], ans: 0, hint: "사역동사 make 뒤 목적격 보어는 동사원형.", why: "make + O + 동사원형(사역) → feel." } },
+    { no: 2, level: 1, title: "수일치·시제 일치", unit: "U19", priority: "P1", freq: "평가원 어법 밑줄 4위(36문항 중 8회) · KERD 1위", jump: "g13",
+      principle: ["동사의 수는 문장의 첫 번째 명사(진짜 주어)에 맞춘다.", "of·in·with 전치사구와 관계사절은 괄호로 지우고 본다."],
+      why: "긴 수식어 뒤에 주어를 숨겨 수일치를 흔드는 함정이 매년 나온다.",
+      contrast: { good: { text: "The number of visitors is growing.", reason: "진짜 주어는 The number(단수)." }, bad: { text: "The number of visitors are growing.", reason: "of visitors는 꾸미는 말 — 주어가 아니다." }, prompt: "O와 X에서 바뀐 것은? 진짜 주어는 어느 명사일까?" },
+      apply: { text: "The list of names on the desk belongs to the teacher.", highlight: "belongs", prompt: "진짜 주어에 밑줄, 본동사에 ○, 왜 이 형태인지 한 줄.", model: "S=The list(단수) / 수식어=(of names)(on the desk) → V=belongs" },
+      quiz: { type: "blank", q: "The quality of these photos ______ excellent.", opts: ["is", "are", "be"], ans: 0, hint: "진짜 주어는 photos가 아니라 quality.", why: "of these photos를 지우면 S=The quality(단수) → is." } },
+    { no: 3, level: 1, title: "시제", unit: "U05", priority: "P1", freq: "CEFR A2 첫 관문 · 과거·현재완료 구분", jump: "g14",
+      principle: ["시제는 ‘지금(현재) / 이미 끝남(과거) / 아직 안 일어남(미래)’의 시간표시(부사구)와 함께 판단한다.", "already·since·for 같은 표지어가 있으면 현재완료(have p.p.)를 먼저 의심한다."],
+      why: "문장 안 시간 표현 하나로 동사 형태가 정해지는 자리라, 해석 없이도 정답을 고를 수 있다.",
+      contrast: { good: { text: "We visited our grandparents last weekend.", reason: "last weekend(과거 표지) → 과거형 visited." }, bad: { text: "We have visited our grandparents last weekend.", reason: "현재완료는 ‘지금’과 이어지는 일에 쓰고, last weekend 같은 확정된 과거 표지와는 쓰지 않는다." }, prompt: "O와 X에서 시간 표지가 무엇을 정하고 있을까?" },
+      apply: { text: "She has lived in Seoul for ten years.", highlight: "has lived", prompt: "동사에 ○, 시간 표지에 △, 왜 이 시제인지 한 줄.", model: "S=She / V=has lived / 수식어=(for ten years) → for + 기간 = 현재완료" },
+      quiz: { type: "blank", q: "I ______ my homework already.", opts: ["have finished", "finished", "will finish"], ans: 0, hint: "already는 현재완료와 자주 쓰인다.", why: "already + 현재완료 → have finished." } },
+    { no: 4, level: 1, title: "수동태", unit: "U07", priority: "P1", freq: "KERD 정답 빈출 3위(능/수동)", jump: "g34",
+      principle: ["주어가 ‘하는’ 쪽이면 능동태, ‘당하는’ 쪽이면 be + p.p. 수동태로 쓴다.", "주어와 동사 사이에 be동사가 빠져 있으면 수동태 자리를 의심한다."],
+      why: "수능 어법 29번과 서술형 영작 모두에서 태(능/수동)를 판별하는 힘이 정답을 가른다.",
+      contrast: { good: { text: "The bridge was built 100 years ago.", reason: "다리는 ‘지어지는’ 대상 → was + p.p. built." }, bad: { text: "The bridge built 100 years ago.", reason: "주어 The bridge의 본동사가 없다 — built를 본동사로 쓰려면 was built가 되어야 한다." }, prompt: "O와 X에서 주어가 ‘하는 쪽’일까 ‘당하는 쪽’일까?" },
+      apply: { text: "The book was written by a famous author.", highlight: "was written", prompt: "주어의 태를 확인하고 be동사와 p.p.에 ○, 왜 수동태인지 한 줄.", model: "S=The book(당하는 대상) / V=was written / by a famous author → 수동태(과거)" },
+      quiz: { type: "fix", q: "This photo is take by my father.", opts: ["is take → is taken", "is taken → is take", "그대로 정답"], ans: 0, hint: "be동사 뒤에는 과거분사(p.p.)가 온다.", why: "be + p.p. → is taken." } },
+    { no: 5, level: 1, title: "동사 자리 판단(동사 vs 준동사)", unit: "U04", priority: "P1", freq: "어법 7코드 1번 · 평가원 정답 최다 축", jump: "g11",
+      principle: ["한 문장에는 접속사가 없으면 본동사가 하나뿐이다.", "to V·V-ing·p.p.는 ‘동사가 아닌 준동사’라 본동사 자리에 그냥 쓰지 못한다."],
+      why: "‘동사인지 아닌지’만 구별해도 어법 문항의 절반이 풀린다.",
+      contrast: { good: { text: "The students who practiced every morning improved their score.", reason: "who절의 practiced는 관계사절 동사, 주절 본동사는 improved." }, bad: { text: "The students practiced every morning improved their score.", reason: "주절에 동사 improved가 이미 있는데 practiced가 또 있어 who 같은 접속사(관계사)가 필요하다." }, prompt: "O와 X에서 ‘진짜 본동사’는 어느 것일까?" },
+      apply: { text: "The book written by that author became a bestseller.", highlight: "written", prompt: "진짜 주어와 본동사에 표시하고, written이 왜 동사가 아닌지 한 줄.", model: "S=The book / 수식어=(written by that author — 분사구) / V=became" },
+      quiz: { type: "blank", q: "Many researchers believe that regular sleep ______ memory and focus.", opts: ["improves", "improve", "improving"], ans: 0, hint: "that절의 주어 regular sleep은 단수 — 빈칸은 본동사 자리.", why: "that절 S=regular sleep(단수) → 본동사 improves." } },
+    { no: 6, level: 1, title: "조동사", unit: "U06", priority: "P2", freq: "천일문 CHAPTER 04", jump: "g11",
+      principle: ["조동사 뒤에는 항상 동사원형이 오고, 조동사 + have p.p.는 과거에 대한 추측·후회를 나타낸다."] },
+    { no: 7, level: 1, title: "it의 쓰임(가주어·가목적어)", unit: "U03", priority: "P3", freq: "문마고 02 · 천일문 UNIT 34", jump: "",
+      principle: ["it은 가주어(It is ~ to V)·가목적어(find it ~ to V)·비인칭(It rains)으로 빈 주어 자리를 채운다."] },
+    { no: 8, level: 1, title: "전치사·구동사·자동사/타동사", unit: "U14", priority: "P2", freq: "천일문 UNIT 92 · 기출박사 15", jump: "g13",
+      principle: ["전치사 뒤에는 명사(구)만 오고, 전치사구(of·in·with)는 괄호로 지워 진짜 주어·동사를 본다."] },
+    { no: 9, level: 1, title: "부정대명사·관사·명사", unit: "U23", priority: "P3", freq: "문마고 02", jump: "",
+      principle: ["관사 a/an/the와 부정대명사(another·other·others)는 ‘셀 수 있는지·정해진 대상인지’로 고른다."] },
+    { no: 10, level: 2, title: "to부정사", unit: "U09", priority: "P1", freq: "평가원 어법 밑줄 공동 5위(36문항 중 8회)", jump: "g22",
+      principle: ["to부정사는 ‘~하기 위해(부사적)·~하는 것(명사적)·~할(형용사적)’ 세 자리 중 어디에 놓였는지로 해석한다."] },
+    { no: 11, level: 2, title: "동명사", unit: "U10", priority: "P2", freq: "천일문 CHAPTER 07", jump: "g22",
+      principle: ["동명사(구)가 주어면 단수 취급하고, 전치사 뒤·목적어 자리에는 동명사(-ing)가 온다."] },
+    { no: 12, level: 2, title: "분사·분사구문", unit: "U11", priority: "P1", freq: "평가원 밑줄 1위(36문항 중 16회)", jump: "g23",
+      principle: ["명사를 ‘능동으로 꾸미면 -ing, 수동으로 꾸미면 p.p.’, 분사구문은 주절 주어와 의미상 주어가 같아야 한다."] },
+    { no: 13, level: 2, title: "형용사·부사", unit: "U12", priority: "P1", freq: "평가원 밑줄 공동 5위(36문항 중 8회)", jump: "g24",
+      principle: ["명사를 꾸미면 형용사, 동사·형용사·문장 전체를 꾸미면 부사 — 특히 감각동사 뒤에는 형용사가 온다."] },
+    { no: 14, level: 2, title: "비교(원급·비교급·최상급)", unit: "U13", priority: "P2", freq: "천일문 CHAPTER 12", jump: "",
+      principle: ["비교 대상이 같으면 원급(as ~ as), 다르면 비교급(than), 셋 이상 중 최고면 최상급(the -est)을 쓴다."] },
+    { no: 15, level: 2, title: "접속사", unit: "U15", priority: "P1", freq: "평가원 정답 2대 축(관계사·접속사)", jump: "g21",
+      principle: ["뒤 절이 완전하면 접속사(that·because·although), 불완전하면 관계사(who·which)를 쓴다."] },
+    { no: 16, level: 2, title: "관계대명사", unit: "U16", priority: "P1", freq: "평가원 밑줄 2위(36문항 중 12회) · KERD 정답 1위", jump: "g21",
+      principle: ["관계대명사는 ‘선행사(사람/사물)+격(주격/목적격/소유격)’으로 고르고, 뒤 절에서 빠진 성분을 채운다."] },
+    { no: 17, level: 2, title: "관계부사·복합관계사", unit: "U17", priority: "P2", freq: "천일문 UNIT 76·78", jump: "g21",
+      principle: ["관계부사(where·when·why·how)는 뒤 절이 완전할 때, 복합관계사(whatever·whoever)는 ‘~하는 무엇이든’으로 명사절을 만든다."] },
+    { no: 18, level: 2, title: "대명사·대동사", unit: "U20", priority: "P2", freq: "평가원 밑줄 3위(36문항 중 9회)", jump: "",
+      principle: ["대명사는 가리키는 명사(선행사)와 수·성·격을 맞추고, 대동사 do/does/did는 앞 동사의 반복을 대신한다."] },
+    { no: 19, level: 2, title: "가정법", unit: "U08", priority: "P2", freq: "천일문 CHAPTER 05", jump: "",
+      principle: ["가정법 과거(If S were ~, S would V)는 현재 사실의 반대, 과거완료(had p.p. ~ would have p.p.)는 과거 사실의 반대를 나타낸다."] },
+    { no: 20, level: 3, title: "병렬 구조", unit: "U21", priority: "P2", freq: "복합 판정(등위·상관접속사)", jump: "g32",
+      principle: ["and·or·but·not only A but also B로 이어지는 성분은 형태(명사끼리·동명사끼리·to부정사끼리)를 맞춘다."] },
+    { no: 21, level: 3, title: "도치·강조·생략", unit: "U18", priority: "P2", freq: "최근 정답 축", jump: "g32",
+      principle: ["부정어(never·hardly)가 문두에 오면 조동사가 주어 앞으로 도치되고, 강조구문 It is ~ that으로 특정 성분을 강조한다."] },
+    { no: 22, level: 3, title: "화법 전환", unit: "U22", priority: "P3", freq: "서술형·내신", jump: "",
+      principle: ["직접화법을 간접화법으로 바꿀 때 시제·인칭·지시어를 화자의 시점(Kim said that he...)으로 바꾼다."] },
+    { no: 23, level: 3, title: "어법 29번 실전 통합", unit: "U24", priority: "P1", freq: "밑줄 5개 중 오답 1개 · 목표 50초", jump: "g32",
+      principle: ["어법 29번은 ‘동사·준동사·문장구조 → 관계사·접속사 → 형/부 → 대명사 → 병렬’ 순으로 훑고, 가장 확실한 오답 하나를 고른다."] }
+  ];
+
+  // ===== 독해 문단 구조 5유형 라벨 + 1줄 읽기법 =====
+  const STRUCTURE_GUIDE = {
+    "설명": "설명(정의·예시) — 무엇을 정의하고 어떤 예로 설명하는지",
+    "순서": "순서·나열 — 먼저 → 다음 → 마지막",
+    "인과": "인과 — 원인(→)과 결과",
+    "비교대조": "비교·대조 — A ↔ B (however·but 반전)",
+    "문제-해결": "문제 → 해결책 → 왜 통하는지 → 결론"
+  };
+
+  // ===== 📖 주제 문단 통합 세트 (Lv.1 기초) — 순차적 형태초점: STEP 1 주제 → 2 문법 → 3 단어 → 4 해석·요약 =====
+  // research-reading-integrated-2026-12-21.md 설계 데이터(rs11a/b/c) 그대로 — 전문 창작(기출·교재 복사 아님)
+  const ISET_SETS = [
+    {
+      id: "rs11", title: "주제 문단 통합 세트", level: 1, structure: "문제-해결",
+      structureGuide: "문제 → 해결책 → 왜 통하는지 → 결론",
+      sentenceCount: 6, wordCount: 62,
+      themeA: "소리 내어 말하며 복습하기", themeB: "조용히 베껴 쓰기보다 더 잘 기억하게 한다",
+      q1: {
+        id: "rs11a",
+        prompt: "먼저 문단을 끝까지 읽고 ‘소재(A)+속성(B)’를 노트에 적은 뒤, 이 글의 주제로 가장 적절한 것을 고르세요.",
+        body: "Many students write new English words again and again to remember them. This method feels safe, but it is often inefficient. Instead, say each word aloud in a short sentence. Speaking the word aloud connects sound and meaning in your brain. That is why a short spoken review works better than silent copying. So try it tonight with just five new words.",
+        opts: [
+          "새 단어를 소리 내어 말하며 복습하는 것이 더 오래 기억하게 한다",
+          "새 단어는 손으로 많이 쓸수록 효과가 없다",
+          "조용히 베껴 쓰는 것이 말하기보다 정확하다",
+          "영어 단어는 문장 없이 외워야 한다"
+        ],
+        ans: 0,
+        hints: [
+          "Instead 앞뒤로 방향이 바뀌어요. 앞(반복 필기)과 뒤(소리 내어 말하기) 중 필자가 고르는 쪽은?",
+          "That is why 뒤 결론 ‘a short spoken review works better than silent copying’ → A=소리 내어 말하기, B=더 잘 기억함.",
+          "정답 1번. 2번은 지문에 없는 정보, 3번은 지문과 반대, 4번은 언급 없음."
+        ],
+        exp: "통념(반복 필기) → but(반전) ‘inefficient’ → Instead(대안) ‘소리 내어 말하기’ → That is why(결론) ‘spoken review works better’. 소재 A=소리 내어 말하며 복습하기, 속성 B=더 잘 기억하게 함."
+      },
+      q2: {
+        id: "rs11b",
+        prompt: "문단 넷째 문장에서 주어와 동사를 찾고, 빈칸에 알맞은 것을 고르세요. (Speaking the word aloud ______ sound and meaning in your brain.)",
+        body: "Speaking the word aloud ______ sound and meaning in your brain.",
+        opts: ["connects", "connect", "connecting", "to connect"],
+        ans: 0,
+        hints: [
+          "주어 자리를 먼저 찾아. ‘Speaking the word aloud’는 ‘~하는 것’으로 명사처럼 쓰인 동명사구야.",
+          "동명사구 주어는 단수 취급 → 3인칭 단수 동사가 필요해.",
+          "connects(1번). connect는 복수 주어용, connecting·to connect는 본동사가 될 수 없어."
+        ],
+        exp: "동명사구(Speaking the word aloud)가 주어이므로 단수 주어로 취급해 3인칭 단수 동사 connects가 옵니다. 핵심 문법 포인트: [동명사(구) 주어 + 단수 동사]."
+      },
+      q3: {
+        id: "rs11c",
+        prompt: "문맥 단어를 새 문장에 적용해 봅시다. 다음 문장의 빈칸에 들어갈 말로 가장 적절한 것을 고르세요. (단어힌트: 효과가 떨어지는) ‘Writing the same word ten times is ______, but saying it aloud once works better.’",
+        body: "Writing the same word ten times is ______, but saying it aloud once works better.",
+        opts: ["inefficient", "necessary", "famous", "useful"],
+        ans: 0,
+        hints: [
+          "but 뒤(saying it aloud once works better)와 반대 방향이니, 앞(반복해서 쓰기)은 ‘효과가 떨어지는’ 쪽이야.",
+          "문단의 ‘This method feels safe, but it is often inefficient.’와 같은 구조 — ‘효과가 떨어지는’ = in-(부정) + efficient(효율적인).",
+          "inefficient(1번). necessary·famous·useful은 but(반전)과 안 맞음."
+        ],
+        exp: "but(반전) 뒤 ‘saying it aloud once works better’와 반대 방향이므로 ‘비효율적인’ inefficient가 정답. inefficient = in-(not) + efficient(효율적인). 같은 문단의 method(방법)·aloud(소리 내어)·silent(소리 없는)도 함께 정리."
+      },
+      grammarPoint: {
+        code: "G-동명사주어", title: "동명사(구) 주어 + 단수 동사",
+        rule: "동명사(구)가 주어면 단수 주어로 보고 동사에 -s/-es를 붙인다.",
+        sentence: "Speaking the word aloud connects sound and meaning in your brain.",
+        contrast: "Speaking ... connects (O) / Speaking ... connect (X)"
+      },
+      words: [
+        { word: "method", ctx: "This method feels safe", meaning: "방법", clue: "앞 문장 write new words again and again을 묶어 가리키는 말", deriv: "methodical (형) 체계적인" },
+        { word: "inefficient", ctx: "it is often inefficient", meaning: "비효율적인", clue: "but(반전) + 앞의 safe", deriv: "in-(not)+efficient(효율적인), efficiency(명) 효율" },
+        { word: "aloud", ctx: "say each word aloud", meaning: "소리 내어", clue: "Instead(대안) + sound·ears·mouth", deriv: "loud (형) 큰 소리의" }
+      ],
+      tipLines: [
+        "① 끊는 곳: but·Instead 앞에서 끊어 앞(반복 필기) ↔ 뒤(소리 내어 말하기) 대조를 잡아요.",
+        "② 뼈대: Speaking the word aloud는 동명사구 주어(단수), 동사는 connects.",
+        "③ 연결·결론: That is why(그것이 ~한 이유다) 뒤가 결론 → 주제는 ‘소리 내어 말하며 복습’."
+      ],
+      slashed: "Many students / write new English words again and again / to remember them. / This method feels safe, / but it is often inefficient. / Instead, / say each word aloud / in a short sentence. / Speaking the word aloud / connects sound and meaning / in your brain. / That is why / a short spoken review works better / than silent copying. / So try it tonight / with just five new words.",
+      steps: [
+        "Many students / write new English words again and again / to remember them. / Instead, / say each word aloud / in a short sentence. / That is why / a short spoken review works better / than silent copying.",
+        "첫 문장 S=Many students, V=write, O=new English words. 셋째 S=(you), V=say, O=each word. 다섯째 S=a short spoken review, V=works.",
+        "but(반전): 반복 필기=안전하지만 비효율적 → Instead(대안): 소리 내어 말하기 → That is why(인과): 소리와 뜻이 뇌에서 연결.",
+        "주제: 소리 내어 말하며 복습하는 것이 더 오래 기억하게 한다(1번). 1번=결론 문장의 패러프레이즈."
+      ],
+      selfSummary: "A=소리 내어 말하며 복습하기 · B=조용히 베껴 쓰기보다 더 잘 기억하게 한다 → ‘소리 내어 말하며 단어를 복습하면 더 잘 기억된다.’",
+      selfQuestion: "예: ‘왜 소리 내어 말하면 더 잘 기억될까?’ → 근거: connects sound and meaning in your brain"
+    }
   ];
 
   // ===== 단계별 처방 =====
@@ -2229,6 +2576,18 @@ canvas#pad {
   let vStage = Number(lsGet("j3_vstage", 1)) || 1;
   if (vStage !== 1 && vStage !== 2 && vStage !== 3) vStage = 1;
   let vIdx = 0, vTimerId = null, vStart = 0, vPhase = "step1", vElapsed = 0, vOptions = [], vAnswer = -1, vQType = "mcq", vPeeked = false;
+  // v2.0: 오늘의 복습 큐·세션 내 오답 재노출·이어서 하기
+  const V_NEW_LIMIT = 10;
+  let vQueueMode = "stage"; // "stage" | "review"
+  let vQueue = [];           // review 큐(단어 id 배열)
+  let vReexposed = {};       // {wordId:true} 이번 세션 재노출 완료
+  let vReexpResult = {};     // {wordId:"wrong"|"ok"}
+  let vResumedFlag = false;  // 이어서 하기 배지 1회 표시
+  let vcReexposed = {};
+  let vcReexpResult = {};
+  let gTocOpen = 0;          // 문법 23탭 목차: 펼친 탭 번호
+  const gQuizPick = {};      // {tocNo: 고른 보기 idx}
+  const isetState = { step1: false, step2: false, step3: false, step1Ok: null, step2Ok: null, step3Ok: null, hints: 0 };
   let repFilter = "all";
   let pendingDel = null;
   // 52주 페이스(시작일·완료 일수) — localStorage: j3_start_date, j3_day_done
@@ -2278,8 +2637,13 @@ canvas#pad {
     ["solve", "vcheck", "vocab", "curri", "report"].forEach(t => document.getElementById("view-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
     if (name === "solve") { resizeCanvas(); loadPadForCurrent(); renderCourseBar(); }
-    if (name === "vcheck") renderVCheck();
-    if (name === "vocab") renderWord();
+    if (name === "vcheck") {
+      if (yrActive) renderYReview();
+      else if (!yrAutoShown && !vcheckResumeInfo() && !yrDoneToday() && yrYesterdayWords().length > 0) { yrAutoShown = true; startYReview("yesterday"); }
+      else renderVCheck();
+      renderYReviewTop();
+    }
+    if (name === "vocab") { renderQueueBar(); renderWord(); }
     if (name === "curri") renderCurri();
     if (name === "report") { pendingDel = null; renderReport(); }
   };
@@ -2597,6 +2961,126 @@ canvas#pad {
   };
   const missionDoneCount = (mp) => MISSION_STEPS.filter(st => mp[st.key].ok).length;
   // 미션 배지(하루 미션 N/4) + 4/4 축하 배너 + localStorage 일차 완료 기록(j3_mission_done_{YYYY-MM-DD})
+  // ===== 홈화면 메인 CTA (학습 시작하기 / 학습 이어가기 / 다음 학습 시작하기 / 복습·다음 학습) =====
+  const ctaAction = { kind: "", step: "" };
+  const vcheckResumeInfo = () => {
+    const r = lsGet("j3_resume_vcheck", null);
+    if (!r || typeof r !== "object") return null;
+    const ids = Array.isArray(r.roundIds) ? r.roundIds.filter(id => WORDS.some(w => w.id === id)) : [];
+    let idx = Number(r.idx);
+    if (!ids.length || !(idx >= 0) || idx >= ids.length) return null;
+    if (r.wordId && ids[idx] !== r.wordId) { const fi = ids.indexOf(r.wordId); if (fi < 0) return null; idx = fi; }
+    const wrongN = Array.isArray(r.wrong) ? r.wrong.length : 0;
+    const reexpN = Array.isArray(r.reexposed) ? r.reexposed.length : 0;
+    const progressed = idx > 0 || wrongN > 0 || reexpN > 0 || ids.length !== 10;
+    if (!progressed) return null;
+    return { stage: Number(r.stage) || 1, idx, len: ids.length, wordId: r.wordId || ids[idx] };
+  };
+  const vocabResumeInfo = () => {
+    const r = lsGet("j3_resume_word", null);
+    if (!r || typeof r !== "object") return null;
+    const s = Number(r.stage), idx = Number(r.idx);
+    if (!(s >= 1 && s <= 3) || !(idx >= 0)) return null;
+    const pool = WORDS.filter(w => w.stage === s);
+    if (!pool.length) return null;
+    const i = idx % pool.length;
+    if (i <= 0) return null; // 1번째 단어(인덱스 0)는 아직 진행 전으로 본다
+    return { stage: s, idx: i, len: pool.length, word: pool[i] };
+  };
+  const solveResumeInfo = () => {
+    const r = lsGet("j3_resume_q", null);
+    if (!r || typeof r !== "object" || !r.qid) return null;
+    const q = QUESTIONS.find(x => x.id === r.qid);
+    if (!q) return null;
+    if (lsGet("j3_q_" + q.id, null)) return null;
+    const doneInCourse = QUESTIONS.filter(x => x.area === q.area && x.level === q.level && !!lsGet("j3_q_" + x.id, null)).length;
+    if (!doneInCourse) return null;
+    return { area: q.area, level: q.level, qid: q.id, q, done: doneInCourse };
+  };
+  const dueReviewCount = () => {
+    const t = todayStr();
+    return WORDS.filter(w => { const st = vState(w.id); return !!(st.last && st.due && st.due <= t); }).length;
+  };
+  const renderHeroCta = () => {
+    const btn = document.getElementById("hero-cta-btn");
+    const sub = document.getElementById("hero-cta-sub");
+    if (!btn) return;
+    const mp = missionProgress();
+    const n = missionDoneCount(mp);
+    const vr = vcheckResumeInfo();
+    const wr = vocabResumeInfo();
+    const sr = solveResumeInfo();
+    const subs = { vcheck: "1단계 필수단어 (30개) 시작", word: "2단계 단어활용 (15문항) 시작", grammar: "3단계 문법 (10문항) 시작", reading: "4단계 독해 (10문항) 시작" };
+    btn.classList.remove("is-resume", "is-done");
+    if (vr) {
+      btn.textContent = "▶ 학습 이어가기";
+      btn.classList.add("is-resume");
+      ctaAction.kind = "vcheck"; ctaAction.step = "vcheck";
+      const sn = (typeof VC_STAGE !== "undefined" && VC_STAGE[vr.stage]) ? VC_STAGE[vr.stage].label : vr.stage + "단계";
+      if (sub) sub.textContent = `필수단어 ${sn} · ${vr.idx + 1}/${vr.len}부터 바로 이어서`;
+      return;
+    }
+    if (wr) {
+      btn.textContent = "▶ 학습 이어가기";
+      btn.classList.add("is-resume");
+      ctaAction.kind = "vocab"; ctaAction.step = "vocab";
+      if (sub) sub.textContent = `단어 익히기 · ${wr.idx + 1}/${wr.len}번째 단어부터 바로 이어서`;
+      return;
+    }
+    if (sr) {
+      btn.textContent = "▶ 학습 이어가기";
+      btn.classList.add("is-resume");
+      ctaAction.kind = "solve"; ctaAction.step = "solve";
+      if (sub) sub.textContent = `${AREA_NAME[sr.area]} · 풀던 문제부터 바로 이어서`;
+      return;
+    }
+    if (n >= 4) {
+      btn.textContent = "🎉 복습 · 다음 학습 시작하기";
+      btn.classList.add("is-done");
+      ctaAction.kind = "review"; ctaAction.step = "review";
+      const dueN = dueReviewCount();
+      if (sub) sub.textContent = dueN ? `오늘 도래 복습 ${dueN}개 · 복습 큐로 이어서` : "오늘 미션 완료! 월간학습레포트로 확인";
+      return;
+    }
+    const doneAny = (mp.vcheck.done + mp.word.done + mp.grammar.done + mp.reading.done) > 0;
+    const next = MISSION_STEPS.find(st => !mp[st.key].ok) || MISSION_STEPS[0];
+    btn.textContent = doneAny ? "🚀 다음 학습 시작하기" : "🚀 학습 시작하기";
+    ctaAction.kind = "next"; ctaAction.step = next.key;
+    if (sub) sub.textContent = subs[next.key] || "";
+  };
+  const ctaGoUnsolved = (k) => {
+    area = k; pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
+    let found = null, foundLv = 1;
+    [1, 2, 3].some(lv => {
+      const list = QUESTIONS.filter(q => q.area === k && q.level === lv).sort((a, b) => a.day - b.day);
+      const q = list.find(x => !lsGet("j3_q_" + x.id, null));
+      if (q) { found = q; foundLv = lv; return true; }
+      return false;
+    });
+    level = foundLv; lsSet("j3_area", area); lsSet("j3_level", level);
+    const list = courseList();
+    qIdx = found ? Math.max(0, list.findIndex(x => x.id === found.id)) : 0;
+    showTab("solve");
+    renderQuestion();
+  };
+  const ctaClick = () => {
+    renderHeroCta();
+    const kind = ctaAction.kind, step = ctaAction.step;
+    if (kind === "vcheck") showTab("vcheck");
+    else if (kind === "vocab") { vQueueMode = "stage"; renderQueueBar(); showTab("vocab"); }
+    else if (kind === "solve") { showTab("solve"); renderQuestion(); }
+    else if (kind === "review") {
+      if (dueReviewCount() > 0) { vQueueMode = "review"; vQueue = vTodayQueue(); vIdx = 0; vReexposed = {}; vReexpResult = {}; renderQueueBar(); showTab("vocab"); }
+      else showTab("report");
+    } else {
+      if (step === "vcheck") showTab("vcheck");
+      else if (step === "word") ctaGoUnsolved("word");
+      else if (step === "grammar") ctaGoUnsolved("grammar");
+      else ctaGoUnsolved("reading");
+    }
+  };
+  document.getElementById("hero-cta-btn").addEventListener("click", ctaClick);
+
   const renderMissionStatus = () => {
     const mp = missionProgress();
     const n = missionDoneCount(mp);
@@ -2624,6 +3108,7 @@ canvas#pad {
         sub.textContent = "";
       }
     }
+    renderHeroCta();
     return mp;
   };
   const missionTickHTML = (on) => `<span class="mission-tick ${on ? "on" : ""}" aria-hidden="true">${on ? "✅" : "○"}</span>`;
@@ -2730,6 +3215,27 @@ canvas#pad {
   const stopQTimer = () => { if (qTimerId) { clearInterval(qTimerId); qTimerId = null; } };
 
   // ===== 문항 렌더 =====
+  // ===== 단어활용 문항 ↔ 필수단어 30 연결 칩 (N3) =====
+  const wordChipsHTML = (q) => {
+    const ids = (q && q.wordIds) || [];
+    if (!ids.length) return "";
+    const parts = ids.map(id => {
+      const w = WORDS.find(x => x.id === id);
+      return w ? `<button class="chip w-link-chip" type="button" data-wid="${w.id}">${esc(w.word)} · ${esc(w.mean)}</button>` : "";
+    }).join("");
+    return `<span class="caption" style="margin-right:2px;">연결 필수단어</span>${parts}`;
+  };
+  const bindWordChips = (root) => {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("[data-wid]").forEach(b => b.addEventListener("click", () => {
+      const w = WORDS.find(x => x.id === b.dataset.wid);
+      if (!w) return;
+      const note = document.getElementById("q-word-note");
+      if (note) { note.classList.remove("hidden"); note.textContent = `연결 필수단어 ${w.word} — ${w.mean}${w.pos ? " (" + w.pos + ")" : ""} · 발음 ${w.ipa || ""}`; }
+      playAudio("word", w.id, w.word, 1.0);
+    }));
+  };
+
   const applyAlt = () => {
     const q = curQ();
     const bodyEl = document.getElementById("q-body");
@@ -2741,10 +3247,14 @@ canvas#pad {
         const koHtml = q.ko ? `<div class="tip-sec"><strong>📖 문장 해석</strong><p class="tip-ko">${esc(q.ko)}</p></div>` : "";
         const tipHtml = q.tip ? `<div class="tip-sec"><strong>💡 독해·풀이 팁</strong>: ${esc(q.tip)}</div>` : "";
         const stepsHtml = (q.steps || []).map((st, i) => `<div class="tip-step"><strong>${i + 1}단계 · ${esc(STEPS[i] || "")}</strong>: ${esc(st)}</div>`).join("");
+        const structHtml = q.structure ? `<div class="tip-sec"><strong>🧭 문단 구조</strong>: ${esc(q.structure)} — ${esc(STRUCTURE_GUIDE[q.structure] || "")}</div>` : "";
+        const wcHtml = wordChipsHTML(q);
         tipEl.innerHTML = `<div class="tip-head">📖 문장 해석 · 💡 독해팁 · ✨ AI 핵심 풀이</div>`
-          + koHtml + tipHtml
+          + koHtml + tipHtml + structHtml
           + (stepsHtml ? `<div class="tip-sec"><strong>✨ AI 핵심 풀이</strong>${stepsHtml}</div>` : "")
+          + (wcHtml ? `<div class="tip-sec"><strong>🔗 연결 필수단어</strong> ${wcHtml}</div>` : "")
           + `<div class="tip-spoiler">최종 정답과 해설은 <b>정답 보기</b> 버튼에서 확인해요.</div>`;
+        bindWordChips(tipEl);
         tipEl.classList.remove("hidden");
       } else {
         tipEl.classList.add("hidden");
@@ -2762,6 +3272,8 @@ canvas#pad {
     renderPicker();
     const q = list[qIdx];
     showAlt = false; hintLv = 0; peeked = false; diagVals = [null, null, null, null]; lastResult = null;
+    // 마지막으로 보던 영역·문제 저장 (앱 재오픈 시 그 문제로 바로 복귀)
+    lsSet("j3_resume_q", { area: q.area, qid: q.id, updatedAt: new Date().toISOString() });
 
     const activeScope = track === "school" ? SCOPE_SCHOOL : SCOPE_CSAT;
     const scopeEl = document.getElementById("q-scope");
@@ -2772,8 +3284,21 @@ canvas#pad {
     kindEl.textContent = `${AREA_NAME[q.area]} ${q.level} · ${q.label}`;
     kindEl.className = "tag area-" + q.area;
     document.getElementById("q-track-note").innerHTML = `<span class="tag">트랙</span> ${esc(trackNote(q))} · <span class="tag">Day ${q.day}</span>`;
+    const stEl = document.getElementById("q-structure");
+    if (stEl) {
+      if (q.structure) { stEl.textContent = `구조 · ${q.structure}`; stEl.classList.remove("hidden"); }
+      else { stEl.textContent = ""; stEl.classList.add("hidden"); }
+    }
     document.getElementById("q-prompt").textContent = q.prompt;
     document.getElementById("q-body").innerHTML = esc(q.body);
+    const wchips = document.getElementById("q-word-chips");
+    const wnote = document.getElementById("q-word-note");
+    if (wnote) { wnote.classList.add("hidden"); wnote.textContent = ""; }
+    if (wchips) {
+      const wc = wordChipsHTML(q);
+      if (wc) { wchips.innerHTML = wc; wchips.classList.remove("hidden"); bindWordChips(wchips); }
+      else { wchips.innerHTML = ""; wchips.classList.add("hidden"); }
+    }
     document.getElementById("q-toggle-btn").textContent = "해석팁";
     const tipEl = document.getElementById("q-tip-box");
     if (tipEl) { tipEl.classList.add("hidden"); tipEl.innerHTML = ""; }
@@ -2980,7 +3505,7 @@ canvas#pad {
     2: { label: "2단계 · 고1 기초", badge: "주관식", desc: "2단계 · 고1 기초 — 영단어를 보고 한글 뜻을 직접 쓰세요. 핵심 키워드가 맞으면 정답/부분정답으로 판정하고, 다의어·파생어 확장 카드가 펼쳐져요." },
     3: { label: "3단계 · 고1 필수", badge: "주관식", desc: "3단계 · 고1 필수 — 영단어를 보고 한글 뜻을 직접 쓰세요. 핵심 키워드가 맞으면 정답/부분정답으로 판정하고, 다의어·파생어 확장 카드가 펼쳐져요." }
   };
-  const vState = (id) => lsGet("j3_v_" + id, { stage: 0, wrong: 0, slow: 0, peek: 0, streak: 0, due: "", last: "" });
+  const vState = (id) => lsGet("j3_v_" + id, { stage: 0, wrong: 0, slow: 0, peek: 0, streak: 0, due: "", last: "", reps: 0, wrongCount: 0 });
 
   const vRand = (seed) => {
     let t = seed >>> 0;
@@ -3003,6 +3528,58 @@ canvas#pad {
   const stemKo = (s) => normKo(s).replace(/(하다|해지다|되다|시키다|스럽다|적인|하는|하여|이다|깊은|있는)$/, "");
 
   const vStageWords = (s) => WORDS.filter(w => w.stage === (s == null ? vStage : s));
+  // ===== 오늘의 복습 큐 (N1): ① 오답/느림 → ② 도래(due <= 오늘) → ③ 신규 =====
+  const vTodayQueue = (today) => {
+    const t = today || todayStr();
+    const urgent = [], due = [], fresh = [];
+    WORDS.forEach(w => {
+      const st = vState(w.id);
+      if (!st.last) { fresh.push(w); return; }
+      if (st.due && st.due <= t) {
+        if (["wrong", "peek", "slow"].includes(st.last)) urgent.push(w);
+        else due.push(w);
+      }
+    });
+    const urg = (w) => { const st = vState(w.id); return (st.wrong || 0) * 2 + (st.slow || 0) + (st.peek || 0); };
+    urgent.sort((a, b) => urg(b) - urg(a));
+    due.sort((a, b) => String(vState(a.id).due).localeCompare(String(vState(b.id).due)));
+    return [...urgent, ...due, ...fresh.slice(0, V_NEW_LIMIT)].map(w => w.id);
+  };
+  const vCurList = () => vQueueMode === "review" ? vQueue.map(id => WORDS.find(w => w.id === id)).filter(Boolean) : vStageWords();
+  const vCurWord = () => { const l = vCurList(); if (!l.length) return null; if (vIdx >= l.length) vIdx = 0; return l[vIdx]; };
+  const renderQueueBar = () => {
+    const t = todayStr();
+    const dueN = WORDS.filter(w => { const st = vState(w.id); return !!(st.last && st.due && st.due <= t); }).length;
+    const freshN = WORDS.filter(w => !vState(w.id).last).length;
+    const badge = document.getElementById("v-due-badge");
+    if (badge) { badge.textContent = dueN ? `도래 복습 ${dueN}개` : "오늘 복습 끝!"; badge.classList.toggle("good", !dueN); }
+    const bs = document.getElementById("v-q-stage-btn"), br = document.getElementById("v-q-review-btn");
+    if (bs) { bs.classList.toggle("active", vQueueMode === "stage"); bs.setAttribute("aria-pressed", vQueueMode === "stage" ? "true" : "false"); }
+    if (br) { br.classList.toggle("active", vQueueMode === "review"); br.setAttribute("aria-pressed", vQueueMode === "review" ? "true" : "false"); }
+    const d = document.getElementById("v-queue-desc");
+    if (d) d.textContent = vQueueMode === "review"
+      ? `① 오답·느림 → ② 도래(due ≤ 오늘) → ③ 신규 순 ${vQueue.length}장 (오늘 도래 ${dueN} · 신규 최대 ${V_NEW_LIMIT})`
+      : `복습 큐 버튼을 누르면 오늘 도래 ${dueN}개를 오답·느림부터 먼저 봐요. (미학습 신규 ${freshN}개)`;
+  };
+  const setVQueueMode = (mode) => {
+    const m = mode === "review" ? "review" : "stage";
+    if (m === vQueueMode) { renderQueueBar(); return; }
+    vQueueMode = m; vIdx = 0; vReexposed = {}; vReexpResult = {};
+    if (m === "review") vQueue = vTodayQueue();
+    renderVStages(); renderQueueBar(); renderWord();
+  };
+  document.getElementById("v-q-stage-btn").addEventListener("click", () => setVQueueMode("stage"));
+  document.getElementById("v-q-review-btn").addEventListener("click", () => setVQueueMode("review"));
+  const vApplyResumeWord = () => {
+    const r = lsGet("j3_resume_word", null);
+    if (!r || typeof r !== "object") return false;
+    const s = Number(r.stage), idx = Number(r.idx);
+    if (!(s >= 1 && s <= 3) || !(idx >= 0)) return false;
+    vStage = s; lsSet("j3_vstage", vStage);
+    const list = vStageWords();
+    vIdx = list.length ? (idx % list.length) : 0;
+    return true;
+  };
   const vTypeFor = (i) => vStage === 1 ? "mcq" : "write";
   const vStageDone = (s) => WORDS.filter(w => {
     if (w.stage !== s) return false;
@@ -3022,7 +3599,8 @@ canvas#pad {
   };
   document.querySelectorAll("#vstage-seg [data-vstage]").forEach(b => b.addEventListener("click", () => {
     const s = Number(b.dataset.vstage);
-    if (s === vStage) return;
+    if (vQueueMode === "review") { vQueueMode = "stage"; vIdx = 0; renderQueueBar(); }
+    if (s === vStage) { renderWord(); return; }
     vStage = s; lsSet("j3_vstage", vStage);
     vIdx = 0;
     renderVStages(); renderWord();
@@ -3057,21 +3635,37 @@ canvas#pad {
   };
 
   const renderWord = () => {
-    const list = vStageWords();
+    const list = vCurList();
+    if (!list.length) return;
     if (vIdx >= list.length) vIdx = 0;
     const w = list[vIdx];
-    const info = V_STAGE[vStage];
-    vQType = vTypeFor(vIdx);
+    const info = V_STAGE[w.stage] || V_STAGE[vStage];
+    const review = vQueueMode === "review";
+    vQType = review ? (w.stage === 1 ? "mcq" : "write") : vTypeFor(vIdx);
     vPhase = "step1"; vElapsed = 0; vAnswer = -1; vOptions = []; vPeeked = false;
     renderVStages();
     document.getElementById("v-progress").textContent = `${vIdx + 1} / ${list.length}`;
-    document.getElementById("v-mode-tag").textContent = info.badge;
+    document.getElementById("v-mode-tag").textContent = review ? "복습 큐" : info.badge;
     const qt = document.getElementById("v-qtype");
     qt.textContent = vQType === "mcq" ? "5지선다" : "주관식";
     qt.className = "tag " + (vQType === "mcq" ? "p1" : "warn");
-    document.getElementById("v-desc").textContent = info.desc;
-    document.getElementById("v-level").textContent = info.label;
+    document.getElementById("v-desc").textContent = review
+      ? `오늘의 복습 큐 — ${w.level} · ${w.pos}. ${vQType === "mcq" ? "5지선다" : "주관식"}으로 뜻을 확인하고, 틀리면 5칸 뒤 다시 한 번 나와요.`
+      : info.desc;
+    document.getElementById("v-level").textContent = review ? `${w.level} · 복습 큐` : info.label;
     document.getElementById("v-word").textContent = w.word;
+    const rbadge = document.getElementById("v-resume-badge");
+    if (rbadge) {
+      if (vResumedFlag && !review) {
+        vResumedFlag = false;
+        rbadge.textContent = `이어서 하기 · ${vIdx + 1}/${list.length}`;
+        rbadge.classList.remove("hidden");
+        if (typeof setTimeout === "function") setTimeout(() => { rbadge.classList.add("hidden"); }, 5000);
+      } else if (!review) {
+        rbadge.classList.add("hidden");
+      }
+    }
+    if (!review) lsSet("j3_resume_word", { stage: vStage, idx: vIdx, updatedAt: new Date().toISOString() });
     document.getElementById("v-hint").textContent = `${w.pos} · 발음 ${w.ipa}`;
     document.getElementById("v-verdict").classList.add("hidden");
     document.getElementById("v-step2").classList.add("hidden");
@@ -3124,7 +3718,7 @@ canvas#pad {
     vPeeked = !!peeked;
     vElapsed = Math.max(0, (Date.now() - vStart) / 1000);
     vStopTimer();
-    const w = vStageWords()[vIdx];
+    const w = vCurWord();
     document.querySelectorAll("#v-mcq .opt").forEach((x, xi) => {
       x.disabled = true;
       if (xi === vAnswer) x.classList.add("correct");
@@ -3190,7 +3784,7 @@ canvas#pad {
     if (vPhase !== "step1") return;
     const raw = document.getElementById("v-write-input").value;
     if (!normKo(raw)) return;
-    const w = vStageWords()[vIdx];
+    const w = vCurWord();
     const res = judgeKo(raw, w);
     finishVTest(res.grade, raw.trim(), false);
   };
@@ -3206,7 +3800,8 @@ canvas#pad {
 
   const judgeV = (res) => {
     vStopTimer();
-    const w = vStageWords()[vIdx];
+    const w = vCurWord();
+    if (!w) return;
     const st = vState(w.id);
     const base = todayStr();
     if (vPeeked) st.peek = (st.peek || 0) + 1;
@@ -3222,10 +3817,23 @@ canvas#pad {
       st.due = addDays(base, V_INT[st.stage]);
     }
     st.last = res;
+    st.lastDate = base;
+    st.reps = (st.reps || 0) + 1;
+    st.wrongCount = st.wrong || 0;
     lsSet("j3_v_" + w.id, st);
+    // 세션 내 오답 집중 재노출 (N2): wrong/slow → 같은 큐 5칸 뒤 1회 재삽입
+    if (vQueueMode === "review") {
+      if ((res === "wrong" || res === "slow") && !vReexposed[w.id]) {
+        vReexposed[w.id] = true; vReexpResult[w.id] = "wrong";
+        const pos = Math.min(vQueue.length, vIdx + 5);
+        vQueue.splice(pos, 0, w.id);
+      } else if (res === "fast" && vReexposed[w.id]) {
+        vReexpResult[w.id] = "ok";
+      }
+    }
     renderVStages();
-    const list = vStageWords();
-    vIdx = (vIdx + 1) % list.length;
+    const list = vCurList();
+    vIdx = list.length ? (vIdx + 1) % list.length : 0;
     renderWord();
   };
   document.getElementById("v-fast").addEventListener("click", () => judgeV("fast"));
@@ -3239,6 +3847,40 @@ canvas#pad {
     3: { label: "고1 필수", full: "3단계 · 고1 필수" }
   };
   const vcPoolIds = (s) => WORDS.filter(w => w.stage === s).map(w => w.id);
+  // ===== N4: 매회 셔플 + 의미군집·같은 4글자 접두 인접 방지 =====
+  const vcAdjConflict = (a, b) => {
+    if (!a || !b || a.id === b.id) return true;
+    const ga = W_GROUPS[a.id] || a.id, gb = W_GROUPS[b.id] || b.id;
+    if (ga === gb) return true;
+    const wa = String(a.word || "").toLowerCase(), wb = String(b.word || "").toLowerCase();
+    if (wa.slice(0, 4) === wb.slice(0, 4)) return true;
+    return false;
+  };
+  const vcShuffleQueue = (ids) => {
+    const arr = (ids || []).slice();
+    if (arr.length < 3) return arr;
+    const rnd = vRand(Math.floor(Math.random() * 0xFFFFFFFF));
+    const wordOf = (id) => WORDS.find(x => x.id === id);
+    let best = null, bestBad = Infinity;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const a = vShuffle(arr, rnd);
+      let bad = 0;
+      for (let i = 1; i < a.length; i++) if (vcAdjConflict(wordOf(a[i]), wordOf(a[i - 1]))) bad++;
+      if (bad < bestBad) { bestBad = bad; best = a; }
+      if (bad === 0) break;
+    }
+    if (bestBad > 0) {
+      const pool = arr.slice(), out = [];
+      while (pool.length) {
+        const last = out.length ? wordOf(out[out.length - 1]) : null;
+        let idx = pool.findIndex(id => !vcAdjConflict(wordOf(id), last));
+        if (idx < 0) idx = 0;
+        out.push(pool.splice(idx, 1)[0]);
+      }
+      best = out;
+    }
+    return best;
+  };
   const vcLoad = () => {
     const d = lsGet("j3_vcheck", null);
     if (d && typeof d === "object" && d.stages && typeof d.stages === "object") return d;
@@ -3271,6 +3913,29 @@ canvas#pad {
     d.stages[s] = st;
     d.updated = todayStr();
     lsSet("j3_vcheck", d);
+    // N4/N3: 필수단어 테스트 결과를 단어 익히기 상태(j3_v_<id>)에도 안전하게 연결(기존 값 보존)
+    try {
+      const prev = vState(wordId);
+      const next = Object.assign({}, prev);
+      const t = todayStr();
+      next.reps = (next.reps || 0) + 1;
+      if (ok) {
+        next.streak = (next.streak || 0) + 1;
+        next.stage = next.stage === 0 ? 2 : Math.min(6, next.stage + 1);
+        next.due = addDays(t, V_INT[next.stage]);
+        next.last = "fast";
+      } else {
+        next.wrong = (next.wrong || 0) + 1;
+        next.wrongCount = next.wrong;
+        next.streak = 0;
+        next.stage = 1;
+        next.due = addDays(t, 1);
+        next.last = "wrong";
+      }
+      next.lastDate = t;
+      next.src = "vcheck";
+      lsSet("j3_v_" + wordId, next);
+    } catch (e) {}
   };
   let vcStage = Number(lsGet("j3_vcstage", 1)) || 1;
   if (!(vcStage >= 1 && vcStage <= 3)) vcStage = 1;
@@ -3289,13 +3954,55 @@ canvas#pad {
     });
   };
   const vcClearTimer = () => { if (vcTimerId) { clearTimeout(vcTimerId); vcTimerId = null; } };
-  const vcStartRound = (stage, ids, mode) => {
+  // ===== 이어서 풀기(j3_resume_vcheck): 단계·단어 위치 저장 → 재진입 시 그 단어부터 =====
+  const vcSaveResume = () => {
+    if (!vcQueue.length || vcPhase !== "quiz") return;
+    lsSet("j3_resume_vcheck", {
+      stage: vcStage, wordId: vcQueue[vcIdx] || "", idx: vcIdx,
+      roundIds: vcQueue.slice(), updatedAt: new Date().toISOString(),
+      mode: vcRoundMode, wrong: vcWrong.slice(),
+      reexposed: Object.keys(vcReexposed || {}), reexpResult: Object.assign({}, vcReexpResult || {})
+    });
+  };
+  const vcClearResume = (stage) => {
+    const r = lsGet("j3_resume_vcheck", null);
+    if (!r || (stage != null && Number(r.stage) !== Number(stage))) return;
+    lsDel("j3_resume_vcheck");
+  };
+  const vcApplyResume = () => {
+    const r = lsGet("j3_resume_vcheck", null);
+    if (!r || typeof r !== "object") return false;
+    const st = Number(r.stage);
+    if (!(st >= 1 && st <= 3)) return false;
+    const ids = Array.isArray(r.roundIds) ? r.roundIds.filter(id => WORDS.some(w => w.id === id)) : [];
+    let idx = Number(r.idx);
+    if (!ids.length || !(idx >= 0) || idx >= ids.length) return false;
+    if (r.wordId && ids[idx] !== r.wordId) { const fi = ids.indexOf(r.wordId); if (fi < 0) return false; idx = fi; }
+    vcStage = st; lsSet("j3_vcstage", vcStage);
+    vcQueue = ids; vcIdx = idx; vcPhase = "quiz"; vcPicked = -1; vcOptions = []; vcAnswer = -1;
+    vcRoundMode = r.mode === "wrong" ? "wrong" : "stage";
+    vcWrong = Array.isArray(r.wrong) ? r.wrong.filter(id => WORDS.some(w => w.id === id)) : [];
+    vcReexposed = {}; (Array.isArray(r.reexposed) ? r.reexposed : []).forEach(id => { vcReexposed[id] = true; });
+    vcReexpResult = (r.reexpResult && typeof r.reexpResult === "object") ? r.reexpResult : {};
+    const badge = document.getElementById("vc-resume-badge");
+    if (badge) {
+      badge.textContent = `이어서 풀기 · ${idx + 1}/${ids.length}`;
+      badge.classList.remove("hidden");
+      if (typeof setTimeout === "function") setTimeout(() => { badge.classList.add("hidden"); }, 5000);
+    }
+    return true;
+  };
+  const vcStartRound = (stage, ids, mode, noSave) => {
     vcClearTimer();
     vcStage = (stage >= 1 && stage <= 3) ? stage : 1;
     lsSet("j3_vcstage", vcStage);
-    vcQueue = (ids && ids.length) ? ids.slice() : vcPoolIds(vcStage);
+    const baseIds = (ids && ids.length) ? ids.slice() : vcPoolIds(vcStage);
+    vcQueue = vcShuffleQueue(baseIds);
     vcIdx = 0; vcPhase = "quiz"; vcPicked = -1; vcOptions = []; vcAnswer = -1;
     vcWrong = []; vcRoundMode = mode || "stage";
+    vcReexposed = {}; vcReexpResult = {};
+    const vcrb = document.getElementById("vc-resume-badge"); if (vcrb) vcrb.classList.add("hidden");
+    if (!noSave) vcSaveResume();
     renderVCheck();
   };
   const vcResetStage = (s) => {
@@ -3309,7 +4016,13 @@ canvas#pad {
     if (nb) nb.classList.add("hidden");
   };
   const renderVCheck = () => {
-    if (!vcQueue.length && vcPhase === "quiz") vcQueue = vcPoolIds(vcStage);
+    if (!vcQueue.length && vcPhase === "quiz") {
+      if (!vcApplyResume()) {
+        vcQueue = vcShuffleQueue(vcPoolIds(vcStage));
+        vcIdx = 0; vcWrong = []; vcRoundMode = "stage";
+        vcReexposed = {}; vcReexpResult = {};
+      }
+    }
     renderVCSteps();
     const quiz = document.getElementById("vc-quiz");
     const sum = document.getElementById("vc-summary");
@@ -3349,10 +4062,21 @@ canvas#pad {
     if (!(i >= 0 && i < vcOptions.length)) return;
     vcPicked = i;
     const ok = i === vcAnswer;
-    if (ok) vcWrong = vcWrong.filter(x => x !== w.id);
-    else if (!vcWrong.includes(w.id)) vcWrong.push(w.id);
+    if (ok) {
+      vcWrong = vcWrong.filter(x => x !== w.id);
+      if (vcReexposed[w.id]) vcReexpResult[w.id] = "ok";
+    } else {
+      if (!vcWrong.includes(w.id)) vcWrong.push(w.id);
+      // 세션 내 오답 집중 재노출(N2): 같은 라운드 5칸 뒤에 1회만 재삽입
+      if (!vcReexposed[w.id]) {
+        vcReexposed[w.id] = true; vcReexpResult[w.id] = "wrong";
+        const pos = Math.min(vcQueue.length, vcIdx + 5);
+        vcQueue.splice(pos, 0, w.id);
+      }
+    }
     vcSaveResult(w.id, ok);
     wlAdd("vcheck", ok);
+    vcSaveResume();
     renderMissionStatus();
     const optsEl = document.getElementById("vc-opts");
     optsEl.querySelectorAll(".opt").forEach((x, xi) => {
@@ -3380,14 +4104,16 @@ canvas#pad {
     if (vcPhase !== "quiz" || vcPicked < 0) return;
     if (vcIdx + 1 < vcQueue.length) {
       vcIdx += 1; vcPicked = -1;
+      vcSaveResume();
       renderVCheck();
     } else {
       vcPhase = "summary";
+      vcClearResume();
       renderVCheck();
     }
   };
   const renderVCSummary = () => {
-    const total = vcQueue.length;
+    const total = new Set(vcQueue).size || vcQueue.length;
     const wrongCnt = vcWrong.length;
     const rightCnt = total - wrongCnt;
     const pct = total ? Math.round(rightCnt / total * 100) : 0;
@@ -3398,6 +4124,10 @@ canvas#pad {
     document.getElementById("vc-sum-title").textContent = title;
     document.getElementById("vc-sum-rate").textContent = `${pct}%`;
     document.getElementById("vc-sum-sub").textContent = `${VC_STAGE[vcStage].full} · ${rightCnt} / ${total} 정답${vcRoundMode === "wrong" ? " (틀린 단어 재체크)" : ""}`;
+    const reexpIds = Object.keys(vcReexposed || {});
+    const reexpOk = reexpIds.filter(id => vcReexpResult && vcReexpResult[id] === "ok").length;
+    const rsum = document.getElementById("vc-reexpose-sum");
+    if (rsum) rsum.textContent = reexpIds.length ? `오늘 다시 본 오답 ${reexpIds.length}장 · 그중 바로 잡힘 ${reexpOk}장` : "이번 라운드에 다시 본 오답은 없어요.";
     const listEl = document.getElementById("vc-wrong-list");
     listEl.innerHTML = allOk
       ? `<div class="vc-wrong-item ok"><b>틀린 단어 없음</b><span>${esc(VC_STAGE[vcStage].label)} 단계 완료</span></div>`
@@ -3422,7 +4152,8 @@ canvas#pad {
   });
   document.getElementById("vc-restart-btn").addEventListener("click", () => {
     vcResetStage(vcStage);
-    vcStartRound(vcStage);
+    vcClearResume(vcStage);
+    vcStartRound(vcStage, null, "stage", true);
   });
   // 조용한 '다시 풀기' — 현재 단계 기록만 초기화(다른 단계·기록 유지). 두 번 눌러야 초기화
   let vcResetPending = false, vcResetTimer = null;
@@ -3441,7 +4172,8 @@ canvas#pad {
     vcResetPending = false;
     btn.textContent = "↻ 다시 풀기"; btn.classList.remove("armed");
     vcResetStage(vcStage);
-    vcStartRound(vcStage);
+    vcClearResume(vcStage);
+    vcStartRound(vcStage, null, "stage", true);
   });
   document.getElementById("vc-nextstage-btn").addEventListener("click", () => {
     if (vcStage < 3) vcStartRound(vcStage + 1);
@@ -3458,6 +4190,421 @@ canvas#pad {
       vcTimerId = setTimeout(() => { vcTimerId = null; vcNext(); }, 700);
     }
   });
+
+  // ===== ⚡ 3초컷 리뷰 : 필수단어 30개 시작 전 전날 단어 초고속 플래시 리뷰 =====
+  let yrActive = false, yrMode = "yesterday", yrList = [], yrIdx = 0, yrRevealed = false, yrTimer = null;
+  let yrKnow = 0, yrConfused = 0, yrAutoShown = false, yrFirstDayHidden = false;
+  const yrTodayKey = () => "j3_yreview_" + todayStr();
+  const yrDoneToday = () => lsGet(yrTodayKey(), false) === true;
+  const yrYesterdayWords = () => {
+    const y = addDays(todayStr(), -1);
+    const marked = WORDS.filter(w => { const st = lsGet("j3_v_" + w.id, null); return !!(st && st.lastDate === y); });
+    if (marked.length) return marked;
+    const vd = vcLoad();
+    const ids = [], seen = {};
+    Object.keys(vd.stages || {}).forEach(s => {
+      const res = (vd.stages[s] && vd.stages[s].results && typeof vd.stages[s].results === "object") ? vd.stages[s].results : {};
+      Object.keys(res).forEach(id => { if (!seen[id] && WORDS.some(w => w.id === id)) { seen[id] = true; ids.push(id); } });
+    });
+    if (ids.length) return ids.map(id => WORDS.find(w => w.id === id));
+    return WORDS.filter(w => { const st = lsGet("j3_v_" + w.id, null); return !!(st && st.last); });
+  };
+  const yrReviewWordsForOpen = () => {
+    if (yrDoneToday()) {
+      const meta = lsGet("j3_yreview_meta_" + todayStr(), null);
+      if (meta && Array.isArray(meta.ids) && meta.ids.length) return meta.ids.map(id => WORDS.find(w => w.id === id)).filter(Boolean);
+    }
+    return yrYesterdayWords();
+  };
+  const yrClearTimer = () => { if (yrTimer) { clearTimeout(yrTimer); yrTimer = null; } };
+  const yrCurrent = () => { if (yrIdx < 0 || yrIdx >= yrList.length) return null; return WORDS.find(w => w.id === yrList[yrIdx]) || null; };
+  const renderYReviewTop = () => {
+    const fc = document.getElementById("yr-firstday-card");
+    if (!fc) return;
+    const yc = document.getElementById("yr-card");
+    if (yc) yc.classList.toggle("hidden", !yrActive);
+    const showFirst = !yrActive && !yrDoneToday() && !yrFirstDayHidden && !vcheckResumeInfo() && yrYesterdayWords().length === 0;
+    fc.classList.toggle("hidden", !showFirst);
+    const ob = document.getElementById("yr-open-btn");
+    if (ob) ob.textContent = "⚡ 전날 30개 3초컷";
+  };
+  const yrReveal = () => {
+    if (!yrActive || yrRevealed) return;
+    yrClearTimer();
+    const w = yrCurrent();
+    if (!w) return;
+    document.getElementById("yr-pos").textContent = w.pos || "—";
+    document.getElementById("yr-mean").textContent = w.mean || "";
+    const polyEl = document.getElementById("yr-poly");
+    if (polyEl) polyEl.textContent = w.poly && w.poly !== "대표 뜻 중심" ? `다른 품사·쓰임: ${w.poly}` : "";
+    yrRevealed = true;
+    const rv = document.getElementById("yr-reveal"); if (rv) rv.classList.remove("hidden");
+    const pre = document.getElementById("yr-pre-reveal-row"); if (pre) pre.classList.add("hidden");
+    const ans = document.getElementById("yr-answer-row"); if (ans) ans.classList.remove("hidden");
+    const fill = document.getElementById("yr-bar-fill");
+    if (fill) { fill.style.transition = "none"; fill.style.width = "0%"; }
+  };
+  const renderYReview = () => {
+    const w = yrCurrent();
+    if (!w) { finishYReview(); return; }
+    const tt = document.getElementById("yr-title");
+    if (tt) tt.textContent = yrMode === "preview" ? "3초컷 리뷰 · 30개 미리보기" : "3초컷 리뷰";
+    const sub = document.getElementById("yr-sub");
+    if (sub) sub.textContent = yrMode === "preview" ? "오늘 배울 30개 단어 미리 훑기 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)" : "전날 단어 빠른 리뷰 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)";
+    document.getElementById("yr-progress").textContent = `${yrIdx + 1} / ${yrList.length}`;
+    document.getElementById("yr-word").textContent = w.word;
+    document.getElementById("yr-ipa").textContent = w.ipa || "";
+    document.getElementById("yr-mean").textContent = "";
+    document.getElementById("yr-poly").textContent = "";
+    document.getElementById("yr-pos").textContent = "";
+    const rv = document.getElementById("yr-reveal"); if (rv) rv.classList.add("hidden");
+    const ans = document.getElementById("yr-answer-row"); if (ans) ans.classList.add("hidden");
+    const pre = document.getElementById("yr-pre-reveal-row"); if (pre) pre.classList.remove("hidden");
+    yrRevealed = false;
+    const fill = document.getElementById("yr-bar-fill");
+    if (fill) { fill.style.transition = "none"; fill.style.width = "100%"; }
+    yrClearTimer();
+    const startBar = () => { if (yrActive && !yrRevealed && fill) { fill.style.transition = "width 3s linear"; fill.style.width = "0%"; } };
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(startBar); else startBar();
+    yrTimer = setTimeout(() => { yrTimer = null; yrReveal(); }, 3000); // 3초 후 자동 공개
+  };
+  const finishYReview = () => {
+    yrClearTimer(); yrActive = false;
+    document.getElementById("yr-card").classList.add("hidden");
+    if (yrMode !== "preview") {
+      lsSet(yrTodayKey(), true);
+      lsSet("j3_yreview_meta_" + todayStr(), { date: todayStr(), know: yrKnow, confused: yrConfused, total: yrList.length, ids: yrList.slice(), at: new Date().toISOString() });
+    }
+    renderVCheck();
+    renderYReviewTop();
+  };
+  const exitYReview = () => {
+    yrClearTimer(); yrActive = false; yrAutoShown = true;
+    document.getElementById("yr-card").classList.add("hidden");
+    renderVCheck();
+    renderYReviewTop();
+  };
+  const startYReview = (mode, ids) => {
+    const list = (ids && ids.length) ? ids.map(id => WORDS.find(w => w.id === id)).filter(Boolean) : (mode === "preview" ? WORDS.slice() : yrYesterdayWords());
+    if (!list.length) { yrActive = false; document.getElementById("yr-card").classList.add("hidden"); renderVCheck(); renderYReviewTop(); return; }
+    const prevQuizHidden = !!document.getElementById("vc-quiz").classList.contains("hidden");
+    yrActive = true; yrMode = mode; yrList = list.map(w => w.id); yrIdx = 0; yrKnow = 0; yrConfused = 0;
+    document.getElementById("yr-card").classList.remove("hidden");
+    document.getElementById("vc-quiz").classList.add("hidden");
+    document.getElementById("vc-summary").classList.add("hidden");
+    renderYReview();
+    renderYReviewTop();
+  };
+  const yrNext = (know) => {
+    if (!yrActive) return;
+    const w = yrCurrent();
+    if (!w) return;
+    if (know) yrKnow += 1;
+    else {
+      yrConfused += 1;
+      // △ 헷갈려 → j3_v_<id> 오답·복습 큐(오늘 도래) 반영
+      const st = vState(w.id); const t = todayStr();
+      st.wrong = (st.wrong || 0) + 1; st.wrongCount = st.wrong; st.streak = 0; st.stage = 1;
+      st.due = t; st.last = "wrong"; st.lastDate = t; st.src = "yreview"; st.reps = (st.reps || 0) + 1;
+      lsSet("j3_v_" + w.id, st);
+    }
+    yrIdx += 1;
+    if (yrIdx >= yrList.length) finishYReview(); else renderYReview();
+  };
+  const _yro = document.getElementById("yr-open-btn");
+  if (_yro) _yro.addEventListener("click", () => { const yw = yrReviewWordsForOpen(); if (yw.length) startYReview("yesterday", yw.map(w => w.id)); else startYReview("preview"); });
+  const _yrp = document.getElementById("yr-preview-btn");
+  if (_yrp) _yrp.addEventListener("click", () => startYReview("preview"));
+  const _yrst = document.getElementById("yr-start-test-btn");
+  if (_yrst) _yrst.addEventListener("click", () => { yrFirstDayHidden = true; exitYReview(); });
+  const _yrsk = document.getElementById("yr-skip-btn");
+  if (_yrsk) _yrsk.addEventListener("click", exitYReview);
+  const _yrrv = document.getElementById("yr-reveal-btn");
+  if (_yrrv) _yrrv.addEventListener("click", yrReveal);
+  const _yrk = document.getElementById("yr-know-btn");
+  if (_yrk) _yrk.addEventListener("click", () => yrNext(true));
+  const _yrc = document.getElementById("yr-confused-btn");
+  if (_yrc) _yrc.addEventListener("click", () => yrNext(false));
+  const _yrsp = document.getElementById("yr-speak-btn");
+  if (_yrsp) _yrsp.addEventListener("click", () => { const w = yrCurrent(); if (w) playAudio("word", w.id, w.word, 1.0); });
+
+  // ===== 📖 주제 문단 통합 세트 (순차적 형태초점: STEP 1 주제 → 2 문법 → 3 단어 → 4 해석·요약) =====
+  let isetNo = 0;
+  const isetCur = () => ISET_SETS[isetNo] || ISET_SETS[0];
+  const isetDone = () => { const r = lsGet("j3_iset_" + isetCur().id, null); return !!(r && r.done); };
+  const isetOptsHTML = (q, attr) => (q.opts || []).map((o, i) => `<button class="opt" type="button" data-${attr}="${i}"><span class="opt-num">${i + 1}</span><span>${esc(o)}</span></button>`).join("");
+  const isetHead = () => {
+    const s = isetCur();
+    const head = document.getElementById("iset-head");
+    if (head) head.innerHTML = `<span class="tag area-reading">독해 · ${esc(s.structure)}</span><span class="tag">${s.sentenceCount}문장 · ${s.wordCount}단어 · 새 단어 ${s.words.length}</span><span class="tag">문법 1 · Lv.${s.level} 기초</span>`;
+    const pg = document.getElementById("iset-progress");
+    if (pg) pg.textContent = isetDone() ? "완료 · 다시 풀기 가능" : "STEP 1~4 · 3문항";
+    const stEl = document.getElementById("iset-structure");
+    if (stEl) stEl.textContent = `${s.structure} · ${STRUCTURE_GUIDE[s.structure] || ""}`;
+    const meta = document.getElementById("iset-meta");
+    if (meta) meta.textContent = `${s.sentenceCount}문장 · ${s.wordCount}단어 · 새 단어 ${s.words.length}`;
+  };
+  const isetClearStep = (n) => {
+    const step = document.getElementById("iset-step" + n);
+    if (step) step.classList.add("hidden");
+    if (n === 2) {
+      const g = document.getElementById("iset-gram-box"); if (g) g.innerHTML = "";
+      const b = document.getElementById("iset-q2-body"); if (b) b.textContent = "";
+      const p = document.getElementById("iset-q2-prompt"); if (p) p.textContent = "";
+      const o = document.getElementById("iset-opts2"); if (o) o.innerHTML = "";
+      const f = document.getElementById("iset-fb2"); if (f) { f.classList.add("hidden"); f.innerHTML = ""; }
+    }
+    if (n === 3) {
+      const wd = document.getElementById("iset-words"); if (wd) wd.innerHTML = "";
+      const b = document.getElementById("iset-q3-body"); if (b) b.textContent = "";
+      const p = document.getElementById("iset-q3-prompt"); if (p) p.textContent = "";
+      const o = document.getElementById("iset-opts3"); if (o) o.innerHTML = "";
+      const f = document.getElementById("iset-fb3"); if (f) { f.classList.add("hidden"); f.innerHTML = ""; }
+    }
+    if (n === 4) {
+      const t = document.getElementById("iset-tip"); if (t) t.innerHTML = "";
+      const sm = document.getElementById("iset-summary-model"); if (sm) { sm.classList.add("hidden"); sm.innerHTML = ""; }
+    }
+  };
+  const isetResetSession = () => {
+    const s = isetCur();
+    isetState.step1 = false; isetState.step2 = false; isetState.step3 = false;
+    isetState.step1Ok = null; isetState.step2Ok = null; isetState.step3Ok = null; isetState.hints = 0;
+    isetClearStep(2); isetClearStep(3); isetClearStep(4);
+    const step1 = document.getElementById("iset-step1");
+    if (step1) step1.classList.remove("hidden");
+    const passage = document.getElementById("iset-passage");
+    if (passage) passage.textContent = s.q1.body;
+    document.getElementById("iset-q1-prompt").textContent = s.q1.prompt;
+    const o1 = document.getElementById("iset-opts1");
+    o1.innerHTML = isetOptsHTML(s.q1, "i1");
+    o1.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => isetPick(1, Number(b.dataset.i1))));
+    const fb1 = document.getElementById("iset-fb1");
+    fb1.classList.add("hidden"); fb1.innerHTML = "";
+    const h1 = document.getElementById("iset-hint1");
+    h1.classList.add("hidden"); h1.innerHTML = "";
+    const hb = document.getElementById("iset-q1-hint-btn");
+    hb.textContent = "힌트 1/3"; hb.disabled = false;
+    const rb = document.getElementById("iset-q1-reveal-btn");
+    rb.textContent = "정답 보기"; rb.disabled = false;
+    const guide = document.getElementById("iset-guide");
+    if (guide) guide.textContent = `STEP 0 · 문단을 끝까지 읽고 첫 문장에 ○ 표시하며 ‘무엇에 대한 글일까?’를 생각해 보세요. 주제 문제를 풀기 전에는 문법·단어·해석팁이 보이지 않아요. (${s.structure}: ${STRUCTURE_GUIDE[s.structure] || ""})`;
+  };
+  const isetOpenPanel = () => {
+    document.getElementById("iset-panel").classList.remove("hidden");
+    isetResetSession();
+    const p = document.getElementById("iset-panel");
+    if (p && p.scrollIntoView) p.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const isetPick = (step, i) => {
+    if (step === 1 && isetState.step1) return;
+    if (step === 2 && isetState.step2) return;
+    if (step === 3 && isetState.step3) return;
+    const s = isetCur();
+    const q = step === 1 ? s.q1 : step === 2 ? s.q2 : s.q3;
+    const ok = i === q.ans;
+    const box = document.getElementById("iset-opts" + step);
+    if (box) box.querySelectorAll(".opt").forEach((x, xi) => {
+      x.disabled = true; x.classList.remove("correct", "wrong");
+      if (xi === q.ans) x.classList.add("correct");
+      else if (xi === i && !ok) x.classList.add("wrong");
+    });
+    const fb = document.getElementById("iset-fb" + step);
+    if (fb) {
+      fb.classList.remove("hidden");
+      fb.innerHTML = (ok ? `<strong style="color:var(--green)">정답!</strong>` : `<strong style="color:var(--red)">오답</strong> · 정답: ${q.ans + 1}번 (${esc(q.opts[q.ans])})`)
+        + `<div style="margin-top:6px">${esc(q.exp)}</div>`;
+    }
+    if (step === 1) { isetState.step1 = true; isetState.step1Ok = ok; isetReveal(2); }
+    else if (step === 2) { isetState.step2 = true; isetState.step2Ok = ok; isetReveal(3); }
+    else { isetState.step3 = true; isetState.step3Ok = ok; isetReveal(4); }
+  };
+  const isetReveal = (step) => {
+    const s = isetCur();
+    if (step === 2) {
+      const gp = s.grammarPoint;
+      const g = document.getElementById("iset-gram-box");
+      g.innerHTML = `<p class="iset-rule">문법 포인트 [${esc(gp.code)}] ${esc(gp.title)}</p>`
+        + `<p style="margin:0 0 4px;">• 규칙: ${esc(gp.rule)}</p>`
+        + `<p style="margin:0 0 4px;">• 문단 속 문장: ${esc(gp.sentence)}</p>`
+        + `<p class="iset-ox" style="margin:0;">• 대조: ${esc(gp.contrast)}</p>`;
+      document.getElementById("iset-q2-prompt").textContent = s.q2.prompt;
+      document.getElementById("iset-q2-body").textContent = s.q2.body;
+      const o2 = document.getElementById("iset-opts2");
+      o2.innerHTML = isetOptsHTML(s.q2, "i2");
+      o2.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => isetPick(2, Number(b.dataset.i2))));
+      const fb2 = document.getElementById("iset-fb2"); fb2.classList.add("hidden"); fb2.innerHTML = "";
+      document.getElementById("iset-step2").classList.remove("hidden");
+      return;
+    }
+    if (step === 3) {
+      const wd = document.getElementById("iset-words");
+      wd.innerHTML = s.words.map(w => `<div class="iset-word"><b>${esc(w.word)}</b> <span class="tag area-word">${esc(w.meaning)}</span>`
+        + `<div>문단 속 쓰임: <em>${esc(w.ctx)}</em></div>`
+        + `<div>문맥 단서: ${esc(w.clue)}</div>`
+        + `<div>확장: ${esc(w.deriv)}</div></div>`).join("");
+      document.getElementById("iset-q3-prompt").textContent = s.q3.prompt;
+      document.getElementById("iset-q3-body").textContent = s.q3.body;
+      const o3 = document.getElementById("iset-opts3");
+      o3.innerHTML = isetOptsHTML(s.q3, "i3");
+      o3.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => isetPick(3, Number(b.dataset.i3))));
+      const fb3 = document.getElementById("iset-fb3"); fb3.classList.add("hidden"); fb3.innerHTML = "";
+      document.getElementById("iset-step3").classList.remove("hidden");
+      return;
+    }
+    if (step === 4) {
+      const tip = document.getElementById("iset-tip");
+      const lines = s.tipLines.map(t => `<p style="margin:4px 0;">${esc(t)}</p>`).join("");
+      const steps = s.steps.map((st, i) => `<p class="caption" style="margin:3px 0;">${i + 1}단계 · ${esc(STEPS[i] || "")}: ${esc(st)}</p>`).join("");
+      tip.innerHTML = `<div class="iset-tip">${lines}</div>`
+        + `<p class="caption mt-8"><strong>끊어읽기</strong>: ${esc(s.slashed)}</p>`
+        + `<div class="iset-tip mt-8"><strong>4단 해설</strong>${steps}</div>`
+        + `<p class="caption" style="margin-top:10px;"><strong>1문장 요약</strong> — 먼저 내 문장으로 써 본 뒤 모범 요약과 비교해 보세요.</p>`
+        + `<p class="caption" style="margin-top:4px;">A=${esc(s.themeA)} · B=${esc(s.themeB)}</p>`
+        + `<button class="btn sm mt-8" type="button" data-isum="1" id="iset-summary-btn">모범 요약 보기</button>`
+        + `<button class="btn sm mt-8" type="button" data-irestart="1">세트 처음부터 다시 풀기</button>`;
+      tip.querySelectorAll("[data-isum]").forEach(b => b.addEventListener("click", () => {
+        const sm = document.getElementById("iset-summary-model");
+        sm.classList.remove("hidden");
+        sm.innerHTML = `<strong>1문장 요약 모범</strong><div style="margin-top:4px">${esc(s.selfSummary)}</div><div class="caption" style="margin-top:4px">${esc(s.selfQuestion)}</div>`;
+      }));
+      tip.querySelectorAll("[data-irestart]").forEach(b => b.addEventListener("click", () => isetResetSession()));
+      document.getElementById("iset-step4").classList.remove("hidden");
+      const allOk = isetState.step1Ok && isetState.step2Ok && isetState.step3Ok;
+      lsSet("j3_iset_" + s.id, { done: true, date: todayStr(), ok: !!allOk });
+      isetHead();
+    }
+  };
+  const bindIsetStatic = () => {
+    const pnl = document.getElementById("iset-panel"); if (pnl) pnl.classList.add("hidden");
+    document.getElementById("iset-open-btn").addEventListener("click", isetOpenPanel);
+    document.getElementById("iset-close-btn").addEventListener("click", () => document.getElementById("iset-panel").classList.add("hidden"));
+    const sp = document.getElementById("iset-speak-btn"); if (sp) sp.addEventListener("click", () => playAudio("question", "", isetCur().q1.body, 1.0));
+    const sps = document.getElementById("iset-speak-slow-btn"); if (sps) sps.addEventListener("click", () => playAudio("question", "", isetCur().q1.body, 0.78));
+    const spst = document.getElementById("iset-speak-stop-btn"); if (spst) spst.addEventListener("click", stopSpeak);
+    const hb = document.getElementById("iset-q1-hint-btn");
+    if (hb) hb.addEventListener("click", () => {
+      const s = isetCur();
+      if (!s.q1.hints || isetState.hints >= s.q1.hints.length) return;
+      const el = document.getElementById("iset-hint1");
+      el.classList.remove("hidden");
+      el.innerHTML = s.q1.hints.slice(0, isetState.hints + 1).map((h, i) => `<p class="hint-step"><b>힌트 ${i + 1}/3</b>${esc(h)}</p>`).join("");
+      isetState.hints++;
+      if (isetState.hints >= s.q1.hints.length) { hb.textContent = "힌트 3/3 ✓"; hb.disabled = true; }
+      else hb.textContent = `힌트 ${isetState.hints + 1}/3`;
+    });
+    const rb = document.getElementById("iset-q1-reveal-btn");
+    if (rb) rb.addEventListener("click", () => {
+      if (isetState.step1) return;
+      const q = isetCur().q1;
+      const box = document.getElementById("iset-opts1");
+      box.querySelectorAll(".opt").forEach((x, xi) => { x.disabled = true; if (xi === q.ans) x.classList.add("correct"); });
+      const fb = document.getElementById("iset-fb1");
+      fb.classList.remove("hidden");
+      fb.innerHTML = `<strong style="color:var(--green)">정답 보기</strong> · 정답: ${q.ans + 1}번 (${esc(q.opts[q.ans])})<div style="margin-top:6px">${esc(q.exp)}</div>`;
+      rb.textContent = "정답 확인됨 ✓"; rb.disabled = true;
+      isetState.step1 = true; isetState.step1Ok = false;
+      isetReveal(2);
+    });
+  };
+
+  // ===== 문법 3단계 23탭 목차 (기초 9 · 중급 10 · 심화 4) UI =====
+  const gTabDone = (t) => !!(lsGet("j3_u_" + t.unit, false) || (t.extraUnits || []).some(u => lsGet("j3_u_" + u, false)));
+  const gTabSetDone = (t, on) => { lsSet("j3_u_" + t.unit, !!on); (t.extraUnits || []).forEach(u => lsSet("j3_u_" + u, !!on)); };
+  const gTocCore = (t) => t.no >= 1 && t.no <= 5;
+  const gJumpQuestion = (t) => {
+    const q = t.jump ? QUESTIONS.find(x => x.id === t.jump) : null;
+    if (q) {
+      area = q.area; level = q.level;
+      lsSet("j3_area", area); lsSet("j3_level", level);
+      pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
+      const list = courseList();
+      const idx = list.findIndex(x => x.id === q.id);
+      qIdx = idx >= 0 ? idx : 0;
+    } else {
+      area = "grammar"; level = 1; lsSet("j3_area", area); lsSet("j3_level", level);
+      pickMode = "course"; sessionStorage.setItem("j3_pm", "course"); qIdx = 0;
+    }
+    showTab("solve"); renderQuestion();
+  };
+  const renderGTocDetail = () => {
+    const el = document.getElementById("g-toc-detail");
+    if (!el) return;
+    if (!gTocOpen) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    const t = G_TOC.find(x => x.no === gTocOpen);
+    if (!t) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    el.classList.remove("hidden");
+    const done = gTabDone(t);
+    const picked = (gQuizPick[t.no] != null) ? gQuizPick[t.no] : null;
+    let html = `<div class="card-h" style="margin-bottom:6px;"><h3 class="card-title" style="font-size:15px;">${t.no}. ${esc(t.title)} <span class="tag ${t.priority === "P1" ? "p1" : ""}">${t.priority}</span>${t.freq ? ` <span class="tag warn">${esc(t.freq)}</span>` : ""}</h3></div>`;
+    html += `<div class="g-toc-block"><p class="fb-title">① 핵심 원리</p>${(t.principle || []).map(p => `<p class="caption" style="font-size:13px;color:var(--text);margin:3px 0;">• ${esc(p)}</p>`).join("")}${t.why ? `<p class="caption" style="margin-top:4px;">왜 배우나: ${esc(t.why)}</p>` : ""}</div>`;
+    if (gTocCore(t) && t.contrast) {
+      html += `<div class="g-toc-block"><p class="fb-title">② O/X 최소쌍 대조 예제</p>`
+        + `<p class="g-ox-good">O ${esc(t.contrast.good.text)} — ${esc(t.contrast.good.reason)}</p>`
+        + `<p class="g-ox-bad">X ${esc(t.contrast.bad.text)} — 왜 X: ${esc(t.contrast.bad.reason)}</p>`
+        + `<p class="caption">${esc(t.contrast.prompt || "")}</p></div>`;
+      html += `<div class="g-toc-block"><p class="fb-title">③ 주제 문장 속 적용</p>`
+        + `<p style="font-weight:600;font-size:14px;margin:4px 0;">${esc(t.apply.text)}</p>`
+        + `<p class="caption">${esc(t.apply.prompt || "")}</p>`
+        + `<p class="caption">모범 구조: ${esc(t.apply.model || "")}</p></div>`;
+      const q = t.quiz;
+      const optHtml = (q.opts || []).map((o, i) => {
+        const cls = picked == null ? "" : (i === q.ans ? " correct" : (i === picked ? " wrong" : ""));
+        return `<button class="g-quiz-opt${cls}" type="button" data-gqopt="${i}"${picked != null ? " disabled" : ""}>${i + 1}. ${esc(o)}</button>`;
+      }).join("");
+      const fbCls = picked == null ? " hidden" : "";
+      const fbTxt = picked == null ? "" : (picked === q.ans
+        ? `<strong style="color:var(--green)">정답!</strong> ${esc(q.why)}`
+        : `<strong style="color:var(--red)">오답</strong> · 정답: ${q.ans + 1}번 (${esc(q.opts[q.ans])}) — ${esc(q.why)} <span class="caption">힌트: ${esc(q.hint)}</span>`);
+      html += `<div class="g-toc-block"><p class="fb-title">④ 빈칸·고치기 미니 확인 퀴즈</p>`
+        + `<p style="font-weight:600;font-size:14px;margin:4px 0;">${esc(q.q)}</p>`
+        + `<div class="g-quiz-opts">${optHtml}</div>`
+        + `<div class="feedback${fbCls}" id="g-quiz-fb">${fbTxt}</div></div>`;
+    }
+    html += `<div class="btn-row mt-8">`
+      + `<button class="btn ${done ? "good" : "primary"} grow" type="button" data-gdone="1">${done ? "완료 ✓ (다시 누르면 해제)" : "이 탭 완료 체크"}</button>`
+      + `<button class="btn sm" type="button" data-gjump="1">관련 문법 문제 바로가기 →</button></div>`;
+    el.innerHTML = html;
+    el.querySelectorAll("[data-gqopt]").forEach(b => b.addEventListener("click", () => {
+      if (gQuizPick[t.no] != null) return;
+      gQuizPick[t.no] = Number(b.dataset.gqopt);
+      renderGTocDetail();
+    }));
+    el.querySelectorAll("[data-gdone]").forEach(b => b.addEventListener("click", () => {
+      gTabSetDone(t, !gTabDone(t));
+      renderCurri();
+    }));
+    el.querySelectorAll("[data-gjump]").forEach(b => b.addEventListener("click", () => gJumpQuestion(t)));
+  };
+  const renderGrammarTOC = () => {
+    const doneTabs = G_TOC.filter(gTabDone).length;
+    const stat = document.getElementById("g-map-stat");
+    if (stat) stat.textContent = `${doneTabs}/23 탭`;
+    const gu = document.getElementById("g-units");
+    if (!gu) return;
+    let html = "";
+    [[1, "기초 9탭"], [2, "중급 10탭"], [3, "심화 4탭"]].forEach(([lv, lab]) => {
+      html += `<p class="g-toc-level">${lab}</p>`;
+      G_TOC.filter(t => t.level === lv).forEach(t => {
+        const on = gTabDone(t);
+        const open = gTocOpen === t.no;
+        html += `<button class="row g-toc-row${open ? " open" : ""}" type="button" data-toc="${t.no}" aria-expanded="${open ? "true" : "false"}">`
+          + `<div class="row-main"><p class="row-title">${t.no}. ${esc(t.title)}</p></div>`
+          + `<span class="tag ${t.priority === "P1" ? "p1" : ""}">${t.priority}</span>`
+          + `${t.no <= 5 ? '<span class="tag area-grammar">4단 루프</span>' : ""}`
+          + `${t.freq ? `<span class="tag warn">${esc(t.freq)}</span>` : ""}`
+          + `<span class="chk ${on ? "on" : ""}">${on ? '<svg class="glyph" width="15" height="15"><use href="#glyph-check"></use></svg>' : ""}</span>`
+          + `</button>`;
+      });
+    });
+    gu.innerHTML = html;
+    gu.querySelectorAll("[data-toc]").forEach(b => b.addEventListener("click", () => {
+      const no = Number(b.dataset.toc);
+      gTocOpen = (gTocOpen === no) ? 0 : no;
+      renderGrammarTOC();
+    }));
+    renderGTocDetail();
+  };
 
   // ===== 문법·진도 =====
   const renderCurri = () => {
@@ -3496,24 +4643,7 @@ canvas#pad {
       renderQuestion();
     }));
 
-    const doneUnits = UNITS.filter(u => lsGet("j3_u_" + u[0], false)).length;
-    document.getElementById("g-map-stat").textContent = `${doneUnits}/24`;
-    const gu = document.getElementById("g-units");
-    gu.innerHTML = UNITS.map(u => {
-      const on = !!lsGet("j3_u_" + u[0], false);
-      const main = track === "school" ? (u[3] === "b" || u[3] === "s") : (u[3] === "b" || u[3] === "c");
-      return `<button class="row" data-uid="${u[0]}">
-        <div class="row-main"><p class="row-title">${u[0]} · ${esc(u[1])}</p></div>
-        <span class="tag">${main ? "● 주력" : "○ 연계"}</span>
-        <span class="tag ${u[2] === "P1" ? "p1" : ""}">${u[2]}</span>
-        <span class="chk ${on ? "on" : ""}">${on ? '<svg class="glyph" width="15" height="15"><use href="#glyph-check"></use></svg>' : ""}</span>
-      </button>`;
-    }).join("");
-    gu.querySelectorAll("[data-uid]").forEach(b => b.addEventListener("click", () => {
-      const k = "j3_u_" + b.dataset.uid;
-      lsSet(k, !lsGet(k, false));
-      renderCurri();
-    }));
+    renderGrammarTOC();
     renderPace();
   };
 
@@ -3944,36 +5074,48 @@ canvas#pad {
     loadUSVoices();
     try { window.speechSynthesis.onvoiceschanged = loadUSVoices; } catch (e) {}
   }
+  // 원어민급 자연스러운 미국 여성 음성 최우선 점수제 (Neural/Natural/Online +100, 우수 브랜드 +60, 구형·로봇·장난 음성 -80, 남성 이름 감점)
+  const TTS_RATE = { sent: 1.10, word: 1.04, sentSlow: 0.82, wordSlow: 0.76 };
+  const TTS_VOICE_GOOD = ["natural", "neural", "online", "enhanced", "premium", "studio", "wavenet"];
+  const TTS_VOICE_BRANDS = ["ava", "emma", "aria", "jenny", "michelle", "sonia", "allison", "samantha", "google us english", "siri", "joanna", "salli", "kendra", "kimberly", "ivy", "ruth"];
+  const TTS_VOICE_BAD = ["desktop", "espeak", "compact", "festival", "zira", "fred", "albert", "junior", "bad news", "bahh", "bells", "boing", "bubbles", "cellos", "deranged", "good news", "hysterical", "pipe organ", "trinoids", "whisper", "zarvox"];
+  const TTS_VOICE_MALE = ["david", "mark", "george", "daniel", "alex", "tom", "ryan", "eric", "guy", "christopher", "matthew", "joey", "justin", "brian"];
+  const ttsVoiceScore = (v) => {
+    const name = String((v && v.name) || "").toLowerCase();
+    const lang = String((v && v.lang) || "").toLowerCase().replace("_", "-");
+    if (!lang.startsWith("en")) return -1000;
+    let score = lang.startsWith("en-us") ? 40 : 5;
+    TTS_VOICE_GOOD.forEach(k => { if (name.includes(k)) score += 100; });
+    TTS_VOICE_BRANDS.forEach(k => { if (name.includes(k)) score += 60; });
+    TTS_VOICE_BAD.forEach(k => { if (name.includes(k)) score -= 80; });
+    TTS_VOICE_MALE.forEach(k => { if (name.includes(k)) score -= 120; });
+    return score;
+  };
   const pickUSFemaleVoice = () => {
     if (!usVoices.length) loadUSVoices();
-    const enUS = usVoices.filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("en-us"));
-    const enAny = usVoices.filter(v => (v.lang || "").toLowerCase().startsWith("en"));
-    const pool = enUS.length ? enUS : enAny;
-    const femaleHints = [
-      "google us english", "samantha", "aria", "jenny", "zira", "ava",
-      "allison", "susan", "victoria", "joanna", "salli", "michelle", "emma",
-      "female", "woman", "natural"
-    ];
-    for (const h of femaleHints) {
-      const hit = pool.find(v => (v.name || "").toLowerCase().includes(h));
-      if (hit) return hit;
-    }
-    return enUS[0] || enAny[0] || null;
+    const en = usVoices.filter(v => String((v && v.lang) || "").toLowerCase().replace("_", "-").startsWith("en"));
+    if (!en.length) return null;
+    let best = null, bestScore = -Infinity;
+    en.forEach(v => { const sc = ttsVoiceScore(v); if (sc > bestScore) { bestScore = sc; best = v; } });
+    return best;
   };
   const cleanSpeakText = (raw) => {
+    // 문장 부호(. , ? ! ' ")는 그대로 살려 원어민 억양·쉼표 호흡을 유지. 빈칸(______)은 짧은 쉼(" ... ")으로 읽는다.
     let t = String(raw || "");
     t = t.replace(/\(단어힌트:[^)]*\)/g, " ");
     t = t.replace(/\(뜻:[^)]*\)/g, " ");
     t = t.replace(/[①②③④⑤]/g, " ");
-    t = t.replace(/_{2,}/g, " blank ");
-    t = t.replace(/\(\s*blank\s*\)/g, " blank ");
+    t = t.replace(/_{2,}/g, " \u0001 ");
     t = t.replace(/\s*\/\s*/g, " ");
     t = t.replace(/→/g, " ");
     t = t.replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, " ");
-    t = t.replace(/\s+/g, " ").trim();
-    return t;
+    t = t.replace(/\(\s*\)/g, " ");
+    t = t.replace(/[ \t]+/g, " ");
+    t = t.replace(/\s+([,.?!])/g, "$1");
+    t = t.replace(/\u0001/g, "...");
+    return t.trim();
   };
-  const speakUS = (rawText, rate = 0.96) => {
+  const speakUS = (rawText, rate = TTS_RATE.sent) => {
     if (!("speechSynthesis" in window)) {
       if (typeof toast === "function") toast("이 화면에서는 음성 재생이 제한돼 있어요. 웹 링크(브라우저)에서 열어 주세요!");
       return;
@@ -3990,13 +5132,14 @@ canvas#pad {
       if (v) u.voice = v;
       u.lang = "en-US";
       u.rate = rate;
-      u.pitch = 1.06;
+      u.pitch = 1.00;
       window.speechSynthesis.speak(u);
     } catch (e) {
       if (typeof toast === "function") toast("음성 재생 중 오류가 났어요.");
     }
   };
   const stopSpeak = () => {
+    stopAudio();
     try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
   };
   const qSpeakText = () => {
@@ -4005,45 +5148,99 @@ canvas#pad {
     if (q.body) return q.body;
     return q.prompt || "";
   };
+  // ===== 원어민 성우 MP3(audio/words·questions) 1순위 재생 → 실패 시 튜닝된 Web Speech(TTS) 자동 fallback =====
+  let currentAudio = null;
+  const audioUrlFor = (kind, id) => {
+    if (!id) return "";
+    if (kind === "word") return `audio/words/${id}.mp3`;
+    if (kind === "question") return `audio/questions/${id}.mp3`;
+    return "";
+  };
+  const stopAudio = () => {
+    try { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; } } catch (e) {}
+  };
+  const playAudio = (kind, id, fallbackText, rate) => {
+    const r = (typeof rate === "number" && rate > 0) ? rate : 1.0;
+    const slow = r < 0.9;
+    const fbRate = kind === "word" ? (slow ? TTS_RATE.wordSlow : TTS_RATE.word) : (slow ? TTS_RATE.sentSlow : TTS_RATE.sent);
+    const fb = () => speakUS(fallbackText, fbRate);
+    const url = audioUrlFor(kind, id);
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+    stopAudio();
+    if (!url || typeof Audio !== "function") { fb(); return; }
+    try {
+      const a = new Audio(url);
+      currentAudio = a;
+      a.playbackRate = r;
+      a.addEventListener("loadedmetadata", () => { try { a.playbackRate = r; } catch (e) {} });
+      a.onerror = () => { if (currentAudio === a) currentAudio = null; fb(); };
+      const p = a.play && a.play();
+      if (p && typeof p.catch === "function") p.catch(() => { if (currentAudio === a) { currentAudio = null; fb(); } });
+    } catch (e) { fb(); }
+  };
+  const qSpeakId = () => { const q = typeof curQ === "function" ? curQ() : null; return q ? q.id : ""; };
+  const vSpeakWord = () => (typeof vCurWord === "function" ? vCurWord() : null);
+  const vcSpeakWord = () => WORDS.find(x => x.id === vcQueue[vcIdx]) || null;
+  const _qss_old = 0;
   const _qs = document.getElementById("q-speak-btn");
-  if (_qs) _qs.addEventListener("click", () => speakUS(qSpeakText(), 0.96));
+  if (_qs) _qs.addEventListener("click", () => playAudio("question", qSpeakId(), qSpeakText(), 1.0));
   const _qss = document.getElementById("q-speak-slow-btn");
-  if (_qss) _qss.addEventListener("click", () => speakUS(qSpeakText(), 0.72));
+  if (_qss) _qss.addEventListener("click", () => playAudio("question", qSpeakId(), qSpeakText(), 0.78));
   const _qst = document.getElementById("q-speak-stop-btn");
   if (_qst) _qst.addEventListener("click", stopSpeak);
   const _vcs = document.getElementById("vc-speak-btn");
   if (_vcs) _vcs.addEventListener("click", () => {
-    const el = document.getElementById("vc-word");
-    speakUS(el ? el.textContent : "", 0.94);
+    const w = vcSpeakWord();
+    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("vc-word").textContent, 1.0);
   });
   const _vcss = document.getElementById("vc-speak-slow-btn");
   if (_vcss) _vcss.addEventListener("click", () => {
-    const el = document.getElementById("vc-word");
-    speakUS(el ? el.textContent : "", 0.68);
+    const w = vcSpeakWord();
+    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("vc-word").textContent, 0.78);
   });
   const _vs = document.getElementById("v-speak-btn");
   if (_vs) _vs.addEventListener("click", () => {
-    const el = document.getElementById("v-word");
-    speakUS(el ? el.textContent : "", 0.94);
+    const w = vSpeakWord();
+    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("v-word").textContent, 1.0);
   });
   const _vss = document.getElementById("v-speak-slow-btn");
   if (_vss) _vss.addEventListener("click", () => {
-    const el = document.getElementById("v-word");
-    speakUS(el ? el.textContent : "", 0.68);
+    const w = vSpeakWord();
+    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("v-word").textContent, 0.78);
   });
 
   // ===== Init =====
+  // 항상 홈화면(solve) 탭으로 시작한다. (마지막 탭 자동 복귀 없음 — 대신 홈화면 CTA로 이어가기/시작하기)
   migrateOld();
   wlSeedOnce();
   applyTrack();
   const savedVStage = Number(lsGet("j3_vstage", vStage)) || vStage;
   if (savedVStage >= 1 && savedVStage <= 3) vStage = savedVStage;
+  if (vApplyResumeWord()) vResumedFlag = true; // 단어 익히기 이어서 하기(j3_resume_word)
   renderVStages();
   if (pickMode !== "day") pickMode = "course";
+  // 홈화면 문제 풀이 이어서(j3_resume_q) — 마지막으로 보던 영역·문제로 복귀
+  (() => {
+    const r = lsGet("j3_resume_q", null);
+    if (!r || typeof r !== "object" || !r.qid) return;
+    const q = QUESTIONS.find(x => x.id === r.qid);
+    if (!q) return;
+    area = q.area; level = q.level; lsSet("j3_area", area); lsSet("j3_level", level);
+    pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
+    const list = courseList();
+    const fi = list.findIndex(x => x.id === q.id);
+    qIdx = fi >= 0 ? fi : 0;
+  })();
   renderQuestion();
   updateHero();
   renderPace();
   resizeCanvas();
+  isetHead();
+  bindIsetStatic();
+  renderQueueBar();
+  renderYReviewTop();
+  renderHeroCta();
+  showTab("solve");
 })();
 </script>
 <script>
