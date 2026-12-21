@@ -793,6 +793,18 @@ canvas#pad {
 .yr-mean { font-size: 20px; font-weight: 800; color: var(--text); margin: 4px 0 2px; line-height: 1.35; }
 #yr-poly { font-size: 13px; font-weight: 600; color: var(--quiet); }
 .yr-reveal { text-align: center; padding: 8px 4px; border-radius: var(--r-part); background: var(--fill); }
+
+/* ===== 서브 화면 공통 네비 (← 뒤로 / 🏠 홈화면) ===== */
+.sub-nav { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.sub-nav .sub-back { background: var(--fill); border: 1px solid var(--line); font-weight: 700; }
+.sub-nav .sub-home { margin-left: auto; background: rgba(124,106,230,.10); color: #5B47D6; border: 1px solid rgba(124,106,230,.25); font-weight: 800; }
+@media (prefers-color-scheme: dark) { .sub-nav .sub-home { color: #C4B5FD; } }
+/* ===== 태블릿 풀이 노트: 저장·수정 + 손글씨→타이핑 입력칸 ===== */
+.pad-note-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; }
+.pad-note-title { font-weight: 800; font-size: 13px; color: var(--text); }
+.pad-note-text { width: 100%; min-height: 78px; resize: vertical; border-radius: 14px; border: 1.5px solid var(--line); padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.5; background: var(--card, #fff); color: var(--text); box-sizing: border-box; }
+.pad-note-text[readonly] { background: rgba(124,106,230,.05); }
+.pad-note-help { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
 </style>
 </head>
 <body>
@@ -995,6 +1007,8 @@ canvas#pad {
           <div class="tool-group">
             <button class="tool-btn" id="pad-undo"><svg class="glyph" width="14" height="14"><use href="#glyph-rotate-ccw"></use></svg>되돌리기</button>
             <button class="tool-btn" id="pad-clear"><svg class="glyph" width="14" height="14"><use href="#glyph-trash"></use></svg>지우기</button>
+            <button class="tool-btn" id="pad-save-btn" type="button" style="background:#5B47D6;color:#fff;border-color:#5B47D6;font-weight:800;">💾 저장</button>
+            <button class="tool-btn" id="pad-edit-btn" type="button">✏️ 수정</button>
           </div>
         </div>
         <div class="canvas-wrap">
@@ -1005,10 +1019,20 @@ canvas#pad {
           <span id="pad-guide">필기 tip: 본동사에 ○, 수식어(양념)는 ( )</span>
           <span id="pad-saved">저장 대기</span>
         </div>
+        <div class="pad-note-head">
+          <span class="pad-note-title">✍️ 펜 필기 → 자동 타이핑·메모</span>
+          <span class="tag" id="pad-note-state">편집 중</span>
+        </div>
+        <textarea id="pad-note-text" class="pad-note-text" rows="3" placeholder="S펜·애플펜슬로 여기에 쓰면 자동 타이핑돼요 (직접 수정 가능)"></textarea>
+        <p class="pad-note-help" id="pad-note-help">태블릿 키보드의 손글씨 변환(Samsung Keyboard Pen-to-Text / iPad Scribble)으로 이 칸에 쓰면 자동으로 타이핑됩니다. 💾 저장을 누르면 필기와 함께 문제별(j3_note_질문id)로 보관·잠금되고 ✏️ 수정으로 다시 편집할 수 있어요. (AI 자동 첨삭은 추후 Google AI Studio 연동 자리 — 지금은 변환된 텍스트만 저장)</p>
       </div>
     </div>
 
     <div class="card iset-panel hidden" id="iset-panel">
+      <div class="sub-nav">
+        <button class="btn sm sub-back" id="subback-iset" type="button">← 뒤로</button>
+        <button class="btn sm sub-home" id="subhome-iset" type="button">🏠 홈화면</button>
+      </div>
       <div class="card-h">
         <h2 class="card-title">📖 주제 문단 통합 세트</h2>
         <div class="tag-row">
@@ -1075,6 +1099,10 @@ canvas#pad {
 
   <!-- TAB: 필수단어 테스트 (3단계 초고속 5지선다 뜻 체크 전용 · 파생어/예문 없음) -->
   <section id="view-vcheck" class="hidden">
+    <div class="sub-nav">
+      <button class="btn sm sub-back" id="subback-vcheck" type="button">← 뒤로</button>
+      <button class="btn sm sub-home" id="subhome-vcheck" type="button">🏠 홈화면</button>
+    </div>
   <div id="vcheck-content">
     <div class="card" style="padding:10px 12px;">
       <div class="vc-steps" id="vc-steps" role="group" aria-label="필수단어 테스트 3단계 진행">
@@ -1188,6 +1216,10 @@ canvas#pad {
 
   <!-- TAB: 단어 익히기 (1단계 5지선다 → 2·3단계 주관식, 제출 직후 다의어·파생어 확장) -->
   <section id="view-vocab" class="hidden">
+    <div class="sub-nav">
+      <button class="btn sm sub-back" id="subback-vocab" type="button">← 뒤로</button>
+      <button class="btn sm sub-home" id="subhome-vocab" type="button">🏠 홈화면</button>
+    </div>
     <div class="card" style="padding:10px 12px;" id="v-queue-card">
       <div class="card-h" style="margin-bottom:8px;">
         <h2 class="card-title">오늘의 복습 큐</h2>
@@ -1287,6 +1319,10 @@ canvas#pad {
 
   <!-- TAB 3: CURRICULUM -->
   <section id="view-curri" class="hidden">
+    <div class="sub-nav">
+      <button class="btn sm sub-back" id="subback-curri" type="button">← 뒤로</button>
+      <button class="btn sm sub-home" id="subhome-curri" type="button">🏠 홈화면</button>
+    </div>
     <div class="card" id="wk-levelup-card">
       <div class="card-h">
         <h2 class="card-title">주중 테스트 · 자동 레벨업</h2>
@@ -1376,6 +1412,10 @@ canvas#pad {
 
   <!-- TAB 4: REPORT & GROWTH NOTES -->
   <section id="view-report" class="hidden">
+    <div class="sub-nav">
+      <button class="btn sm sub-back" id="subback-report" type="button">← 뒤로</button>
+      <button class="btn sm sub-home" id="subhome-report" type="button">🏠 홈화면</button>
+    </div>
     <div class="chips mb-8" id="rep-view-seg" role="group" aria-label="리포트 화면 전환">
       <button class="chip active" type="button" data-rv="month" aria-pressed="true">📊 월간학습레포트</button>
       <button class="chip" type="button" data-rv="detail" aria-pressed="false">약점·오답</button>
@@ -2640,7 +2680,9 @@ canvas#pad {
   }));
 
   // ===== 하단 탭 =====
-  const showTab = (name) => {
+  let tabHist = [];
+  const showTab = (name, fromHist) => {
+    if (!fromHist && tabName && tabName !== name) tabHist.push(tabName);
     tabName = name;
     ["solve", "vcheck", "vocab", "curri", "report"].forEach(t => document.getElementById("view-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
@@ -2655,6 +2697,17 @@ canvas#pad {
     if (name === "report") { pendingDel = null; renderReport(); }
   };
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+  const closeIsetPanel = () => { const p = document.getElementById("iset-panel"); if (p) p.classList.add("hidden"); };
+  const goBack = () => {
+    let prev = null;
+    while (tabHist.length) { const t = tabHist.pop(); if (t !== tabName) { prev = t; break; } }
+    showTab(prev || "solve", true);
+  };
+  const goHomeFromSub = () => { closeIsetPanel(); showTab("solve", true); };
+  ["subback-vcheck", "subback-vocab", "subback-curri", "subback-report"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", goBack); });
+  ["subhome-vcheck", "subhome-vocab", "subhome-curri", "subhome-report"].forEach(id => { const b = document.getElementById(id); if (b) b.addEventListener("click", goHomeFromSub); });
+  const _sbIset = document.getElementById("subback-iset"); if (_sbIset) _sbIset.addEventListener("click", closeIsetPanel);
+  const _shIset = document.getElementById("subhome-iset"); if (_shIset) _shIset.addEventListener("click", goHomeFromSub);
 
   // ===== 홈화면 필수단어 인라인 화면 (기본 선택) =====
   const moveVcheckContent = (hostId) => {
@@ -2861,6 +2914,7 @@ canvas#pad {
   const canvas = document.getElementById("pad");
   const ctx = canvas.getContext("2d");
   let tool = "pen", penColor = "#111214", drawing = false, curStroke = null;
+  let noteLocked = false;
 
   const resizeCanvas = () => {
     const rect = canvas.getBoundingClientRect();
@@ -2908,7 +2962,34 @@ canvas#pad {
   const savePadForCurrent = () => {
     const q = curQ();
     const ok = lsSet("j3_pad_" + q.id, strokes);
-    document.getElementById("pad-saved").textContent = ok ? "자동 저장됨" : "저장 용량 초과";
+    if (!noteLocked) document.getElementById("pad-saved").textContent = ok ? "자동 저장됨" : "저장 용량 초과";
+  };
+  const applyNoteLockUI = () => {
+    const ta = document.getElementById("pad-note-text");
+    const st = document.getElementById("pad-note-state");
+    if (ta) ta.readOnly = noteLocked;
+    if (st) st.textContent = noteLocked ? "💾 저장됨 · 읽기 잠금" : "편집 중";
+  };
+  const loadNoteForCurrent = () => {
+    const q = curQ();
+    if (!q) return;
+    const ta = document.getElementById("pad-note-text");
+    noteLocked = lsGet("j3_note_locked_" + q.id, false) === true;
+    if (ta) ta.value = lsGet("j3_note_" + q.id, "") || "";
+    applyNoteLockUI();
+  };
+  const saveNoteForCurrent = () => {
+    const q = curQ();
+    if (!q) return;
+    const ta = document.getElementById("pad-note-text");
+    const txt = ta ? ta.value : "";
+    lsSet("j3_note_" + q.id, txt);
+    lsSet("j3_pad_" + q.id, strokes);
+    lsSet("j3_note_locked_" + q.id, true);
+    lsSet("j3_note_meta_" + q.id, { savedAt: new Date().toISOString(), strokes: strokes.length, chars: txt.length });
+    noteLocked = true;
+    applyNoteLockUI();
+    document.getElementById("pad-saved").textContent = "💾 저장됨";
   };
   const loadPadForCurrent = () => {
     const q = curQ();
@@ -2916,6 +2997,7 @@ canvas#pad {
     document.getElementById("pad-guide").textContent = q.padGuide || "";
     document.getElementById("pad-saved").textContent = strokes.length ? "불러옴" : "저장 대기";
     redraw();
+    loadNoteForCurrent();
   };
 
   canvas.addEventListener("pointerdown", (e) => {
@@ -2955,6 +3037,21 @@ canvas#pad {
   }));
   document.getElementById("pad-undo").addEventListener("click", () => { strokes.pop(); redraw(); savePadForCurrent(); });
   document.getElementById("pad-clear").addEventListener("click", () => { strokes = []; redraw(); savePadForCurrent(); });
+  document.getElementById("pad-save-btn").addEventListener("click", saveNoteForCurrent);
+  document.getElementById("pad-edit-btn").addEventListener("click", () => {
+    const q = curQ();
+    if (!q) return;
+    noteLocked = false;
+    lsSet("j3_note_locked_" + q.id, false);
+    applyNoteLockUI();
+    const ta = document.getElementById("pad-note-text");
+    if (ta && ta.focus) ta.focus();
+  });
+  document.getElementById("pad-note-text").addEventListener("input", () => {
+    const q = curQ();
+    if (!q || noteLocked) return;
+    lsSet("j3_note_" + q.id, document.getElementById("pad-note-text").value);
+  });
   window.addEventListener("resize", resizeCanvas);
 
   const makeSnap = () => {
