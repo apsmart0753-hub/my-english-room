@@ -796,6 +796,11 @@ canvas#pad {
         <p class="caption mb-8" id="q-track-note"></p>
         <p class="q-prompt" id="q-prompt"></p>
         <div class="passage" id="q-body"></div>
+        <div class="btn-row mt-8" style="gap:6px;">
+          <button class="btn sm" id="q-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 듣기 (미국 여성)</button>
+          <button class="btn sm" id="q-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
+          <button class="btn sm" id="q-speak-stop-btn" style="color:var(--muted);">■ 정지</button>
+        </div>
         <div class="tip-box hidden" id="q-tip-box"></div>
 
         <div id="q-opts"></div>
@@ -909,6 +914,10 @@ canvas#pad {
       </div>
       <div class="word-stage vc-word-stage">
         <p class="vc-word" id="vc-word">address</p>
+        <div class="btn-row" style="justify-content:center;gap:6px;margin:6px 0 10px;">
+          <button class="btn sm" id="vc-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
+          <button class="btn sm" id="vc-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
+        </div>
         <p class="caption vc-hint" id="vc-hint">동·명 · 발음 /əˈdres/</p>
       </div>
       <div class="v-opts" id="vc-opts"></div>
@@ -975,6 +984,10 @@ canvas#pad {
       <div class="word-stage" id="v-step1">
         <span class="tag p1" id="v-level">1단계 · 중학 핵심</span>
         <p class="word-big" id="v-word">address</p>
+        <div class="btn-row" style="justify-content:center;gap:6px;margin:6px 0 10px;">
+          <button class="btn sm" id="v-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
+          <button class="btn sm" id="v-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
+        </div>
         <p class="caption" id="v-hint">동·명 · 발음 /əˈdres/ (동) · /ˈædres/ (명)</p>
       </div>
 
@@ -1176,7 +1189,7 @@ canvas#pad {
 </div>
 
 <nav class="tabs" aria-label="하단 탭">
-  <button class="tab-btn active" data-tab="solve"><svg class="glyph"><use href="#glyph-pencil"></use></svg>풀이 노트</button>
+  <button class="tab-btn active" data-tab="solve"><svg class="glyph"><use href="#glyph-pencil"></use></svg>홈화면</button>
   <button class="tab-btn" data-tab="vcheck"><svg class="glyph"><use href="#glyph-check"></use></svg>필수단어 테스트</button>
   <button class="tab-btn" data-tab="vocab"><svg class="glyph"><use href="#glyph-book"></use></svg>단어 익히기</button>
   <button class="tab-btn" data-tab="curri"><svg class="glyph"><use href="#glyph-list"></use></svg>문법·진도</button>
@@ -3467,6 +3480,106 @@ canvas#pad {
   document.getElementById("c2-p").onclick = () => { c2 = Math.min(30, c2 + 1); lsSet("j3_c2", c2); renderCut(); };
   document.getElementById("c3-m").onclick = () => { c3 = Math.max(0, c3 - 1); lsSet("j3_c3", c3); renderCut(); };
   document.getElementById("c3-p").onclick = () => { c3 = Math.min(15, c3 + 1); lsSet("j3_c3", c3); renderCut(); };
+
+  // ===== 미국 발음 여성 성우 TTS (Web Speech API) =====
+  let usVoices = [];
+  const loadUSVoices = () => {
+    try {
+      if (!("speechSynthesis" in window)) return;
+      usVoices = window.speechSynthesis.getVoices() || [];
+    } catch (e) { usVoices = []; }
+  };
+  if ("speechSynthesis" in window) {
+    loadUSVoices();
+    try { window.speechSynthesis.onvoiceschanged = loadUSVoices; } catch (e) {}
+  }
+  const pickUSFemaleVoice = () => {
+    if (!usVoices.length) loadUSVoices();
+    const enUS = usVoices.filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith("en-us"));
+    const enAny = usVoices.filter(v => (v.lang || "").toLowerCase().startsWith("en"));
+    const pool = enUS.length ? enUS : enAny;
+    const femaleHints = [
+      "google us english", "samantha", "aria", "jenny", "zira", "ava",
+      "allison", "susan", "victoria", "joanna", "salli", "michelle", "emma",
+      "female", "woman", "natural"
+    ];
+    for (const h of femaleHints) {
+      const hit = pool.find(v => (v.name || "").toLowerCase().includes(h));
+      if (hit) return hit;
+    }
+    return enUS[0] || enAny[0] || null;
+  };
+  const cleanSpeakText = (raw) => {
+    let t = String(raw || "");
+    t = t.replace(/\(단어힌트:[^)]*\)/g, " ");
+    t = t.replace(/\(뜻:[^)]*\)/g, " ");
+    t = t.replace(/[①②③④⑤]/g, " ");
+    t = t.replace(/_{2,}/g, " blank ");
+    t = t.replace(/\(\s*blank\s*\)/g, " blank ");
+    t = t.replace(/\s*\/\s*/g, " ");
+    t = t.replace(/→/g, " ");
+    t = t.replace(/[가-힣ㄱ-ㅎㅏ-ㅣ]+/g, " ");
+    t = t.replace(/\s+/g, " ").trim();
+    return t;
+  };
+  const speakUS = (rawText, rate = 0.96) => {
+    if (!("speechSynthesis" in window)) {
+      if (typeof toast === "function") toast("이 화면에서는 음성 재생이 제한돼 있어요. 웹 링크(브라우저)에서 열어 주세요!");
+      return;
+    }
+    const text = cleanSpeakText(rawText);
+    if (!text) {
+      if (typeof toast === "function") toast("읽을 영어 단어나 문장이 없어요.");
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickUSFemaleVoice();
+      if (v) u.voice = v;
+      u.lang = "en-US";
+      u.rate = rate;
+      u.pitch = 1.06;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      if (typeof toast === "function") toast("음성 재생 중 오류가 났어요.");
+    }
+  };
+  const stopSpeak = () => {
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+  };
+  const qSpeakText = () => {
+    const q = typeof curQ === "function" ? curQ() : null;
+    if (!q) return "";
+    if (q.body) return q.body;
+    return q.prompt || "";
+  };
+  const _qs = document.getElementById("q-speak-btn");
+  if (_qs) _qs.addEventListener("click", () => speakUS(qSpeakText(), 0.96));
+  const _qss = document.getElementById("q-speak-slow-btn");
+  if (_qss) _qss.addEventListener("click", () => speakUS(qSpeakText(), 0.72));
+  const _qst = document.getElementById("q-speak-stop-btn");
+  if (_qst) _qst.addEventListener("click", stopSpeak);
+  const _vcs = document.getElementById("vc-speak-btn");
+  if (_vcs) _vcs.addEventListener("click", () => {
+    const el = document.getElementById("vc-word");
+    speakUS(el ? el.textContent : "", 0.94);
+  });
+  const _vcss = document.getElementById("vc-speak-slow-btn");
+  if (_vcss) _vcss.addEventListener("click", () => {
+    const el = document.getElementById("vc-word");
+    speakUS(el ? el.textContent : "", 0.68);
+  });
+  const _vs = document.getElementById("v-speak-btn");
+  if (_vs) _vs.addEventListener("click", () => {
+    const el = document.getElementById("v-word");
+    speakUS(el ? el.textContent : "", 0.94);
+  });
+  const _vss = document.getElementById("v-speak-slow-btn");
+  if (_vss) _vss.addEventListener("click", () => {
+    const el = document.getElementById("v-word");
+    speakUS(el ? el.textContent : "", 0.68);
+  });
 
   // ===== Init =====
   migrateOld();
