@@ -793,6 +793,38 @@ canvas#pad {
 .yr-mean { font-size: 20px; font-weight: 800; color: var(--text); margin: 4px 0 2px; line-height: 1.35; }
 #yr-poly { font-size: 13px; font-weight: 600; color: var(--quiet); }
 .yr-reveal { text-align: center; padding: 8px 4px; border-radius: var(--r-part); background: var(--fill); }
+.yr-stage { cursor: pointer; }
+.yr-start-btn { width: 100%; font-size: 18px; font-weight: 800; min-height: 56px; padding: 14px 16px; letter-spacing: -0.01em; }
+.yr-tap-hint { font-weight: 600; }
+.yr-ex { font-size: 13.5px; font-weight: 700; color: var(--text); margin: 7px 0 2px; line-height: 1.45; }
+.yr-ex-ko { font-size: 12.5px; }
+.vc-word-card { background: var(--fill); border-radius: 14px; padding: 10px 12px; text-align: left; display: flex; flex-direction: column; gap: 3px; }
+.vc-word-card.ok { background: var(--green-bg); }
+.vc-word-card-h { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.vc-word-card-h b { font-size: 16px; font-weight: 800; color: var(--text); }
+.vc-word-mean { font-size: 13.5px; font-weight: 800; color: var(--text); }
+.vc-word-ex { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.vc-ex-tag { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(124,106,230,.14); color: #5B47D6; margin-right: 4px; }
+.vc-word-ko { margin: 0; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+.vc-word-tip { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: var(--plum); line-height: 1.45; }
+.area-mini { display: block; font-size: 10px; font-weight: 800; white-space: nowrap; margin-top: 1px; opacity: .9; }
+.vc-step-carry { background: #FFF7E6; border-color: #F3C778; }
+.vc-step-carry.active { background: var(--plum); border-color: var(--plum); }
+.topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.report-pill { background: #FFF4E0; color: #8A5A00; border: 1px solid #F3D08A; font-weight: 800; border-radius: 999px; min-height: 44px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+@media (prefers-color-scheme: dark) { .report-pill { background: rgba(250,204,21,.16); color: #FCD34D; border-color: rgba(250,204,21,.35); } }
+.wl-sec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 560px) { .wl-sec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.wl-sec-card { background: var(--fill); border-radius: 14px; padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.wl-sec-name { margin: 0; font-size: 11.5px; font-weight: 800; color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; }
+.wl-sec-pct { margin: 2px 0 0; font-family: Hahmlet, Pretendard, serif; font-size: 24px; font-weight: 700; color: var(--text); line-height: 1.1; }
+.wl-sec-sub { margin: 0; font-size: 10.5px; color: var(--quiet); }
+.wl-chg { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: var(--fill); color: var(--quiet); }
+.wl-chg.up { background: var(--green-bg); color: var(--green); }
+.wl-chg.down { background: var(--red-bg); color: var(--red); }
+.wl-chg.same { background: var(--fill); color: var(--quiet); }
+.wl-chg.none { background: var(--fill); color: var(--quiet); }
+.wl-comment-box { margin-top: 12px; }
 
 /* ===== 서브 화면 공통 네비 (← 뒤로 / 🏠 홈화면) ===== */
 .sub-nav { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
@@ -830,9 +862,12 @@ canvas#pad {
         <p class="brand-sub hidden">영어 독학 · 태블릿 필기 노트</p>
       </div>
     </div>
-    <div class="seg" id="track-seg" role="group" aria-label="트랙 전환">
-      <button data-track="school" id="trk-school" class="active">고1 내신</button>
-      <button data-track="csat" id="trk-csat">2029 수능</button>
+    <div class="topbar-actions">
+      <button class="btn sm report-pill" id="open-monthly-report-btn" type="button" aria-label="월간 성적레포트 열기">📊 월간 성적레포트</button>
+      <div class="seg" id="track-seg" role="group" aria-label="트랙 전환">
+        <button data-track="school" id="trk-school" class="active">고1 내신</button>
+        <button data-track="csat" id="trk-csat">2029 수능</button>
+      </div>
     </div>
   </header>
 
@@ -905,7 +940,7 @@ canvas#pad {
       <div class="chips hidden" id="q-picker" style="margin-top:10px;"></div>
     </div>
 
-    <div class="card" id="iset-banner-card" style="padding:12px 14px;">
+    <div class="card hidden" id="iset-banner-card" style="padding:12px 14px;">
       <div class="card-h" style="margin-bottom:8px;">
         <h2 class="card-title">📖 독해 통합 세트 <span class="tag p1">신규 체험</span></h2>
         <span class="tag" id="iset-progress">STEP 1~4</span>
@@ -948,7 +983,6 @@ canvas#pad {
         <p class="caption hidden" id="q-word-note" style="margin-top:4px;"></p>
         <div class="btn-row mt-8" style="gap:6px;">
           <button class="btn sm" id="q-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 듣기 (미국 여성)</button>
-          <button class="btn sm" id="q-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
           <button class="btn sm" id="q-speak-stop-btn" style="color:var(--muted);">■ 정지</button>
         </div>
         <div class="tip-box hidden" id="q-tip-box"></div>
@@ -1045,7 +1079,6 @@ canvas#pad {
       <div class="passage" id="iset-passage"></div>
       <div class="btn-row mt-8">
         <button class="btn sm" id="iset-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 듣기 (미국 여성)</button>
-        <button class="btn sm" id="iset-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
         <button class="btn sm" id="iset-speak-stop-btn" style="color:var(--muted);">■ 정지</button>
       </div>
 
@@ -1086,15 +1119,6 @@ canvas#pad {
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-h">
-        <h2 class="card-title">이 초안의 현재 범위 · 다음 확장</h2>
-        <span class="tag warn">초안 v0.4</span>
-      </div>
-      <p class="caption">• <strong>3영역 × 3난이도 = 9개 코스 · 35문항</strong>(단어활용 15 · 문법 10 · 독해 10) · <strong>필수단어 30개</strong>(3단계 × 10단어) · Day 1~4 배지(= 1주차_1일~1주차_4일, 본 학습). 태블릿 펜 필기(문항별 자동 저장) · 정·오답 판정(풀이 시간·필기 획 수) · <strong>영어 4단계 풀이 과정 체크와 모범 풀이 대조</strong> · <strong>필기 이미지 + 단계별 진단을 성장 노트에 저장</strong> · 3단계 힌트·정답 보기 · 24유닛 문법 지도.</p>
-      <p class="caption">• <strong>52주 페이스</strong>: <strong>1주차_1일 ~ 52주차_7일 (평일 260강 + 주말 복습 104회 = 총 364일)</strong> · 시작일 기준 <strong>N일 늦음 / 정상 진행 / N일 앞섬</strong> 배지 · 1~4주차 미니 달력 · <strong>필수단어 테스트</strong>(3단계 모두 5지선다 전용 탭) · <strong>단어 익히기</strong>(1단계 5지선다 · 2·3단계 주관식 + 다의어·파생어 확장).</p>
-      <p class="caption">• <strong>다음 단계</strong>: 손글씨 중간 과정 자동 첨삭(AI 판독)은 백엔드 연결 후 확장, <strong>5주차~52주차 모듈은 추후 순차 탑재 예정</strong>.</p>
-    </div>
   </section>
 
   <!-- TAB: 필수단어 테스트 (3단계 초고속 5지선다 뜻 체크 전용 · 파생어/예문 없음) -->
@@ -1117,22 +1141,7 @@ canvas#pad {
         <button class="vc-step" type="button" data-vcstage="3" aria-pressed="false">
           <span class="vc-step-k">3단계</span><span class="vc-step-n">고1 필수</span><span class="vc-step-p">0/10</span>
         </button>
-      </div>
-    </div>
-
-    <div class="card" style="padding:8px 12px;display:flex;justify-content:flex-end;">
-      <button class="btn sm" id="yr-open-btn" type="button">⚡ 전날 30개 3초컷</button>
-    </div>
-
-    <div class="card hidden" id="yr-firstday-card" style="padding:12px 14px;">
-      <div class="card-h" style="margin-bottom:6px;">
-        <h2 class="card-title">⚡ 3초컷 리뷰</h2>
-        <span class="tag">첫날</span>
-      </div>
-      <p class="caption mb-8" id="yr-firstday-note">어제 기록이 없어요 — 오늘은 현재 단어 30개 미리 훑기 또는 바로 테스트 시작!</p>
-      <div class="btn-row">
-        <button class="btn sm primary grow" id="yr-preview-btn" type="button">30개 3초컷 미리보기</button>
-        <button class="btn sm grow" id="yr-start-test-btn" type="button">바로 오늘 테스트 시작 →</button>
+        <span class="vc-carry-wrap hidden" id="vc-carry-step-wrap" style="display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 0;"></span>
       </div>
     </div>
 
@@ -1140,30 +1149,36 @@ canvas#pad {
       <div class="card-h" style="margin-bottom:8px;">
         <h2 class="card-title">⚡ <span id="yr-title">3초컷 리뷰</span></h2>
         <div class="tag-row">
-          <span class="tag p1" id="yr-progress">1 / 30</span>
-          <button class="btn sm" id="yr-skip-btn" type="button">건너뛰기 → 오늘 테스트</button>
+          <span class="tag" id="yr-count">30개</span>
+          <span class="tag p1 hidden" id="yr-progress">1 / 30</span>
+          <button class="btn sm hidden" id="yr-skip-btn" type="button">건너뛰기 → 오늘 테스트</button>
         </div>
       </div>
-      <p class="caption" id="yr-sub" style="margin:0 0 4px;">전날 단어 빠른 리뷰 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)</p>
-      <div class="yr-stage">
-        <p class="word-big" id="yr-word">address</p>
-        <p class="caption" id="yr-ipa"></p>
+      <div id="yr-intro">
+        <p class="caption mb-8" id="yr-sub">단어 30개를 3초씩 자동으로 훑어요. 끝나면 오늘의 테스트 1번 단어로 바로 이어져요.</p>
+        <button class="btn primary yr-start-btn" id="yr-start-btn" type="button">▶ 리뷰 스타트</button>
       </div>
-      <div class="yr-bar"><div class="yr-bar-fill" id="yr-bar-fill" style="width:100%"></div></div>
-      <div class="yr-reveal hidden" id="yr-reveal">
-        <p class="yr-pos"><span class="tag area-word" id="yr-pos">동·명</span></p>
-        <p class="yr-mean" id="yr-mean"></p>
-        <p class="caption" id="yr-poly"></p>
-        <div class="btn-row" style="justify-content:center;margin-top:6px;">
-          <button class="btn sm" id="yr-speak-btn" type="button" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
+      <div id="yr-play" class="hidden">
+        <div class="yr-stage" id="yr-stage" role="button" tabindex="0" aria-label="단어 카드 — 탭하면 뜻 바로 공개">
+          <p class="word-big" id="yr-word">address</p>
+          <p class="caption" id="yr-ipa"></p>
         </div>
-      </div>
-      <div class="btn-row mt-8" id="yr-pre-reveal-row">
-        <button class="btn sm grow" id="yr-reveal-btn" type="button">3초 안에 뜻 떠올리기 · 바로 보기</button>
-      </div>
-      <div class="btn-row mt-8 hidden" id="yr-answer-row">
-        <button class="btn good grow" id="yr-know-btn" type="button">○ 알았어</button>
-        <button class="btn warn grow" id="yr-confused-btn" type="button">△ 헷갈려</button>
+        <div class="yr-bar"><div class="yr-bar-fill" id="yr-bar-fill" style="width:100%"></div></div>
+        <p class="caption yr-tap-hint" id="yr-tap-hint" style="text-align:center;margin:0 0 6px;">3초 뒤 자동 공개 · 카드를 탭하면 바로 공개</p>
+        <div class="yr-reveal hidden" id="yr-reveal">
+          <p class="yr-pos"><span class="tag area-word" id="yr-pos">동·명</span></p>
+          <p class="yr-mean" id="yr-mean"></p>
+          <p class="caption" id="yr-poly"></p>
+          <p class="yr-ex" id="yr-ex"></p>
+          <p class="caption yr-ex-ko" id="yr-ex-ko"></p>
+          <div class="btn-row" style="justify-content:center;margin-top:6px;">
+            <button class="btn sm" id="yr-speak-btn" type="button" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
+          </div>
+        </div>
+        <div class="btn-row mt-8" id="yr-ctrl-row">
+          <button class="btn sm grow" id="yr-pause-btn" type="button" aria-pressed="false">⏸ 일시정지</button>
+          <button class="btn sm grow" id="yr-next-btn" type="button">다음 ›</button>
+        </div>
       </div>
     </div>
 
@@ -1181,7 +1196,6 @@ canvas#pad {
         <p class="vc-word" id="vc-word">address</p>
         <div class="btn-row" style="justify-content:center;gap:6px;margin:6px 0 10px;">
           <button class="btn sm" id="vc-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
-          <button class="btn sm" id="vc-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
         </div>
         <p class="caption vc-hint" id="vc-hint">동·명 · 발음 /əˈdres/</p>
       </div>
@@ -1189,9 +1203,7 @@ canvas#pad {
       <div class="vc-fb hidden" id="vc-fb"></div>
       <div class="btn-row mt-8">
         <button class="btn primary grow hidden" id="vc-next-btn" type="button">다음 단어 →</button>
-        <button class="btn sm" id="vc-auto-btn" type="button" aria-pressed="false">0.7초 자동 넘김</button>
       </div>
-      <p class="caption mt-8">답을 고르기 전에는 빨강·초록 표시가 보이지 않고, 고르는 순간에만 정답(초록)·오답(빨강)과 정답 뜻이 표시돼요. 체크 결과는 자동 저장됩니다.</p>
     </div>
 
     <div class="card hidden" id="vc-summary">
@@ -1270,7 +1282,6 @@ canvas#pad {
         <p class="word-big" id="v-word">address</p>
         <div class="btn-row" style="justify-content:center;gap:6px;margin:6px 0 10px;">
           <button class="btn sm" id="v-speak-btn" style="background:rgba(124,106,230,.12);color:#5B47D6;border:1px solid rgba(124,106,230,.28);font-weight:700;">🔊 발음 듣기</button>
-          <button class="btn sm" id="v-speak-slow-btn" style="background:rgba(124,106,230,.07);color:#5B47D6;border:1px solid rgba(124,106,230,.2);">🐢 천천히</button>
         </div>
         <p class="caption" id="v-hint">동·명 · 발음 /əˈdres/ (동) · /ˈædres/ (명)</p>
       </div>
@@ -1441,6 +1452,24 @@ canvas#pad {
         </div>
         <p class="wl-empty hidden" id="wl-table-note"></p>
         <p class="caption mt-8">주차는 월요일 시작 기준 · 기록이 없는 주차·섹터는 <b>—</b>로 표시해요. 실제로 풀고 채점된 문제만 셉니다.</p>
+      </div>
+
+      <div class="card" id="wl-review-card">
+        <div class="card-h">
+          <h2 class="card-title">📊 월간 성적레포트 · 섹터별 평균</h2>
+          <span class="tag p1" id="wl-sector-month">12월</span>
+        </div>
+        <div class="wl-sec-grid" id="wl-sector-cards"></div>
+        <div class="wl-comment-box">
+          <p class="fb-title" style="margin:2px 0 4px;">자동 코멘트</p>
+          <p class="caption" id="wl-auto-comment" style="font-size:13px;color:var(--text);"></p>
+          <p class="fb-title" style="margin:10px 0 4px;">관리 코멘트 (부모님·선생님·학생 한 줄 평)</p>
+          <textarea id="wl-comment-input" class="pad-note-text" rows="2" placeholder="이번 달 한 줄 평을 적어 두면 월별로 저장돼요."></textarea>
+          <div class="btn-row mt-8" style="align-items:center;">
+            <button class="btn sm primary" id="wl-comment-save" type="button">💾 코멘트 저장</button>
+            <span class="tag hidden" id="wl-comment-saved">저장 완료 ✓</span>
+          </div>
+        </div>
       </div>
 
       <div class="card">
@@ -2321,40 +2350,40 @@ canvas#pad {
   // 각 단어 필드: stage, level, mean(대표 뜻), poly(다의어), ipa, pos, img, colloc, ex, deriv, syn, ant, keys(주관식 채점 키워드)
   const WORDS = [
     // ---------- 1단계 · 중학 핵심 (모두 5지선다) ----------
-    { id: "w01", stage: 1, word: "address", level: "중학 핵심", mean: "다루다, 해결하다", poly: "주소 · 연설(하다)", ipa: "/əˈdres/ (동) · /ˈædres/ (명)", pos: "동·명", img: "방향을 문제 쪽으로 돌리다", colloc: "address a problem · address the issue · address the audience", ex: "The school plans to address the issue.", deriv: ["addressable (형) 다룰 수 있는, 해결 가능한", "addressee (명) 수신인", "addresser (명) 발신인"], syn: ["solve", "handle", "tackle", "deal with"], ant: "ignore (무시하다)", keys: ["다루", "해결", "연설", "주소"] },
-    { id: "w08", stage: 1, word: "account", level: "중학 핵심", mean: "차지하다, 설명하다", poly: "계좌 · 계산서", ipa: "/əˈkaʊnt/", pos: "명·동", img: "세어서 말로 풀어놓다", colloc: "account for · take into account · bank account", ex: "Listening accounts for 17 questions.", deriv: ["accountant (명) 회계사", "accounting (명) 회계", "accountable (형) 책임이 있는"], syn: ["explain", "make up", "comprise", "report"], ant: "—", keys: ["차지", "설명", "계좌", "계산"] },
-    { id: "w04", stage: 1, word: "article", level: "중학 핵심", mean: "기사, 물품", poly: "조항 · (문법) 관사", ipa: "/ˈɑːrtɪkl/", pos: "명", img: "나눠 놓은 한 조각", colloc: "read an article · a news article · an article of clothing", ex: "She read two short articles.", deriv: ["articulate (동) 조리 있게 말하다 / (형) 명료한", "articulation (명) 발음, 표현"], syn: ["piece", "report", "item", "clause"], ant: "—", keys: ["기사", "물품", "조항", "관사"] },
-    { id: "w05", stage: 1, word: "practice", level: "중학 핵심", mean: "연습, 실행", poly: "관행 · (의사·변호사의) 업무", ipa: "/ˈpræktɪs/", pos: "명·동", img: "실제로 반복해 행하다", colloc: "put into practice · in practice · practice makes perfect", ex: "Regular practice builds habits.", deriv: ["practical (형) 실용적인", "practically (부) 사실상", "practitioner (명) 전문가", "practiced (형) 숙련된"], syn: ["exercise", "training", "drill", "habit"], ant: "theory (이론)", keys: ["연습", "실행", "관행", "업무"] },
-    { id: "w26", stage: 1, word: "present", level: "중학 핵심", mean: "제시하다, 발표하다", poly: "선물 · 현재의, 참석한", ipa: "/prɪˈzent/ (동) · /ˈpreznt/ (형·명)", pos: "동·형·명", img: "눈앞에 내놓다", colloc: "present a plan · present a prize · be present at", ex: "She presented her idea to the class.", deriv: ["presentation (명) 발표, 제시", "presenter (명) 진행자", "presently (부) 현재, 곧"], syn: ["show", "offer", "introduce", "gift"], ant: "absent (결석한)", keys: ["제시", "발표", "선물", "현재", "참석", "출석"] },
-    { id: "w27", stage: 1, word: "notice", level: "중학 핵심", mean: "알아차리다, 공지", poly: "주의 · 통지(하다)", ipa: "/ˈnoʊtɪs/", pos: "동·명", img: "눈으로 보고 마음에 새기다", colloc: "take notice of · notice that + S + V · a notice board", ex: "Did you notice the new sign on the door?", deriv: ["noticeable (형) 눈에 띄는", "notify (동) 통지하다", "notification (명) 알림"], syn: ["realize", "spot", "observe", "announcement"], ant: "overlook (놓치다), ignore (무시하다)", keys: ["알아차", "공지", "주의", "통지", "알리"] },
-    { id: "w28", stage: 1, word: "support", level: "중학 핵심", mean: "지지하다, 지원하다", poly: "부양하다 · 지지물, 버팀대", ipa: "/səˈpɔːrt/", pos: "동·명", img: "아래에서 받쳐 올리다", colloc: "support a team · financial support · support a family", ex: "Her parents support her dream.", deriv: ["supporter (명) 지지자", "supportive (형) 지지하는", "supportable (형) 견딜 수 있는"], syn: ["help", "back", "assist", "encourage"], ant: "oppose (반대하다), discourage (좌절시키다)", keys: ["지지", "지원", "부양", "버팀", "받치"] },
-    { id: "w29", stage: 1, word: "provide", level: "중학 핵심", mean: "제공하다, 공급하다", poly: "(조건을) 규정하다 · 대비하다(provide for)", ipa: "/prəˈvaɪd/", pos: "동", img: "앞을 위해 미리 봐 두다", colloc: "provide A with B · provide for · provide that", ex: "The school provides free lunch for students.", deriv: ["provision (명) 공급, 조항", "provider (명) 제공자", "provided (접) ~라면"], syn: ["supply", "offer", "give", "furnish"], ant: "deprive (빼앗다)", keys: ["제공", "공급", "규정", "대비"] },
-    { id: "w30", stage: 1, word: "allow", level: "중학 핵심", mean: "허락하다, 허용하다", poly: "가능하게 하다 · (돈·시간을) 떼어 주다", ipa: "/əˈlaʊ/", pos: "동", img: "길을 열어 주다", colloc: "allow A to V · allow for · be allowed to V", ex: "My parents allow me to go out on Saturdays.", deriv: ["allowance (명) 용돈, 허용량", "allowable (형) 허용되는", "allowed (형) 허가된"], syn: ["permit", "let", "enable", "grant"], ant: "forbid (금지하다), prohibit (금하다)", keys: ["허락", "허용", "가능", "떼어"] },
-    { id: "w31", stage: 1, word: "manage", level: "중학 핵심", mean: "해내다, 관리하다", poly: "(회사·가게를) 운영하다 · (돈·시간을) 잘 쓰다", ipa: "/ˈmænɪdʒ/", pos: "동", img: "손에 쥐고 이끌다", colloc: "manage to V · manage a team · manage one's time", ex: "She managed to finish the project on time.", deriv: ["management (명) 관리, 경영", "manager (명) 관리자, 매니저", "manageable (형) 다룰 수 있는", "managerial (형) 경영의"], syn: ["handle", "run", "control", "cope with"], ant: "neglect (소홀히 하다)", keys: ["해내", "관리", "운영", "이끌"] },
+    { id: "w01", stage: 1, word: "address", level: "중학 핵심", mean: "다루다, 해결하다", poly: "주소 · 연설(하다)", ipa: "/əˈdres/ (동) · /ˈædres/ (명)", pos: "동·명", img: "방향을 문제 쪽으로 돌리다", colloc: "address a problem · address the issue · address the audience", ex: "Our teacher advised us to address the problem before it gets worse.", exKo: "우리 선생님은 문제가 더 나빠지기 전에 그것을 해결하라고 우리에게 조언하셨다.", exTip: "5형식: advise + 목적어 + to부정사 (advise us to address)", deriv: ["addressable (형) 다룰 수 있는, 해결 가능한", "addressee (명) 수신인", "addresser (명) 발신인"], syn: ["solve", "handle", "tackle", "deal with"], ant: "ignore (무시하다)", keys: ["다루", "해결", "연설", "주소"] },
+    { id: "w08", stage: 1, word: "account", level: "중학 핵심", mean: "차지하다, 설명하다", poly: "계좌 · 계산서", ipa: "/əˈkaʊnt/", pos: "명·동", img: "세어서 말로 풀어놓다", colloc: "account for · take into account · bank account", ex: "Listening accounts for about 17 percent of the test, which is why we practice it every day.", exKo: "듣기는 시험의 약 17퍼센트를 차지하는데, 그렇기 때문에 우리는 매일 그것을 연습한다.", exTip: "관계대명사 which 계속적 용법: , which is why ~ (~한 이유이다)", deriv: ["accountant (명) 회계사", "accounting (명) 회계", "accountable (형) 책임이 있는"], syn: ["explain", "make up", "comprise", "report"], ant: "—", keys: ["차지", "설명", "계좌", "계산"] },
+    { id: "w04", stage: 1, word: "article", level: "중학 핵심", mean: "기사, 물품", poly: "조항 · (문법) 관사", ipa: "/ˈɑːrtɪkl/", pos: "명", img: "나눠 놓은 한 조각", colloc: "read an article · a news article · an article of clothing", ex: "The article that she wrote for the school newspaper was published online.", exKo: "그녀가 학교 신문을 위해 쓴 기사는 온라인에 게재되었다.", exTip: "목적격 관계대명사 that: the article (that) she wrote — 생략 가능", deriv: ["articulate (동) 조리 있게 말하다 / (형) 명료한", "articulation (명) 발음, 표현"], syn: ["piece", "report", "item", "clause"], ant: "—", keys: ["기사", "물품", "조항", "관사"] },
+    { id: "w05", stage: 1, word: "practice", level: "중학 핵심", mean: "연습, 실행", poly: "관행 · (의사·변호사의) 업무", ipa: "/ˈpræktɪs/", pos: "명·동", img: "실제로 반복해 행하다", colloc: "put into practice · in practice · practice makes perfect", ex: "Putting the theory into practice is harder than learning it.", exKo: "이론을 실제로 실행하는 것은 그것을 배우는 것보다 더 어렵다.", exTip: "동명사 주어 Putting ~ → 단수동사 is · put A into practice (실행하다)", deriv: ["practical (형) 실용적인", "practically (부) 사실상", "practitioner (명) 전문가", "practiced (형) 숙련된"], syn: ["exercise", "training", "drill", "habit"], ant: "theory (이론)", keys: ["연습", "실행", "관행", "업무"] },
+    { id: "w26", stage: 1, word: "present", level: "중학 핵심", mean: "제시하다, 발표하다", poly: "선물 · 현재의, 참석한", ipa: "/prɪˈzent/ (동) · /ˈpreznt/ (형·명)", pos: "동·형·명", img: "눈앞에 내놓다", colloc: "present a plan · present a prize · be present at", ex: "The manager asked him to present the new plan at the meeting.", exKo: "매니저는 그에게 회의에서 새 계획을 제시해 달라고 요청했다.", exTip: "5형식: ask + 목적어 + to부정사 (him to present)", deriv: ["presentation (명) 발표, 제시", "presenter (명) 진행자", "presently (부) 현재, 곧"], syn: ["show", "offer", "introduce", "gift"], ant: "absent (결석한)", keys: ["제시", "발표", "선물", "현재", "참석", "출석"] },
+    { id: "w27", stage: 1, word: "notice", level: "중학 핵심", mean: "알아차리다, 공지", poly: "주의 · 통지(하다)", ipa: "/ˈnoʊtɪs/", pos: "동·명", img: "눈으로 보고 마음에 새기다", colloc: "take notice of · notice that + S + V · a notice board", ex: "I noticed that the sign on the door had been changed.", exKo: "나는 문에 있는 안내판이 바뀌어 있었다는 것을 알아차렸다.", exTip: "과거완료 수동: had been changed — 과거보다 더 이전에 이미 바뀐 상태", deriv: ["noticeable (형) 눈에 띄는", "notify (동) 통지하다", "notification (명) 알림"], syn: ["realize", "spot", "observe", "announcement"], ant: "overlook (놓치다), ignore (무시하다)", keys: ["알아차", "공지", "주의", "통지", "알리"] },
+    { id: "w28", stage: 1, word: "support", level: "중학 핵심", mean: "지지하다, 지원하다", poly: "부양하다 · 지지물, 버팀대", ipa: "/səˈpɔːrt/", pos: "동·명", img: "아래에서 받쳐 올리다", colloc: "support a team · financial support · support a family", ex: "Although her parents did not support her choice at first, they soon changed their minds.", exKo: "그녀의 부모님은 처음에는 그녀의 선택을 지지하지 않았지만 곧 마음을 바꾸셨다.", exTip: "양보접속사 although + S + V, 주절 (비록 ~일지라도)", deriv: ["supporter (명) 지지자", "supportive (형) 지지하는", "supportable (형) 견딜 수 있는"], syn: ["help", "back", "assist", "encourage"], ant: "oppose (반대하다), discourage (좌절시키다)", keys: ["지지", "지원", "부양", "버팀", "받치"] },
+    { id: "w29", stage: 1, word: "provide", level: "중학 핵심", mean: "제공하다, 공급하다", poly: "(조건을) 규정하다 · 대비하다(provide for)", ipa: "/prəˈvaɪd/", pos: "동", img: "앞을 위해 미리 봐 두다", colloc: "provide A with B · provide for · provide that", ex: "The school provides students with free textbooks that can be used for the whole year.", exKo: "그 학교는 학생들에게 일 년 내내 사용할 수 있는 무료 교과서를 제공한다.", exTip: "전치사 짝: provide A with B · 주어 3인칭 단수 → provides", deriv: ["provision (명) 공급, 조항", "provider (명) 제공자", "provided (접) ~라면"], syn: ["supply", "offer", "give", "furnish"], ant: "deprive (빼앗다)", keys: ["제공", "공급", "규정", "대비"] },
+    { id: "w30", stage: 1, word: "allow", level: "중학 핵심", mean: "허락하다, 허용하다", poly: "가능하게 하다 · (돈·시간을) 떼어 주다", ipa: "/əˈlaʊ/", pos: "동", img: "길을 열어 주다", colloc: "allow A to V · allow for · be allowed to V", ex: "Students are not allowed to use their phones during class.", exKo: "학생들은 수업 중에 휴대폰을 사용할 수 없다.", exTip: "수동태: be allowed to V (allow + 목적어 + to부정사의 수동태)", deriv: ["allowance (명) 용돈, 허용량", "allowable (형) 허용되는", "allowed (형) 허가된"], syn: ["permit", "let", "enable", "grant"], ant: "forbid (금지하다), prohibit (금하다)", keys: ["허락", "허용", "가능", "떼어"] },
+    { id: "w31", stage: 1, word: "manage", level: "중학 핵심", mean: "해내다, 관리하다", poly: "(회사·가게를) 운영하다 · (돈·시간을) 잘 쓰다", ipa: "/ˈmænɪdʒ/", pos: "동", img: "손에 쥐고 이끌다", colloc: "manage to V · manage a team · manage one's time", ex: "If you manage your time well, you can finish the work on time.", exKo: "시간을 잘 관리하면 제시간에 일을 끝낼 수 있다.", exTip: "조건부사절: if + 현재, 주절 + can/will (현재로 미래 표현)", deriv: ["management (명) 관리, 경영", "manager (명) 관리자, 매니저", "manageable (형) 다룰 수 있는", "managerial (형) 경영의"], syn: ["handle", "run", "control", "cope with"], ant: "neglect (소홀히 하다)", keys: ["해내", "관리", "운영", "이끌"] },
 
     // ---------- 2단계 · 고1 기초 (모두 주관식) ----------
-    { id: "w03", stage: 2, word: "considerate", level: "고1 기초", mean: "사려 깊은, 배려하는", poly: "대표 뜻 중심", ipa: "/kənˈsɪdərət/", pos: "형", img: "남의 입장을 먼저 생각하다", colloc: "be considerate of others · a considerate gesture", ex: "It was considerate of her to wait.", deriv: ["consideration (명) 고려, 배려", "consider (동) 고려하다", "considerable (형) 상당한", "inconsiderate (형) 배려 없는"], syn: ["thoughtful", "attentive", "caring"], ant: "inconsiderate (배려 없는), selfish (이기적인)", keys: ["사려", "배려"] },
-    { id: "w10", stage: 2, word: "efficient", level: "고1 기초", mean: "효율적인", poly: "대표 뜻 중심", ipa: "/ɪˈfɪʃnt/", pos: "형", img: "적은 노력으로 결과를 내다", colloc: "more efficient · an efficient way · energy-efficient", ex: "Studying alone is not always more efficient.", deriv: ["efficiency (명) 효율", "efficiently (부) 효율적으로", "inefficient (형) 비효율적인"], syn: ["productive", "effective", "economical"], ant: "inefficient (비효율적인), wasteful (낭비적인)", keys: ["효율", "능률"] },
-    { id: "w02", stage: 2, word: "regulate", level: "고1 기초", mean: "조절하다, 규제하다", poly: "(속도·온도를) 맞추다 · 규칙에 맞게 정하다", ipa: "/ˈreɡjuleɪt/", pos: "동", img: "기준선 안에 맞추다", colloc: "regulate emotion · regulate body temperature · regulate the market", ex: "Sleep helps regulate mood and memory.", deriv: ["regulation (명) 규정, 규제", "regulator (명) 규제 기관", "regulatory (형) 규제의", "regular (형) 규칙적인"], syn: ["control", "manage", "govern"], ant: "deregulate (규제를 풀다)", keys: ["조절", "규제", "맞추", "통제"] },
-    { id: "w06", stage: 2, word: "release", level: "고1 기초", mean: "방출하다, 공개하다", poly: "풀어 주다(석방하다) · (앨범·영화를) 내놓다", ipa: "/rɪˈliːs/", pos: "동·명", img: "쥐고 있던 걸 내보내다", colloc: "release stress · release tension · release a new album", ex: "Exercise helps release stress.", deriv: ["re-release (동·명) 재발매(하다)", "releasable (형) 공개 가능한"], syn: ["let go", "emit", "publish", "launch"], ant: "hold (붙잡다), retain (유지하다)", keys: ["방출", "공개", "풀어", "내놓", "석방", "발표"] },
-    { id: "w17", stage: 2, word: "opportunity", level: "고1 기초", mean: "기회", poly: "대표 뜻 중심", ipa: "/ˌɑːpərˈtuːnəti/", pos: "명", img: "항구(port)로 들어오는 길 앞에 선 순간", colloc: "the opportunity to V · take the opportunity · a golden opportunity", ex: "Studying abroad gave her the opportunity to practice English.", deriv: ["opportunistic (형) 기회주의적인", "opportune (형) 때마침 좋은"], syn: ["chance", "occasion", "opening"], ant: "—", keys: ["기회", "계기"] },
-    { id: "w14", stage: 2, word: "require", level: "고1 기초", mean: "요구하다, 필요로 하다", poly: "(규칙·법이) 의무로 정하다", ipa: "/rɪˈkwaɪər/", pos: "동", img: "다시(re) 구하다(quire)", colloc: "require attention · require A to do · meet the requirements", ex: "This task requires careful planning.", deriv: ["requirement (명) 요구 사항, 필요", "required (형) 필수의", "requisite (형) 필요한"], syn: ["need", "demand", "call for"], ant: "waive (면제하다)", keys: ["요구", "필요", "의무"] },
-    { id: "w19", stage: 2, word: "recommend", level: "고1 기초", mean: "추천하다, 권하다", poly: "권고하다 · (~에) 어울리게 하다", ipa: "/ˌrekəˈmend/", pos: "동", img: "다시(re) 맡기다(commend)", colloc: "recommend A to B · recommend doing · highly recommend", ex: "The teacher recommends this book to anyone.", deriv: ["recommendation (명) 추천", "recommendable (형) 추천할 만한", "recommended (형) 추천된"], syn: ["suggest", "advise", "propose", "vouch for"], ant: "discourage (말리다)", keys: ["추천", "권하", "권유", "권고"] },
-    { id: "w35", stage: 2, word: "improve", level: "고1 기초", mean: "개선하다, 향상시키다", poly: "(스스로) 나아지다, 좋아지다", ipa: "/ɪmˈpruːv/", pos: "동", img: "안(in)에서 더 좋게(prove) 만들다", colloc: "improve skills · improve the quality of · improve on", ex: "Reading every day improves your vocabulary.", deriv: ["improvement (명) 개선, 향상", "improved (형) 개선된", "improving (형) 향상되는"], syn: ["enhance", "upgrade", "better", "develop"], ant: "worsen (악화시키다), decline (쇠퇴하다)", keys: ["개선", "향상", "나아지", "좋아지"] },
-    { id: "w15", stage: 2, word: "reduce", level: "고1 기초", mean: "줄이다, 감소시키다", poly: "(가격을) 낮추다 · (더 작은 단위로) 바꾸다", ipa: "/rɪˈduːs/", pos: "동", img: "뒤로(re) 이끌어 되돌리다(duc)", colloc: "reduce stress · reduce risk · reduce A to B", ex: "A short break can reduce tension.", deriv: ["reduction (명) 감소, 할인", "reduced (형) 줄어든", "reducible (형) 줄일 수 있는"], syn: ["decrease", "lower", "cut", "lessen"], ant: "increase (늘리다), raise (올리다)", keys: ["줄이", "줄여", "감소", "낮추"] },
-    { id: "w36", stage: 2, word: "prevent", level: "고1 기초", mean: "막다, 예방하다", poly: "(~을) 못 하게 하다, 방해하다", ipa: "/prɪˈvent/", pos: "동", img: "먼저(pre) 와서(vent) 막다", colloc: "prevent A from doing · prevent disease · prevent accidents", ex: "Washing your hands helps prevent disease.", deriv: ["prevention (명) 예방", "preventive (형) 예방의", "preventable (형) 막을 수 있는"], syn: ["stop", "block", "avoid", "hinder"], ant: "allow (허용하다), encourage (장려하다)", keys: ["막다", "막아", "예방", "방해", "못 하게", "못하게"] },
+    { id: "w03", stage: 2, word: "considerate", level: "고1 기초", mean: "사려 깊은, 배려하는", poly: "대표 뜻 중심", ipa: "/kənˈsɪdərət/", pos: "형", img: "남의 입장을 먼저 생각하다", colloc: "be considerate of others · a considerate gesture", ex: "It was considerate of her to give up her seat to the old man.", exKo: "그녀가 노인에게 자리를 양보한 것은 사려 깊은 일이었다.", exTip: "가주어 It ~ to부정사: It is + 형용사 + of + 목적격 + to V", deriv: ["consideration (명) 고려, 배려", "consider (동) 고려하다", "considerable (형) 상당한", "inconsiderate (형) 배려 없는"], syn: ["thoughtful", "attentive", "caring"], ant: "inconsiderate (배려 없는), selfish (이기적인)", keys: ["사려", "배려"] },
+    { id: "w10", stage: 2, word: "efficient", level: "고1 기초", mean: "효율적인", poly: "대표 뜻 중심", ipa: "/ɪˈfɪʃnt/", pos: "형", img: "적은 노력으로 결과를 내다", colloc: "more efficient · an efficient way · energy-efficient", ex: "Students find it more efficient to study in a quiet place.", exKo: "학생들은 조용한 장소에서 공부하는 것이 더 효율적이라고 생각한다.", exTip: "가목적어 it: find + it + 형용사 + to부정사(진목적어)", deriv: ["efficiency (명) 효율", "efficiently (부) 효율적으로", "inefficient (형) 비효율적인"], syn: ["productive", "effective", "economical"], ant: "inefficient (비효율적인), wasteful (낭비적인)", keys: ["효율", "능률"] },
+    { id: "w02", stage: 2, word: "regulate", level: "고1 기초", mean: "조절하다, 규제하다", poly: "(속도·온도를) 맞추다 · 규칙에 맞게 정하다", ipa: "/ˈreɡjuleɪt/", pos: "동", img: "기준선 안에 맞추다", colloc: "regulate emotion · regulate body temperature · regulate the market", ex: "The government passed a law to regulate the use of disposable plastics.", exKo: "정부는 일회용 플라스틱 사용을 규제하는 법을 통과시켰다.", exTip: "to부정사 형용사적 용법: a law to regulate ~ (~하는 법)", deriv: ["regulation (명) 규정, 규제", "regulator (명) 규제 기관", "regulatory (형) 규제의", "regular (형) 규칙적인"], syn: ["control", "manage", "govern"], ant: "deregulate (규제를 풀다)", keys: ["조절", "규제", "맞추", "통제"] },
+    { id: "w06", stage: 2, word: "release", level: "고1 기초", mean: "방출하다, 공개하다", poly: "풀어 주다(석방하다) · (앨범·영화를) 내놓다", ipa: "/rɪˈliːs/", pos: "동·명", img: "쥐고 있던 걸 내보내다", colloc: "release stress · release tension · release a new album", ex: "The movie, which was released last week, has already attracted many fans.", exKo: "지난주에 개봉한 그 영화는 벌써 많은 팬을 끌어 모았다.", exTip: "관계대명사 which + 수동태 was released · 주어 The movie → 단수동사 has", deriv: ["re-release (동·명) 재발매(하다)", "releasable (형) 공개 가능한"], syn: ["let go", "emit", "publish", "launch"], ant: "hold (붙잡다), retain (유지하다)", keys: ["방출", "공개", "풀어", "내놓", "석방", "발표"] },
+    { id: "w17", stage: 2, word: "opportunity", level: "고1 기초", mean: "기회", poly: "대표 뜻 중심", ipa: "/ˌɑːpərˈtuːnəti/", pos: "명", img: "항구(port)로 들어오는 길 앞에 선 순간", colloc: "the opportunity to V · take the opportunity · a golden opportunity", ex: "Studying abroad gave her the opportunity to practice speaking English with native speakers.", exKo: "유학은 그녀에게 원어민과 영어 말하기를 연습할 기회를 주었다.", exTip: "the opportunity to V (to부정사 형용사적 용법) · practice + -ing", deriv: ["opportunistic (형) 기회주의적인", "opportune (형) 때마침 좋은"], syn: ["chance", "occasion", "opening"], ant: "—", keys: ["기회", "계기"] },
+    { id: "w14", stage: 2, word: "require", level: "고1 기초", mean: "요구하다, 필요로 하다", poly: "(규칙·법이) 의무로 정하다", ipa: "/rɪˈkwaɪər/", pos: "동", img: "다시(re) 구하다(quire)", colloc: "require attention · require A to do · meet the requirements", ex: "All applicants are required to submit their essays by Friday.", exKo: "모든 지원자는 금요일까지 에세이를 제출하도록 요구된다.", exTip: "require + 목적어 + to부정사 → 수동태 be required to V", deriv: ["requirement (명) 요구 사항, 필요", "required (형) 필수의", "requisite (형) 필요한"], syn: ["need", "demand", "call for"], ant: "waive (면제하다)", keys: ["요구", "필요", "의무"] },
+    { id: "w19", stage: 2, word: "recommend", level: "고1 기초", mean: "추천하다, 권하다", poly: "권고하다 · (~에) 어울리게 하다", ipa: "/ˌrekəˈmend/", pos: "동", img: "다시(re) 맡기다(commend)", colloc: "recommend A to B · recommend doing · highly recommend", ex: "The teacher recommended that we read the article twice before class.", exKo: "선생님은 우리가 수업 전에 그 기사를 두 번 읽을 것을 권하셨다.", exTip: "recommend + that + S + (should) + 동사원형 (당위성의 that절)", deriv: ["recommendation (명) 추천", "recommendable (형) 추천할 만한", "recommended (형) 추천된"], syn: ["suggest", "advise", "propose", "vouch for"], ant: "discourage (말리다)", keys: ["추천", "권하", "권유", "권고"] },
+    { id: "w35", stage: 2, word: "improve", level: "고1 기초", mean: "개선하다, 향상시키다", poly: "(스스로) 나아지다, 좋아지다", ipa: "/ɪmˈpruːv/", pos: "동", img: "안(in)에서 더 좋게(prove) 만들다", colloc: "improve skills · improve the quality of · improve on", ex: "Reading English books every day will help you improve your vocabulary.", exKo: "매일 영어 책을 읽는 것은 어휘를 향상시키는 데 도움이 될 것이다.", exTip: "help + 목적어 + (to) 동사원형 · 동명사 주어 Reading → 단수동사 will help", deriv: ["improvement (명) 개선, 향상", "improved (형) 개선된", "improving (형) 향상되는"], syn: ["enhance", "upgrade", "better", "develop"], ant: "worsen (악화시키다), decline (쇠퇴하다)", keys: ["개선", "향상", "나아지", "좋아지"] },
+    { id: "w15", stage: 2, word: "reduce", level: "고1 기초", mean: "줄이다, 감소시키다", poly: "(가격을) 낮추다 · (더 작은 단위로) 바꾸다", ipa: "/rɪˈduːs/", pos: "동", img: "뒤로(re) 이끌어 되돌리다(duc)", colloc: "reduce stress · reduce risk · reduce A to B", ex: "We should find ways to reduce the amount of plastic we throw away.", exKo: "우리는 버리는 플라스틱의 양을 줄이는 방법을 찾아야 한다.", exTip: "to부정사 형용사적 용법: ways to reduce · 관계대명사 생략: the plastic (that) we throw away", deriv: ["reduction (명) 감소, 할인", "reduced (형) 줄어든", "reducible (형) 줄일 수 있는"], syn: ["decrease", "lower", "cut", "lessen"], ant: "increase (늘리다), raise (올리다)", keys: ["줄이", "줄여", "감소", "낮추"] },
+    { id: "w36", stage: 2, word: "prevent", level: "고1 기초", mean: "막다, 예방하다", poly: "(~을) 못 하게 하다, 방해하다", ipa: "/prɪˈvent/", pos: "동", img: "먼저(pre) 와서(vent) 막다", colloc: "prevent A from doing · prevent disease · prevent accidents", ex: "Wearing a mask can prevent the virus from spreading to others.", exKo: "마스크를 쓰는 것은 바이러스가 다른 사람에게 퍼지는 것을 막을 수 있다.", exTip: "전치사 짝: prevent A from -ing (A가 ~하지 못하게 막다)", deriv: ["prevention (명) 예방", "preventive (형) 예방의", "preventable (형) 막을 수 있는"], syn: ["stop", "block", "avoid", "hinder"], ant: "allow (허용하다), encourage (장려하다)", keys: ["막다", "막아", "예방", "방해", "못 하게", "못하게"] },
 
     // ---------- 3단계 · 고1 필수 (모두 주관식) ----------
-    { id: "w09", stage: 3, word: "admission", level: "고1 필수", mean: "입장, 입장료", poly: "(학교) 입학 · 인정, 시인", ipa: "/ədˈmɪʃn/", pos: "명", img: "안으로 들여보내다", colloc: "free admission · admission fee · gain admission to", ex: "The museum offers free admission to students.", deriv: ["admit (동) 들이다, 인정하다", "admittedly (부) 분명히", "admissible (형) 인정되는"], syn: ["entry", "entrance", "enrollment", "acknowledgment"], ant: "denial (부인)", keys: ["입장", "입학", "인정", "시인", "들여"] },
-    { id: "w07", stage: 3, word: "exclusive", level: "고1 필수", mean: "독점적인, 배타적인", poly: "(회사·사람) 전용의 · 단독 보도", ipa: "/ɪkˈskluːsɪv/", pos: "형", img: "하나만 남기고 닫다", colloc: "exclusive access · exclusive to members · an exclusive interview", ex: "The offer is exclusive to members.", deriv: ["exclusively (부) 오로지", "exclude (동) 제외하다", "exclusion (명) 제외"], syn: ["sole", "private", "restricted"], ant: "inclusive (포괄적인), open (개방된)", keys: ["독점", "배타", "전용", "단독"] },
-    { id: "w18", stage: 3, word: "contribute", level: "고1 필수", mean: "기여하다, 이바지하다", poly: "기부하다 · (결과를) 초래하다, 기고하다", ipa: "/kənˈtrɪbjuːt/", pos: "동", img: "함께(con) 바치다(tribute)", colloc: "contribute to · contribute A to B · make a contribution", ex: "Small habits contribute more to health.", deriv: ["contribution (명) 기여, 기부금", "contributor (명) 기여자", "contributory (형) 기여하는"], syn: ["donate", "add to", "give", "help"], ant: "—", keys: ["기여", "이바지", "기부", "기고", "초래"] },
-    { id: "w38", stage: 3, word: "significant", level: "고1 필수", mean: "중요한, 상당한", poly: "의미 있는 · 통계적으로 유의미한", ipa: "/sɪɡˈnɪfɪkənt/", pos: "형", img: "표시(sign)를 낼 만큼 큰", colloc: "significant change · a significant increase · statistically significant", ex: "There was a significant increase in sales.", deriv: ["significance (명) 중요성, 의미", "significantly (부) 상당히, 현저히", "signify (동) 의미하다", "insignificant (형) 하찮은"], syn: ["important", "considerable", "notable", "meaningful"], ant: "insignificant (사소한), trivial (하찮은)", keys: ["중요", "상당", "의미", "유의미", "현저"] },
-    { id: "w39", stage: 3, word: "obvious", level: "고1 필수", mean: "분명한, 명백한", poly: "눈에 띄는 · 누가 봐도 알 수 있는(뻔한)", ipa: "/ˈɑːbviəs/", pos: "형", img: "길이 놓여 있어 바로 보이는", colloc: "it is obvious that + S + V · an obvious answer · for obvious reasons", ex: "It was obvious that she was tired.", deriv: ["obviously (부) 분명히, 당연히", "obviousness (명) 명백함"], syn: ["clear", "evident", "apparent", "plain"], ant: "unclear (불분명한), obscure (모호한)", keys: ["분명", "명백", "뻔하", "뻔한", "눈에 띄", "역력"] },
-    { id: "w40", stage: 3, word: "consume", level: "고1 필수", mean: "소비하다, 먹다", poly: "(시간·에너지를) 들이다 · (불이) 태워 없애다", ipa: "/kənˈsuːm/", pos: "동", img: "완전히(con) 가져다 쓰다(sum)", colloc: "consume energy · consume time · consume food", ex: "Modern devices consume a lot of energy.", deriv: ["consumption (명) 소비, 섭취", "consumer (명) 소비자", "consumable (형) 소비되는"], syn: ["use", "eat", "spend", "exhaust"], ant: "produce (생산하다), save (아끼다)", keys: ["소비", "먹다", "먹어", "들이", "태우", "소모"] },
-    { id: "w41", stage: 3, word: "assume", level: "고1 필수", mean: "가정하다, 추정하다", poly: "(책임·역할을) 맡다 · (~인 척) 취하다", ipa: "/əˈsuːm/", pos: "동", img: "위로(ad) 들어(sume) 떠맡다", colloc: "assume that + S + V · assume responsibility · assume a role", ex: "Let's assume that the story is true.", deriv: ["assumption (명) 가정, 추정", "assumed (형) 가정된, 가짜의", "assuming (접) ~이라면"], syn: ["suppose", "presume", "take on", "guess"], ant: "—", keys: ["가정", "추정", "맡다", "맡아", "취하", "떠맡"] },
-    { id: "w42", stage: 3, word: "reveal", level: "고1 필수", mean: "드러내다, 밝히다", poly: "(비밀을) 폭로하다 · 드러나다(수동태)", ipa: "/rɪˈviːl/", pos: "동", img: "덮개(veil)를 다시(re) 걷다", colloc: "reveal the truth · reveal that + S + V · reveal a secret", ex: "The survey revealed a surprising result.", deriv: ["revelation (명) 폭로, 계시", "revealing (형) 많은 것을 알려 주는", "revealed (형) 드러난"], syn: ["show", "disclose", "expose", "uncover"], ant: "hide (숨기다), conceal (감추다)", keys: ["드러", "밝히", "폭로", "밝혀", "드러나"] },
-    { id: "w45", stage: 3, word: "interpret", level: "고1 필수", mean: "해석하다, 이해하다", poly: "(말을) 통역하다", ipa: "/ɪnˈtɜːrprɪt/", pos: "동", img: "사이(inter)를 오가며 뜻을 풀다", colloc: "interpret the results · interpret A as B · interpret for someone", ex: "Scientists interpret the data in different ways.", deriv: ["interpretation (명) 해석, 통역", "interpreter (명) 통역사", "interpretive (형) 해석적인"], syn: ["explain", "analyze", "translate", "understand"], ant: "misinterpret (오해하다)", keys: ["해석", "이해", "통역", "풀이"] },
-    { id: "w46", stage: 3, word: "distinguish", level: "고1 필수", mean: "구별하다, 구분하다", poly: "두각을 나타내다(distinguish oneself) · 알아보다", ipa: "/dɪˈstɪŋɡwɪʃ/", pos: "동", img: "따로(dis) 표시를 붙여 나누다", colloc: "distinguish A from B · distinguish between A and B · distinguish oneself", ex: "It is hard to distinguish the twins.", deriv: ["distinction (명) 구별, 차이", "distinctive (형) 독특한", "distinct (형) 뚜렷한", "distinguished (형) 저명한"], syn: ["tell apart", "differentiate", "discern", "separate"], ant: "confuse (혼동하다)", keys: ["구별", "구분", "두각", "알아보", "차이"] }
+    { id: "w09", stage: 3, word: "admission", level: "고1 필수", mean: "입장, 입장료", poly: "(학교) 입학 · 인정, 시인", ipa: "/ədˈmɪʃn/", pos: "명", img: "안으로 들여보내다", colloc: "free admission · admission fee · gain admission to", ex: "Admission to the museum is free for students who bring their ID cards.", exKo: "박물관 입장은 신분증을 가져온 학생들에게 무료이다.", exTip: "주격 관계대명사 who: students who bring ~ · 전치사 짝 admission to", deriv: ["admit (동) 들이다, 인정하다", "admittedly (부) 분명히", "admissible (형) 인정되는"], syn: ["entry", "entrance", "enrollment", "acknowledgment"], ant: "denial (부인)", keys: ["입장", "입학", "인정", "시인", "들여"] },
+    { id: "w07", stage: 3, word: "exclusive", level: "고1 필수", mean: "독점적인, 배타적인", poly: "(회사·사람) 전용의 · 단독 보도", ipa: "/ɪkˈskluːsɪv/", pos: "형", img: "하나만 남기고 닫다", colloc: "exclusive access · exclusive to members · an exclusive interview", ex: "This club is exclusive to members, which makes it hard for students to join.", exKo: "이 클럽은 회원 전용이라서 학생들이 가입하기 어렵다.", exTip: "관계대명사 which 계속적 용법 + 가목적어 it: make it hard for A to V", deriv: ["exclusively (부) 오로지", "exclude (동) 제외하다", "exclusion (명) 제외"], syn: ["sole", "private", "restricted"], ant: "inclusive (포괄적인), open (개방된)", keys: ["독점", "배타", "전용", "단독"] },
+    { id: "w18", stage: 3, word: "contribute", level: "고1 필수", mean: "기여하다, 이바지하다", poly: "기부하다 · (결과를) 초래하다, 기고하다", ipa: "/kənˈtrɪbjuːt/", pos: "동", img: "함께(con) 바치다(tribute)", colloc: "contribute to · contribute A to B · make a contribution", ex: "Small habits contribute to your health more than you think.", exKo: "작은 습관들은 생각보다 건강에 더 많이 이바지한다.", exTip: "전치사 짝: contribute to + 명사/-ing (~에 기여하다)", deriv: ["contribution (명) 기여, 기부금", "contributor (명) 기여자", "contributory (형) 기여하는"], syn: ["donate", "add to", "give", "help"], ant: "—", keys: ["기여", "이바지", "기부", "기고", "초래"] },
+    { id: "w38", stage: 3, word: "significant", level: "고1 필수", mean: "중요한, 상당한", poly: "의미 있는 · 통계적으로 유의미한", ipa: "/sɪɡˈnɪfɪkənt/", pos: "형", img: "표시(sign)를 낼 만큼 큰", colloc: "significant change · a significant increase · statistically significant", ex: "There was a significant increase in the number of students who walk to school.", exKo: "걸어서 등교하는 학생 수가 상당히 증가했다.", exTip: "the number of + 복수명사 → 단수동사 was · 주격 관계대명사 who", deriv: ["significance (명) 중요성, 의미", "significantly (부) 상당히, 현저히", "signify (동) 의미하다", "insignificant (형) 하찮은"], syn: ["important", "considerable", "notable", "meaningful"], ant: "insignificant (사소한), trivial (하찮은)", keys: ["중요", "상당", "의미", "유의미", "현저"] },
+    { id: "w39", stage: 3, word: "obvious", level: "고1 필수", mean: "분명한, 명백한", poly: "눈에 띄는 · 누가 봐도 알 수 있는(뻔한)", ipa: "/ˈɑːbviəs/", pos: "형", img: "길이 놓여 있어 바로 보이는", colloc: "it is obvious that + S + V · an obvious answer · for obvious reasons", ex: "It is obvious that he did not read the book at all.", exKo: "그가 그 책을 전혀 읽지 않았다는 것은 분명하다.", exTip: "가주어 It ~ that절(진주어): It is obvious that + S + V", deriv: ["obviously (부) 분명히, 당연히", "obviousness (명) 명백함"], syn: ["clear", "evident", "apparent", "plain"], ant: "unclear (불분명한), obscure (모호한)", keys: ["분명", "명백", "뻔하", "뻔한", "눈에 띄", "역력"] },
+    { id: "w40", stage: 3, word: "consume", level: "고1 필수", mean: "소비하다, 먹다", poly: "(시간·에너지를) 들이다 · (불이) 태워 없애다", ipa: "/kənˈsuːm/", pos: "동", img: "완전히(con) 가져다 쓰다(sum)", colloc: "consume energy · consume time · consume food", ex: "The amount of energy that computers consume has increased rapidly.", exKo: "컴퓨터가 소비하는 에너지의 양은 빠르게 증가해 왔다.", exTip: "목적격 관계대명사 that (computers consume __ energy) · the amount of + 명사 → 단수동사 has", deriv: ["consumption (명) 소비, 섭취", "consumer (명) 소비자", "consumable (형) 소비되는"], syn: ["use", "eat", "spend", "exhaust"], ant: "produce (생산하다), save (아끼다)", keys: ["소비", "먹다", "먹어", "들이", "태우", "소모"] },
+    { id: "w41", stage: 3, word: "assume", level: "고1 필수", mean: "가정하다, 추정하다", poly: "(책임·역할을) 맡다 · (~인 척) 취하다", ipa: "/əˈsuːm/", pos: "동", img: "위로(ad) 들어(sume) 떠맡다", colloc: "assume that + S + V · assume responsibility · assume a role", ex: "Let's assume that everyone will come to the meeting on time.", exKo: "모두가 제시간에 회의에 올 것이라고 가정하자.", exTip: "접속사 that절: assume (that) + S + V — that은 생략 가능", deriv: ["assumption (명) 가정, 추정", "assumed (형) 가정된, 가짜의", "assuming (접) ~이라면"], syn: ["suppose", "presume", "take on", "guess"], ant: "—", keys: ["가정", "추정", "맡다", "맡아", "취하", "떠맡"] },
+    { id: "w42", stage: 3, word: "reveal", level: "고1 필수", mean: "드러내다, 밝히다", poly: "(비밀을) 폭로하다 · 드러나다(수동태)", ipa: "/rɪˈviːl/", pos: "동", img: "덮개(veil)를 다시(re) 걷다", colloc: "reveal the truth · reveal that + S + V · reveal a secret", ex: "The survey revealed that many students feel nervous when they take tests.", exKo: "그 조사는 많은 학생들이 시험을 볼 때 긴장한다는 것을 드러냈다.", exTip: "타동사 + that절 목적어 · when + S + V (시간 부사절)", deriv: ["revelation (명) 폭로, 계시", "revealing (형) 많은 것을 알려 주는", "revealed (형) 드러난"], syn: ["show", "disclose", "expose", "uncover"], ant: "hide (숨기다), conceal (감추다)", keys: ["드러", "밝히", "폭로", "밝혀", "드러나"] },
+    { id: "w45", stage: 3, word: "interpret", level: "고1 필수", mean: "해석하다, 이해하다", poly: "(말을) 통역하다", ipa: "/ɪnˈtɜːrprɪt/", pos: "동", img: "사이(inter)를 오가며 뜻을 풀다", colloc: "interpret the results · interpret A as B · interpret for someone", ex: "The results should be interpreted carefully, which is why the teacher explained them twice.", exKo: "결과는 신중하게 해석되어야 하며, 그렇기 때문에 선생님은 그것들을 두 번 설명하셨다.", exTip: "조동사 + 수동태: should be + p.p. · 관계대명사 which 계속적 용법", deriv: ["interpretation (명) 해석, 통역", "interpreter (명) 통역사", "interpretive (형) 해석적인"], syn: ["explain", "analyze", "translate", "understand"], ant: "misinterpret (오해하다)", keys: ["해석", "이해", "통역", "풀이"] },
+    { id: "w46", stage: 3, word: "distinguish", level: "고1 필수", mean: "구별하다, 구분하다", poly: "두각을 나타내다(distinguish oneself) · 알아보다", ipa: "/dɪˈstɪŋɡwɪʃ/", pos: "동", img: "따로(dis) 표시를 붙여 나누다", colloc: "distinguish A from B · distinguish between A and B · distinguish oneself", ex: "It is hard to distinguish the twin sisters from each other because they look alike.", exKo: "쌍둥이 자매는 서로 닮아서 구별하기가 어렵다.", exTip: "가주어 It ~ to부정사: It is hard to distinguish A from B · because + S + V", deriv: ["distinction (명) 구별, 차이", "distinctive (형) 독특한", "distinct (형) 뚜렷한", "distinguished (형) 저명한"], syn: ["tell apart", "differentiate", "discern", "separate"], ant: "confuse (혼동하다)", keys: ["구별", "구분", "두각", "알아보", "차이"] }
   ];
 
   // ===== 의미군집 태그 (셔플 시 같은 군집·같은 4글자 접두 단어를 이웃에 배치하지 않음: N4) =====
@@ -2718,15 +2747,21 @@ canvas#pad {
   };
   const enterVCheckScreen = () => {
     if (yrActive) renderYReview();
-    else if (!yrAutoShown && !vcheckResumeInfo() && !yrDoneToday() && yrYesterdayWords().length > 0) { yrAutoShown = true; startYReview("yesterday"); }
-    else renderVCheck();
+    else if (!yrDoneToday() && !vcheckResumeInfo()) yrShowIntro();   // 첫날이든 다음날이든 3초컷 리뷰를 먼저(리뷰 스타트 버튼)
+    else { hideYReviewCard(); renderVCheck(); }
     renderYReviewTop();
+  };
+  // 독해 통합 세트 배너는 '독해' 카드를 선택했을 때만 표시 (필수단어 선택 시 숨김)
+  const applyIsetBanner = () => {
+    const b = document.getElementById("iset-banner-card");
+    if (b) b.classList.toggle("hidden", !(!solveVcheck && area === "reading"));
   };
   const applySolveMode = () => {
     const ws = document.getElementById("q-workspace");
     const host = document.getElementById("solve-vcheck-host");
     if (ws) ws.classList.toggle("hidden", solveVcheck);
     if (host) host.classList.toggle("hidden", !solveVcheck);
+    applyIsetBanner();
     if (solveVcheck) {
       moveVcheckContent("solve-vcheck-host");
       enterVCheckScreen();
@@ -3078,14 +3113,14 @@ canvas#pad {
     { key: "reading", name: "독해", goal: 10 }
   ];
   const missionProgress = () => {
-    let vcDone = 0;
-    ["1", "2", "3"].forEach(s => { vcDone += vcStageStat(s).answered; });
+    const vp = vcDayProgress();   // 오늘의 필수단어 큐(기본 30 + 복습 M) 진행
     const areaDone = (k) => QUESTIONS.filter(q => q.area === k && !!lsGet("j3_q_" + q.id, null)).length;
-    const raw = { vcheck: vcDone, word: areaDone("word"), grammar: areaDone("grammar"), reading: areaDone("reading") };
+    const raw = { vcheck: vp.done, word: areaDone("word"), grammar: areaDone("grammar"), reading: areaDone("reading") };
     const out = {};
     MISSION_STEPS.forEach(st => {
-      const done = Math.min(raw[st.key], st.goal);
-      out[st.key] = { done, goal: st.goal, ok: raw[st.key] >= st.goal, left: Math.max(0, st.goal - raw[st.key]) };
+      const goal = st.key === "vcheck" ? vp.total : st.goal;
+      const done = Math.min(raw[st.key], goal);
+      out[st.key] = { done, goal, ok: raw[st.key] >= goal, left: Math.max(0, goal - raw[st.key]) };
     });
     return out;
   };
@@ -3140,7 +3175,7 @@ canvas#pad {
     const vr = vcheckResumeInfo();
     const wr = vocabResumeInfo();
     const sr = solveResumeInfo();
-    const subs = { vcheck: "1단계 필수단어 (30개) 시작", word: "2단계 단어활용 (15문항) 시작", grammar: "3단계 문법 (10문항) 시작", reading: "4단계 독해 (10문항) 시작" };
+    const subs = { vcheck: `1단계 필수단어 (${vcDayProgress().total}개) 시작`, word: "2단계 단어활용 (15문항) 시작", grammar: "3단계 문법 (10문항) 시작", reading: "4단계 독해 (10문항) 시작" };
     btn.classList.remove("is-resume", "is-done");
     if (vr) {
       btn.textContent = "▶ 학습 이어가기";
@@ -3246,14 +3281,14 @@ canvas#pad {
   const renderCourseBar = () => {
     const ac = document.getElementById("area-cards");
     const mp = missionProgress();
-    let vcDone = 0;
-    ["1","2","3"].forEach(s => { vcDone += vcStageStat(s).answered; });
+    const vp = vcDayProgress();
+    const vcDone = vp.done, vcTotal = vp.total, vcCarry = vp.carryTotal;
     const vOk = mp.vcheck.ok;
-    const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 ${vcDone} of 30${vOk ? " · 미션 완료" : ""}">
+    const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 ${vcDone} of ${vcTotal}${vOk ? " · 미션 완료" : ""}">
       ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
       <span class="area-name">필수단어</span>
-      <span class="area-sub">${vcDone}/30 오늘 목표</span>
+      <span class="area-sub">${vcDone}/${vcTotal} 오늘 목표</span>${vcCarry > 0 ? `<span class="area-mini">기본 30 + 복습 ${vcCarry}</span>` : ""}
     </button>`;
     ac.innerHTML = vcCard + AREAS.map(([k, n]) => {
       const all = QUESTIONS.filter(q => q.area === k);
@@ -3293,7 +3328,7 @@ canvas#pad {
     const cl = courseList();
     const cd = cl.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
     document.getElementById("course-progress-label").textContent = solveVcheck
-      ? `필수단어 · ${vcDone}/30`
+      ? `필수단어 · ${vcDone}/${vcTotal}${vcCarry > 0 ? ` · 기본 30 + 복습 ${vcCarry}` : ""}`
       : (pickMode === "day"
         ? `Day ${daySel} 세트 보는 중 · 코스 ${AREA_NAME[area]}·${LEVEL_NAME[level]} ${cd}/${cl.length}`
         : `${AREA_NAME[area]} · ${LEVEL_NAME[level]} ${cd}/${cl.length}`);
@@ -4037,7 +4072,153 @@ canvas#pad {
     });
     return { right, wrong, answered, total: pool.length };
   };
+  // ===== 일일 필수단어 큐: 기본 30(3단계×10) + 전날 틀린 단어 복습(carry, 최대 20) = 최대 50 =====
+  const VC_CARRY_MAX = 20;   // 기본 30 + 복습 20 = 50 상한
+  const VC_DAILY_MAX = 50;
+  const vcBaseIds = () => WORDS.map(w => w.id);        // 기본 30 (1·2·3단계 각 10단어)
+  const vcWrongKey = (d) => "j3_vcheck_wrong_" + d;    // 날짜별 오답/정답 기록
+  const vcDayKey = (d) => "j3_vcheck_day_" + d;        // 날짜별 큐 진행(기본 30 + 복습 M)
+  const vcWrongLoad = (d) => {
+    const r = lsGet(vcWrongKey(d), null);
+    if (!r || typeof r !== "object") return { date: d, wrongIds: [], rightIds: [] };
+    return {
+      date: d,
+      wrongIds: Array.isArray(r.wrongIds) ? r.wrongIds.filter(id => WORDS.some(w => w.id === id)) : [],
+      rightIds: Array.isArray(r.rightIds) ? r.rightIds.filter(id => WORDS.some(w => w.id === id)) : []
+    };
+  };
+  // 오늘 이전 학습 날짜 모음: j3_v_<id>.lastDate · j3_vcheck.stages.*.date · j3_vcheck_wrong_{date}
+  const vcStudyDates = () => {
+    const t = todayStr(), set = {};
+    const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    WORDS.forEach(w => { const st = lsGet("j3_v_" + w.id, null); if (st && isDate(st.lastDate) && st.lastDate < t) set[st.lastDate] = true; });
+    const vd = vcLoad();
+    Object.keys(vd.stages || {}).forEach(s => {
+      const rec = vd.stages[s] || {};
+      if (isDate(rec.date) && rec.date < t && rec.results && Object.keys(rec.results).length) set[rec.date] = true;
+    });
+    try {
+      if (typeof localStorage !== "undefined" && typeof localStorage.length === "number" && typeof localStorage.key === "function") {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.indexOf("j3_vcheck_wrong_") === 0) {
+            const dd = k.slice("j3_vcheck_wrong_".length);
+            if (isDate(dd) && dd < t) { const r = vcWrongLoad(dd); if (r.wrongIds.length || r.rightIds.length) set[dd] = true; }
+          }
+        }
+      }
+    } catch (e) {}
+    return Object.keys(set).sort();
+  };
+  // 전날 = 어제 기록이 있으면 어제, 없으면 가장 최근 직전 학습일
+  const vcPrevStudyDay = () => {
+    const ds = vcStudyDates();
+    if (!ds.length) return "";
+    const y = addDays(todayStr(), -1);
+    return ds.indexOf(y) >= 0 ? y : ds[ds.length - 1];
+  };
+  // 특정 날 필수단어 테스트에서 틀린 단어 id 집계 (신규 날짜별 기록 + 기존 j3_vcheck.stages.results + j3_v_<id> 모두 안전하게 읽음)
+  const vcWrongIdsOn = (d) => {
+    if (!d) return [];
+    const out = [], seen = {};
+    const add = (id) => { if (!seen[id] && WORDS.some(w => w.id === id)) { seen[id] = true; out.push(id); } };
+    const rec = lsGet(vcWrongKey(d), null);
+    if (rec && typeof rec === "object" && Array.isArray(rec.wrongIds)) rec.wrongIds.forEach(add);
+    const vd = vcLoad();
+    Object.keys(vd.stages || {}).forEach(s => {
+      const st = vd.stages[s] || {};
+      const res = (st.results && typeof st.results === "object") ? st.results : {};
+      if (st.date === d) Object.keys(res).forEach(id => { if (res[id] === false) add(id); });
+    });
+    WORDS.forEach(w => { const st = lsGet("j3_v_" + w.id, null); if (st && st.lastDate === d && st.last === "wrong") add(w.id); });
+    return out;
+  };
+  // 복습 대상(전날 틀린 단어): 중복 없음 · 오답 횟수 → 최근 오답 우선 · 최대 20개
+  const vcCarryWrongIds = () => {
+    const d = vcPrevStudyDay();
+    if (!d) return [];
+    const ids = vcWrongIdsOn(d);
+    const score = (id) => {
+      const st = lsGet("j3_v_" + id, null) || {};
+      const wc = Number(st.wrongCount || st.wrong || 0) || (st.last === "wrong" ? 1 : 0);
+      const recent = (st.lastDate === d && st.last === "wrong") ? 1 : 0;
+      return { wc, recent, last: String(st.lastDate || "") };
+    };
+    return ids.slice().sort((a, b) => {
+      const sa = score(a), sb = score(b);
+      if (sb.wc !== sa.wc) return sb.wc - sa.wc;
+      if (sb.recent !== sa.recent) return sb.recent - sa.recent;
+      if (sb.last !== sa.last) return sb.last < sa.last ? -1 : 1;
+      return a < b ? -1 : (a > b ? 1 : 0);
+    }).slice(0, VC_CARRY_MAX);
+  };
+  // 오늘의 필수단어 테스트 큐: 기본 30 + 복습 M, 최종 길이 Math.min(50, 30 + M)
+  const buildDailyVcheckQueue = () => {
+    const t = todayStr();
+    const baseIds = vcBaseIds();
+    const rec = lsGet(vcDayKey(t), null);
+    // 오늘 첫 응답 때 고정한 복습 목록(carryIds)이 있으면 그대로 사용(하루 동안 큐 고정)
+    let carryIds = (rec && typeof rec === "object" && Array.isArray(rec.carryIds)) ? rec.carryIds.slice() : vcCarryWrongIds();
+    carryIds = carryIds.filter((id, i) => WORDS.some(w => w.id === id) && carryIds.indexOf(id) === i);
+    const maxCarry = Math.max(0, Math.min(VC_CARRY_MAX, VC_DAILY_MAX - baseIds.length));
+    carryIds = carryIds.slice(0, maxCarry);
+    const items = baseIds.map(id => ({ id, round: "기본" })).concat(carryIds.map(id => ({ id, round: "복습" })));
+    const capped = items.slice(0, Math.min(VC_DAILY_MAX, items.length));
+    return { date: t, baseIds, carryIds, items: capped, total: capped.length };
+  };
+  // 기존 j3_vcheck 결과만 있던 이전 데이터의 진행(기본 30) — 신규 일일 기록(j3_vcheck_daily_v1)이 생기면 더 이상 쓰지 않음
+  const vcLegacyBaseDone = () => {
+    if (lsGet("j3_vcheck_daily_v1", false) === true) return [];
+    const vd = vcLoad(); const ids = [];
+    WORDS.forEach(w => {
+      const st = vd.stages[String(w.stage)] || {};
+      const res = (st.results && typeof st.results === "object") ? st.results : {};
+      if (Object.prototype.hasOwnProperty.call(res, w.id)) ids.push(w.id);
+    });
+    return ids;
+  };
+  // 오늘 진행: 기본 30 + 복습 M 중 오늘 답한 수
+  const vcDayProgress = () => {
+    const plan = buildDailyVcheckQueue();
+    const t = plan.date;
+    const rec = lsGet(vcDayKey(t), null);
+    const hasRec = !!(rec && typeof rec === "object");
+    const baseDone = hasRec && Array.isArray(rec.baseDone) ? rec.baseDone : vcLegacyBaseDone();
+    const carryDone = hasRec && Array.isArray(rec.carryDone) ? rec.carryDone : [];
+    const bSet = {}, cSet = {};
+    baseDone.forEach(id => { bSet[id] = true; });
+    carryDone.forEach(id => { cSet[id] = true; });
+    const baseN = plan.baseIds.filter(id => bSet[id]).length;
+    const carryN = plan.carryIds.filter(id => cSet[id]).length;
+    const done = Math.min(plan.total, baseN + carryN);
+    return { date: t, total: plan.total, baseTotal: plan.baseIds.length, carryTotal: plan.carryIds.length, carryIds: plan.carryIds.slice(), baseDone: baseN, carryDone: carryN, done };
+  };
+  // 새 응답 저장 시: 날짜별 오답 기록(j3_vcheck_wrong_{YYYY-MM-DD}) + 오늘 큐 진행(j3_vcheck_day_{YYYY-MM-DD})
+  const vcRecordDay = (wordId, ok, isCarry, plan) => {
+    const t = todayStr();
+    const wr = vcWrongLoad(t);
+    wr.wrongIds = wr.wrongIds.filter(id => id !== wordId);
+    wr.rightIds = wr.rightIds.filter(id => id !== wordId);
+    if (ok) wr.rightIds.push(wordId); else wr.wrongIds.push(wordId);
+    lsSet(vcWrongKey(t), { date: t, wrongIds: wr.wrongIds, rightIds: wr.rightIds, updatedAt: new Date().toISOString() });
+    const dk = vcDayKey(t);
+    const prev = lsGet(dk, null);
+    const day = (prev && typeof prev === "object")
+      ? prev
+      : { date: t, total: plan.total, baseTotal: plan.baseIds.length, carryTotal: plan.carryIds.length, carryIds: plan.carryIds.slice(), baseDone: vcLegacyBaseDone(), carryDone: [] };
+    if (!Array.isArray(day.baseDone)) day.baseDone = [];
+    if (!Array.isArray(day.carryDone)) day.carryDone = [];
+    if (!Array.isArray(day.carryIds)) day.carryIds = plan.carryIds.slice();
+    if (typeof day.total !== "number") day.total = plan.total;
+    const bucket = isCarry ? day.carryDone : day.baseDone;
+    if (bucket.indexOf(wordId) < 0) bucket.push(wordId);
+    day.updatedAt = new Date().toISOString();
+    lsSet(dk, day);
+    lsSet("j3_vcheck_daily_v1", true);
+  };
   const vcSaveResult = (wordId, ok) => {
+    const plan = buildDailyVcheckQueue();          // 답하기 전(전날 오답 목록)으로 오늘 큐 계산
+    const isCarry = vcRoundMode === "carry";
     const d = vcLoad();
     const s = String(vcStageOf(wordId));
     const st = (d.stages[s] && typeof d.stages[s] === "object") ? d.stages[s] : { results: {} };
@@ -4071,22 +4252,36 @@ canvas#pad {
       next.src = "vcheck";
       lsSet("j3_v_" + wordId, next);
     } catch (e) {}
+    try { vcRecordDay(wordId, ok, isCarry, plan); } catch (e) {}
   };
   let vcStage = Number(lsGet("j3_vcstage", 1)) || 1;
   if (!(vcStage >= 1 && vcStage <= 3)) vcStage = 1;
-  let vcAuto = !!lsGet("j3_vc_auto", false);
-  let vcQueue = [], vcIdx = 0, vcPhase = "quiz", vcPicked = -1, vcOptions = [], vcAnswer = -1, vcWrong = [], vcRoundMode = "stage", vcTimerId = null;
+  let vcQueue = [], vcIdx = 0, vcPhase = "quiz", vcPicked = -1, vcOptions = [], vcAnswer = -1, vcWrong = [], vcRoundMode = "stage", vcTimerId = null, vcNextKind = "";
+  const VC_ADVANCE_MS = 120;   // 보기 선택 후 정답/오답 표시 없이 다음 단어로 넘어가는 짧은 전환(0.12초)
 
+  const renderVCCarryStep = () => {
+    const wrap = document.getElementById("vc-carry-step-wrap");
+    if (!wrap) return;
+    const plan = buildDailyVcheckQueue();
+    const prog = vcDayProgress();
+    if (!plan.carryIds.length) { wrap.classList.add("hidden"); wrap.innerHTML = ""; return; }
+    wrap.classList.remove("hidden");
+    const active = vcRoundMode === "carry";
+    wrap.innerHTML = `<span class="vc-arrow" aria-hidden="true">≫</span><button class="vc-step vc-step-carry ${active ? "active" : ""}" type="button" id="vc-carry-step" data-vccarry="1" aria-pressed="${active ? "true" : "false"}"><span class="vc-step-k">복습</span><span class="vc-step-n">전날 틀린 단어</span><span class="vc-step-p">${prog.carryDone}/${plan.carryIds.length}</span></button>`;
+    const b = document.getElementById("vc-carry-step");
+    if (b) b.addEventListener("click", () => vcStartCarryRound());
+  };
   const renderVCSteps = () => {
     document.querySelectorAll("#vc-steps [data-vcstage]").forEach(b => {
       const s = Number(b.dataset.vcstage);
       const stat = vcStageStat(s);
-      b.classList.toggle("active", s === vcStage);
+      b.classList.toggle("active", s === vcStage && vcRoundMode !== "carry");
       b.classList.toggle("done", stat.total > 0 && stat.right >= stat.total);
-      b.setAttribute("aria-pressed", s === vcStage ? "true" : "false");
+      b.setAttribute("aria-pressed", (s === vcStage && vcRoundMode !== "carry") ? "true" : "false");
       const p = b.querySelector(".vc-step-p");
       if (p) p.textContent = `${stat.right}/${stat.total}`;
     });
+    renderVCCarryStep();
   };
   const vcClearTimer = () => { if (vcTimerId) { clearTimeout(vcTimerId); vcTimerId = null; } };
   // ===== 이어서 풀기(j3_resume_vcheck): 단계·단어 위치 저장 → 재진입 시 그 단어부터 =====
@@ -4115,7 +4310,7 @@ canvas#pad {
     if (r.wordId && ids[idx] !== r.wordId) { const fi = ids.indexOf(r.wordId); if (fi < 0) return false; idx = fi; }
     vcStage = st; lsSet("j3_vcstage", vcStage);
     vcQueue = ids; vcIdx = idx; vcPhase = "quiz"; vcPicked = -1; vcOptions = []; vcAnswer = -1;
-    vcRoundMode = r.mode === "wrong" ? "wrong" : "stage";
+    vcRoundMode = r.mode === "wrong" ? "wrong" : (r.mode === "carry" ? "carry" : "stage");
     vcWrong = Array.isArray(r.wrong) ? r.wrong.filter(id => WORDS.some(w => w.id === id)) : [];
     vcReexposed = {}; (Array.isArray(r.reexposed) ? r.reexposed : []).forEach(id => { vcReexposed[id] = true; });
     vcReexpResult = (r.reexpResult && typeof r.reexpResult === "object") ? r.reexpResult : {};
@@ -4139,6 +4334,11 @@ canvas#pad {
     const vcrb = document.getElementById("vc-resume-badge"); if (vcrb) vcrb.classList.add("hidden");
     if (!noSave) vcSaveResume();
     renderVCheck();
+  };
+  const vcStartCarryRound = () => {
+    const plan = buildDailyVcheckQueue();
+    if (!plan.carryIds.length) return;
+    vcStartRound(vcStage, plan.carryIds, "carry");
   };
   const vcResetStage = (s) => {
     const d = vcLoad();
@@ -4171,7 +4371,7 @@ canvas#pad {
     sum.classList.add("hidden");
     const w = WORDS.find(x => x.id === vcQueue[vcIdx]);
     if (!w) { vcPhase = "summary"; renderVCheck(); return; }
-    document.getElementById("vc-stage-tag").textContent = vcRoundMode === "wrong" ? `${VC_STAGE[vcStage].full} · 틀린 단어 재체크` : VC_STAGE[vcStage].full;
+    document.getElementById("vc-stage-tag").textContent = vcRoundMode === "wrong" ? `${VC_STAGE[vcStage].full} · 틀린 단어 재체크` : (vcRoundMode === "carry" ? "복습 · 전날 틀린 단어" : VC_STAGE[vcStage].full);
     document.getElementById("vc-progress").textContent = `${vcIdx + 1} / ${vcQueue.length}`;
     const wEl = document.getElementById("vc-word");
     wEl.textContent = w.word;
@@ -4185,10 +4385,6 @@ canvas#pad {
     optsEl.innerHTML = vcOptions.map((o, i) => `<button class="opt" type="button" data-vci="${i}"><span class="opt-num">${i + 1}</span><span>${esc(o)}</span></button>`).join("");
     optsEl.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => vcPick(Number(b.dataset.vci))));
     vcClearFeedback();
-    const autoBtn = document.getElementById("vc-auto-btn");
-    autoBtn.classList.toggle("on", vcAuto);
-    autoBtn.setAttribute("aria-pressed", vcAuto ? "true" : "false");
-    autoBtn.textContent = vcAuto ? "0.7초 자동 넘김 ON" : "0.7초 자동 넘김";
   };
   const vcPick = (i) => {
     if (vcPhase !== "quiz" || vcPicked >= 0) return;
@@ -4209,30 +4405,15 @@ canvas#pad {
         vcQueue.splice(pos, 0, w.id);
       }
     }
+    // 정답/오답 색칠·배지·해설 표시 없이 조용히 내부 저장만 하고 곧바로 다음 단어로 자동 진행
     vcSaveResult(w.id, ok);
     wlAdd("vcheck", ok);
     vcSaveResume();
     renderMissionStatus();
-    const optsEl = document.getElementById("vc-opts");
-    optsEl.querySelectorAll(".opt").forEach((x, xi) => {
-      x.disabled = true;
-      x.classList.remove("correct", "wrong");
-      if (xi === vcAnswer) x.classList.add("correct");
-      else if (xi === i && !ok) x.classList.add("wrong");
-    });
-    const fb = document.getElementById("vc-fb");
-    fb.className = "vc-fb " + (ok ? "good" : "bad");
-    fb.innerHTML = ok
-      ? `<strong>정답!</strong> <span class="vc-fb-ans">${esc(w.word)} = ${esc(w.mean)}</span>`
-      : `<strong>오답</strong> · 정답 뜻: <span class="vc-fb-ans">${esc(w.mean)}</span>`;
-    const nextBtn = document.getElementById("vc-next-btn");
-    nextBtn.classList.remove("hidden");
-    nextBtn.textContent = vcIdx + 1 < vcQueue.length ? "다음 단어 →" : "결과 보기 →";
+    renderCourseBar();   // 상단·코스 카드 진행(기본 30 + 복습 M) 즉시 갱신
     renderVCSteps();
-    if (vcAuto) {
-      vcClearTimer();
-      vcTimerId = setTimeout(() => { vcTimerId = null; vcNext(); }, 700);
-    }
+    vcClearTimer();
+    vcTimerId = setTimeout(() => { vcTimerId = null; vcNext(); }, VC_ADVANCE_MS);
   };
   const vcNext = () => {
     vcClearTimer();
@@ -4253,27 +4434,52 @@ canvas#pad {
     const rightCnt = total - wrongCnt;
     const pct = total ? Math.round(rightCnt / total * 100) : 0;
     const allOk = wrongCnt === 0;
-    document.getElementById("vc-sum-tag").textContent = VC_STAGE[vcStage].full;
+    const isCarry = vcRoundMode === "carry";
+    const roundFull = isCarry ? "복습 · 전날 틀린 단어" : VC_STAGE[vcStage].full;
+    const dp = vcDayProgress();
+    document.getElementById("vc-sum-tag").textContent = roundFull;
     let title = allOk ? "🎉 모두 정답!" : "필수단어 테스트 결과";
-    if (allOk && vcStage === 3) title = "🏆 3단계 전체 완료!";
+    if (allOk && isCarry) title = "🎉 복습 라운드 모두 정답!";
+    else if (allOk && vcRoundMode === "stage" && vcStage === 3) title = "🏆 3단계 전체 완료!";
     document.getElementById("vc-sum-title").textContent = title;
     document.getElementById("vc-sum-rate").textContent = `${pct}%`;
-    document.getElementById("vc-sum-sub").textContent = `${VC_STAGE[vcStage].full} · ${rightCnt} / ${total} 정답${vcRoundMode === "wrong" ? " (틀린 단어 재체크)" : ""}`;
+    document.getElementById("vc-sum-sub").textContent = `${roundFull} · ${rightCnt} / ${total} 정답${vcRoundMode === "wrong" ? " (틀린 단어 재체크)" : ""} · 오늘 ${dp.done}/${dp.total}`;
     const reexpIds = Object.keys(vcReexposed || {});
     const reexpOk = reexpIds.filter(id => vcReexpResult && vcReexpResult[id] === "ok").length;
     const rsum = document.getElementById("vc-reexpose-sum");
     if (rsum) rsum.textContent = reexpIds.length ? `오늘 다시 본 오답 ${reexpIds.length}장 · 그중 바로 잡힘 ${reexpOk}장` : "이번 라운드에 다시 본 오답은 없어요.";
     const listEl = document.getElementById("vc-wrong-list");
+    const wordCard = (id) => {
+      const w = WORDS.find(x => x.id === id);
+      if (!w) return "";
+      return `<div class="vc-word-card"><div class="vc-word-card-h"><b>${esc(w.word)}</b><span class="vc-word-mean">${esc(w.mean)}</span></div>`
+        + (w.ex ? `<p class="vc-word-ex"><span class="vc-ex-tag">예문</span>${esc(w.ex)}</p>` : "")
+        + (w.exKo ? `<p class="vc-word-ko">${esc(w.exKo)}</p>` : "")
+        + (w.exTip ? `<p class="vc-word-tip">문법 포인트: ${esc(w.exTip)}</p>` : "")
+        + `</div>`;
+    };
+    const roundIds = vcQueue.filter((id, i, a) => a.indexOf(id) === i);
     listEl.innerHTML = allOk
       ? `<div class="vc-wrong-item ok"><b>틀린 단어 없음</b><span>${esc(VC_STAGE[vcStage].label)} 단계 완료</span></div>`
-      : vcWrong.map(id => { const w = WORDS.find(x => x.id === id); return `<div class="vc-wrong-item"><b>${esc(w.word)}</b><span>${esc(w.mean)}</span></div>`; }).join("");
+        + `<p class="caption" style="margin-top:8px;font-weight:700;">이번 라운드 단어 ${roundIds.length}개 · 뜻 · 예문 · 문법 포인트</p>`
+        + roundIds.map(wordCard).join("")
+      : `<p class="caption" style="font-weight:700;">틀린 단어 ${wrongCnt}개 · 뜻 · 예문 · 문법 포인트</p>`
+        + vcWrong.map(wordCard).join("");
     const retryBtn = document.getElementById("vc-retry-btn");
     retryBtn.disabled = allOk;
     retryBtn.textContent = allOk ? "틀린 단어 없음" : `틀린 단어만 다시 체크 (${wrongCnt}개)`;
     const nextBtn = document.getElementById("vc-nextstage-btn");
-    if (allOk && vcStage < 3) {
+    const plan = buildDailyVcheckQueue();
+    vcNextKind = "";
+    let nextLabel = "";
+    if (allOk && !isCarry && vcStage < 3) {
+      nextLabel = `다음 단계: ${VC_STAGE[vcStage + 1].label} →`; vcNextKind = "stage";
+    } else if (!isCarry && vcRoundMode === "stage" && vcStage === 3 && plan.carryIds.length > 0) {
+      nextLabel = `복습 라운드 시작 (${plan.carryIds.length}개) →`; vcNextKind = "carry";
+    }
+    if (nextLabel) {
       nextBtn.classList.remove("hidden");
-      nextBtn.textContent = `다음 단계: ${VC_STAGE[vcStage + 1].label} →`;
+      nextBtn.textContent = nextLabel;
     } else {
       nextBtn.classList.add("hidden");
     }
@@ -4311,30 +4517,50 @@ canvas#pad {
     vcStartRound(vcStage, null, "stage", true);
   });
   document.getElementById("vc-nextstage-btn").addEventListener("click", () => {
-    if (vcStage < 3) vcStartRound(vcStage + 1);
-  });
-  document.getElementById("vc-auto-btn").addEventListener("click", () => {
-    vcAuto = !vcAuto;
-    lsSet("j3_vc_auto", vcAuto);
-    const autoBtn = document.getElementById("vc-auto-btn");
-    autoBtn.classList.toggle("on", vcAuto);
-    autoBtn.setAttribute("aria-pressed", vcAuto ? "true" : "false");
-    autoBtn.textContent = vcAuto ? "0.7초 자동 넘김 ON" : "0.7초 자동 넘김";
-    if (vcAuto && vcPhase === "quiz" && vcPicked >= 0) {
-      vcClearTimer();
-      vcTimerId = setTimeout(() => { vcTimerId = null; vcNext(); }, 700);
-    }
+    if (vcNextKind === "carry") vcStartCarryRound();
+    else if (vcStage < 3) vcStartRound(vcStage + 1);
   });
 
-  // ===== ⚡ 3초컷 리뷰 : 필수단어 30개 시작 전 전날 단어 초고속 플래시 리뷰 =====
+  // ===== ⚡ 3초컷 리뷰 : 버튼 없는 자동 플래시 슬라이드 (3초 카운트 → 뜻 공개 → 2.5초 유지 → 자동 다음 → 오늘 테스트 자동 실행) =====
+  const YR_COUNT_MS = 3000, YR_HOLD_MS = 3500;   // 3초 카운트다운 → 뜻·예문 공개 → 3.5초 유지 → 자동 다음
   let yrActive = false, yrMode = "yesterday", yrList = [], yrIdx = 0, yrRevealed = false, yrTimer = null;
-  let yrKnow = 0, yrConfused = 0, yrAutoShown = false, yrFirstDayHidden = false;
+  let yrPaused = false, yrPhase = "count", yrRemainMs = YR_COUNT_MS, yrDeadline = 0, yrTimerGen = 0;
   const yrTodayKey = () => "j3_yreview_" + todayStr();
   const yrDoneToday = () => lsGet(yrTodayKey(), false) === true;
+  const yrHasDatedRecords = () => {
+    const isDate = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    for (let i = 0; i < WORDS.length; i++) { const st = lsGet("j3_v_" + WORDS[i].id, null); if (st && isDate(st.lastDate)) return true; }
+    const vd = vcLoad();
+    const ks = Object.keys(vd.stages || {});
+    for (let i = 0; i < ks.length; i++) { const rec = vd.stages[ks[i]] || {}; if (isDate(rec.date) && rec.results && Object.keys(rec.results).length) return true; }
+    try {
+      if (typeof localStorage !== "undefined" && typeof localStorage.length === "number" && typeof localStorage.key === "function") {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf("j3_vcheck_wrong_") === 0) return true; }
+      }
+    } catch (e) {}
+    return false;
+  };
+  // 직전 학습일(어제 또는 가장 최근 학습일)의 단어 30개 — 없으면 빈 배열(첫날)
   const yrYesterdayWords = () => {
-    const y = addDays(todayStr(), -1);
-    const marked = WORDS.filter(w => { const st = lsGet("j3_v_" + w.id, null); return !!(st && st.lastDate === y); });
-    if (marked.length) return marked;
+    const d = vcPrevStudyDay();
+    if (d) {
+      const marked = WORDS.filter(w => { const st = lsGet("j3_v_" + w.id, null); return !!(st && st.lastDate === d); });
+      if (marked.length) return marked;
+      const vd = vcLoad();
+      const ids = [];
+      Object.keys(vd.stages || {}).forEach(s => {
+        const rec = vd.stages[s] || {};
+        const res = (rec.results && typeof rec.results === "object") ? rec.results : {};
+        if (rec.date === d) Object.keys(res).forEach(id => { if (ids.indexOf(id) < 0 && WORDS.some(w => w.id === id)) ids.push(id); });
+      });
+      if (ids.length) return ids.map(id => WORDS.find(w => w.id === id));
+      const wr = vcWrongLoad(d);
+      const ids2 = wr.wrongIds.concat(wr.rightIds).filter((id, i, a) => a.indexOf(id) === i);
+      if (ids2.length) return ids2.map(id => WORDS.find(w => w.id === id)).filter(Boolean);
+      return [];
+    }
+    if (yrHasDatedRecords()) return [];   // 날짜 기록은 있는데 모두 오늘 → 전날 단어 없음
+    // 아주 예전 버전(j3_vcheck에 날짜 정보가 없는 기록)만 있는 경우: 기존 결과 단어로 계승
     const vd = vcLoad();
     const ids = [], seen = {};
     Object.keys(vd.stages || {}).forEach(s => {
@@ -4344,24 +4570,35 @@ canvas#pad {
     if (ids.length) return ids.map(id => WORDS.find(w => w.id === id));
     return WORDS.filter(w => { const st = lsGet("j3_v_" + w.id, null); return !!(st && st.last); });
   };
-  const yrReviewWordsForOpen = () => {
+  // 리뷰 목록: 전날 단어 30개(직전 학습일) → 없으면 오늘 기본 30개 미리보기
+  const yrReviewList = () => {
     if (yrDoneToday()) {
       const meta = lsGet("j3_yreview_meta_" + todayStr(), null);
       if (meta && Array.isArray(meta.ids) && meta.ids.length) return meta.ids.map(id => WORDS.find(w => w.id === id)).filter(Boolean);
     }
-    return yrYesterdayWords();
+    const yw = yrYesterdayWords();
+    return yw.length ? yw : WORDS.slice();
   };
-  const yrClearTimer = () => { if (yrTimer) { clearTimeout(yrTimer); yrTimer = null; } };
+  const yrClearTimer = () => { yrTimerGen += 1; if (yrTimer) { clearTimeout(yrTimer); yrTimer = null; } };
   const yrCurrent = () => { if (yrIdx < 0 || yrIdx >= yrList.length) return null; return WORDS.find(w => w.id === yrList[yrIdx]) || null; };
-  const renderYReviewTop = () => {
-    const fc = document.getElementById("yr-firstday-card");
-    if (!fc) return;
-    const yc = document.getElementById("yr-card");
-    if (yc) yc.classList.toggle("hidden", !yrActive);
-    const showFirst = !yrActive && !yrDoneToday() && !yrFirstDayHidden && !vcheckResumeInfo() && yrYesterdayWords().length === 0;
-    fc.classList.toggle("hidden", !showFirst);
-    const ob = document.getElementById("yr-open-btn");
-    if (ob) ob.textContent = "⚡ 전날 30개 3초컷";
+  const yrRenderPauseBtn = () => {
+    const b = document.getElementById("yr-pause-btn");
+    if (!b) return;
+    b.textContent = yrPaused ? "▶ 재생" : "⏸ 일시정지";
+    b.setAttribute("aria-pressed", yrPaused ? "true" : "false");
+  };
+  const yrSchedule = (phase, ms) => {
+    yrClearTimer();
+    yrPhase = phase;
+    yrRemainMs = Math.max(0, ms);
+    if (!yrActive || yrPaused) return;
+    yrDeadline = Date.now() + yrRemainMs;
+    const gen = yrTimerGen;
+    yrTimer = setTimeout(() => {
+      yrTimer = null;
+      if (gen !== yrTimerGen || !yrActive || yrPaused) return;
+      if (phase === "count") yrReveal(); else yrAdvance();
+    }, yrRemainMs);
   };
   const yrReveal = () => {
     if (!yrActive || yrRevealed) return;
@@ -4372,94 +4609,154 @@ canvas#pad {
     document.getElementById("yr-mean").textContent = w.mean || "";
     const polyEl = document.getElementById("yr-poly");
     if (polyEl) polyEl.textContent = w.poly && w.poly !== "대표 뜻 중심" ? `다른 품사·쓰임: ${w.poly}` : "";
+    const exEl = document.getElementById("yr-ex");
+    if (exEl) exEl.textContent = w.ex ? `예문: ${w.ex}` : "";
+    const exKoEl = document.getElementById("yr-ex-ko");
+    if (exKoEl) exKoEl.textContent = w.exKo ? w.exKo : "";
     yrRevealed = true;
     const rv = document.getElementById("yr-reveal"); if (rv) rv.classList.remove("hidden");
-    const pre = document.getElementById("yr-pre-reveal-row"); if (pre) pre.classList.add("hidden");
-    const ans = document.getElementById("yr-answer-row"); if (ans) ans.classList.remove("hidden");
+    const hint = document.getElementById("yr-tap-hint"); if (hint) hint.classList.add("hidden");
     const fill = document.getElementById("yr-bar-fill");
     if (fill) { fill.style.transition = "none"; fill.style.width = "0%"; }
+    yrSchedule("reveal", YR_HOLD_MS);   // 뜻 공개 후 2.5초 유지 → 자동으로 다음 단어
+  };
+  const yrAdvance = () => {
+    if (!yrActive) return;
+    yrIdx += 1;
+    if (yrIdx >= yrList.length) finishYReview(); else renderYReview();
+  };
+  const yrPause = () => {
+    if (!yrActive || yrPaused) return;
+    if (yrDeadline) yrRemainMs = Math.max(0, yrDeadline - Date.now());
+    yrPaused = true;
+    yrClearTimer();
+    const fill = document.getElementById("yr-bar-fill");
+    if (fill && !yrRevealed) {
+      const pct = Math.max(0, Math.min(100, Math.round(yrRemainMs / YR_COUNT_MS * 100)));
+      fill.style.transition = "none";
+      fill.style.width = pct + "%";
+    }
+    yrRenderPauseBtn();
+  };
+  const yrResume = () => {
+    if (!yrActive || !yrPaused) return;
+    yrPaused = false;
+    yrRenderPauseBtn();
+    const ms = Math.max(0, yrRemainMs);
+    if (yrPhase === "count") {
+      const fill = document.getElementById("yr-bar-fill");
+      const startBar = () => { if (yrActive && !yrPaused && !yrRevealed && fill) { fill.style.transition = `width ${ms}ms linear`; fill.style.width = "0%"; } };
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(startBar); else startBar();
+    }
+    yrSchedule(yrPhase, ms);
+  };
+  const renderYReviewHeader = () => {
+    const tt = document.getElementById("yr-title");
+    if (tt) tt.textContent = "3초컷 리뷰";
+    const n = yrList.length || yrReviewList().length;
+    const cnt = document.getElementById("yr-count"); if (cnt) cnt.textContent = `${n}개`;
+    const pr = document.getElementById("yr-progress");
+    if (pr) { pr.textContent = `${Math.min(yrIdx + 1, n)} / ${n}`; pr.classList.toggle("hidden", !yrActive); }
+    const sk = document.getElementById("yr-skip-btn"); if (sk) sk.classList.toggle("hidden", !yrActive);
   };
   const renderYReview = () => {
     const w = yrCurrent();
     if (!w) { finishYReview(); return; }
-    const tt = document.getElementById("yr-title");
-    if (tt) tt.textContent = yrMode === "preview" ? "3초컷 리뷰 · 30개 미리보기" : "3초컷 리뷰";
+    const intro = document.getElementById("yr-intro"); if (intro) intro.classList.add("hidden");
+    const play = document.getElementById("yr-play"); if (play) play.classList.remove("hidden");
+    renderYReviewHeader();
     const sub = document.getElementById("yr-sub");
-    if (sub) sub.textContent = yrMode === "preview" ? "오늘 배울 30개 단어 미리 훑기 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)" : "전날 단어 빠른 리뷰 · 3초 안에 뜻을 떠올려 보세요 (카드를 누르면 바로 공개)";
+    if (sub) sub.textContent = yrMode === "preview"
+      ? "오늘 배울 30개 단어를 3초씩 자동으로 훑어요. 끝나면 오늘의 테스트 1번 단어로 바로 이어져요."
+      : "전날 단어를 3초씩 자동으로 훑어요. 끝나면 오늘의 테스트 1번 단어로 바로 이어져요.";
     document.getElementById("yr-progress").textContent = `${yrIdx + 1} / ${yrList.length}`;
     document.getElementById("yr-word").textContent = w.word;
     document.getElementById("yr-ipa").textContent = w.ipa || "";
     document.getElementById("yr-mean").textContent = "";
     document.getElementById("yr-poly").textContent = "";
     document.getElementById("yr-pos").textContent = "";
+    const exEl0 = document.getElementById("yr-ex"); if (exEl0) exEl0.textContent = "";
+    const exKoEl0 = document.getElementById("yr-ex-ko"); if (exKoEl0) exKoEl0.textContent = "";
     const rv = document.getElementById("yr-reveal"); if (rv) rv.classList.add("hidden");
-    const ans = document.getElementById("yr-answer-row"); if (ans) ans.classList.add("hidden");
-    const pre = document.getElementById("yr-pre-reveal-row"); if (pre) pre.classList.remove("hidden");
+    const hint = document.getElementById("yr-tap-hint"); if (hint) { hint.classList.remove("hidden"); hint.textContent = "3초 뒤 자동 공개 · 카드를 탭하면 바로 공개"; }
     yrRevealed = false;
+    yrRenderPauseBtn();
     const fill = document.getElementById("yr-bar-fill");
     if (fill) { fill.style.transition = "none"; fill.style.width = "100%"; }
-    yrClearTimer();
-    const startBar = () => { if (yrActive && !yrRevealed && fill) { fill.style.transition = "width 3s linear"; fill.style.width = "0%"; } };
+    if (yrPaused) { yrPhase = "count"; yrRemainMs = YR_COUNT_MS; yrDeadline = 0; yrClearTimer(); return; }
+    yrSchedule("count", YR_COUNT_MS);   // 3초 카운트다운 → 자동 공개
+    const startBar = () => { if (yrActive && !yrRevealed && !yrPaused && fill) { fill.style.transition = `width ${YR_COUNT_MS}ms linear`; fill.style.width = "0%"; } };
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(startBar); else startBar();
-    yrTimer = setTimeout(() => { yrTimer = null; yrReveal(); }, 3000); // 3초 후 자동 공개
+  };
+  const hideYReviewCard = () => {
+    const card = document.getElementById("yr-card"); if (card) card.classList.add("hidden");
+    const play = document.getElementById("yr-play"); if (play) play.classList.add("hidden");
   };
   const finishYReview = () => {
-    yrClearTimer(); yrActive = false;
-    document.getElementById("yr-card").classList.add("hidden");
+    yrClearTimer(); yrActive = false; yrPaused = false; yrRevealed = false;
+    hideYReviewCard();
     if (yrMode !== "preview") {
       lsSet(yrTodayKey(), true);
-      lsSet("j3_yreview_meta_" + todayStr(), { date: todayStr(), know: yrKnow, confused: yrConfused, total: yrList.length, ids: yrList.slice(), at: new Date().toISOString() });
+      lsSet("j3_yreview_meta_" + todayStr(), { date: todayStr(), total: yrList.length, ids: yrList.slice(), mode: yrMode, auto: true, at: new Date().toISOString() });
     }
+    // 점수·결과 표시 없이 곧바로 오늘의 필수단어 테스트 1번 단어 화면으로 자동 전환
     renderVCheck();
     renderYReviewTop();
   };
+  const yrShowIntro = () => {
+    const card = document.getElementById("yr-card"); if (card) card.classList.remove("hidden");
+    const intro = document.getElementById("yr-intro"); if (intro) intro.classList.remove("hidden");
+    const play = document.getElementById("yr-play"); if (play) play.classList.add("hidden");
+    const quiz = document.getElementById("vc-quiz"); if (quiz) quiz.classList.add("hidden");
+    const sum = document.getElementById("vc-summary"); if (sum) sum.classList.add("hidden");
+    yrActive = false; yrRevealed = false; yrPaused = false;
+    const list = yrReviewList();
+    yrList = list.map(w => w.id); yrIdx = 0;
+    renderYReviewHeader();
+    const sub = document.getElementById("yr-sub");
+    if (sub) sub.textContent = yrYesterdayWords().length
+      ? `전날 단어 ${list.length}개를 3초씩 자동으로 훑어요. 끝나면 오늘의 테스트 1번 단어로 바로 이어져요.`
+      : `오늘 배울 단어 ${list.length}개를 3초씩 미리 훑어요. 끝나면 오늘의 테스트 1번 단어로 바로 이어져요.`;
+    const pr = document.getElementById("yr-progress"); if (pr) pr.classList.add("hidden");
+    const sk = document.getElementById("yr-skip-btn"); if (sk) sk.classList.add("hidden");
+  };
   const exitYReview = () => {
-    yrClearTimer(); yrActive = false; yrAutoShown = true;
-    document.getElementById("yr-card").classList.add("hidden");
+    yrClearTimer(); yrActive = false; yrPaused = false; yrRevealed = false;
+    hideYReviewCard();
     renderVCheck();
     renderYReviewTop();
   };
   const startYReview = (mode, ids) => {
-    const list = (ids && ids.length) ? ids.map(id => WORDS.find(w => w.id === id)).filter(Boolean) : (mode === "preview" ? WORDS.slice() : yrYesterdayWords());
-    if (!list.length) { yrActive = false; document.getElementById("yr-card").classList.add("hidden"); renderVCheck(); renderYReviewTop(); return; }
-    const prevQuizHidden = !!document.getElementById("vc-quiz").classList.contains("hidden");
-    yrActive = true; yrMode = mode; yrList = list.map(w => w.id); yrIdx = 0; yrKnow = 0; yrConfused = 0;
-    document.getElementById("yr-card").classList.remove("hidden");
-    document.getElementById("vc-quiz").classList.add("hidden");
-    document.getElementById("vc-summary").classList.add("hidden");
+    const m = mode || "yesterday";
+    let list;
+    if (ids && ids.length) list = ids.map(id => WORDS.find(w => w.id === id)).filter(Boolean);
+    else if (m === "preview") list = WORDS.slice();
+    else list = yrYesterdayWords();
+    if (!list.length) { yrActive = false; hideYReviewCard(); renderVCheck(); renderYReviewTop(); return; }
+    yrActive = true; yrMode = m; yrList = list.map(w => w.id); yrIdx = 0;
+    yrPaused = false; yrRevealed = false; yrPhase = "count"; yrRemainMs = YR_COUNT_MS; yrDeadline = 0;
+    const card = document.getElementById("yr-card"); if (card) card.classList.remove("hidden");
+    const quiz = document.getElementById("vc-quiz"); if (quiz) quiz.classList.add("hidden");
+    const sum = document.getElementById("vc-summary"); if (sum) sum.classList.add("hidden");
     renderYReview();
     renderYReviewTop();
   };
-  const yrNext = (know) => {
-    if (!yrActive) return;
-    const w = yrCurrent();
-    if (!w) return;
-    if (know) yrKnow += 1;
-    else {
-      yrConfused += 1;
-      // △ 헷갈려 → j3_v_<id> 오답·복습 큐(오늘 도래) 반영
-      const st = vState(w.id); const t = todayStr();
-      st.wrong = (st.wrong || 0) + 1; st.wrongCount = st.wrong; st.streak = 0; st.stage = 1;
-      st.due = t; st.last = "wrong"; st.lastDate = t; st.src = "yreview"; st.reps = (st.reps || 0) + 1;
-      lsSet("j3_v_" + w.id, st);
-    }
-    yrIdx += 1;
-    if (yrIdx >= yrList.length) finishYReview(); else renderYReview();
+  const yrStartFromButton = () => {
+    const yw = yrYesterdayWords();
+    if (yw.length) startYReview("yesterday", yw.map(w => w.id));
+    else startYReview("preview", WORDS.map(w => w.id));
   };
-  const _yro = document.getElementById("yr-open-btn");
-  if (_yro) _yro.addEventListener("click", () => { const yw = yrReviewWordsForOpen(); if (yw.length) startYReview("yesterday", yw.map(w => w.id)); else startYReview("preview"); });
-  const _yrp = document.getElementById("yr-preview-btn");
-  if (_yrp) _yrp.addEventListener("click", () => startYReview("preview"));
-  const _yrst = document.getElementById("yr-start-test-btn");
-  if (_yrst) _yrst.addEventListener("click", () => { yrFirstDayHidden = true; exitYReview(); });
+  const renderYReviewTop = () => { if (yrActive) renderYReviewHeader(); };
+  const _yrstart = document.getElementById("yr-start-btn");
+  if (_yrstart) _yrstart.addEventListener("click", yrStartFromButton);
   const _yrsk = document.getElementById("yr-skip-btn");
   if (_yrsk) _yrsk.addEventListener("click", exitYReview);
-  const _yrrv = document.getElementById("yr-reveal-btn");
-  if (_yrrv) _yrrv.addEventListener("click", yrReveal);
-  const _yrk = document.getElementById("yr-know-btn");
-  if (_yrk) _yrk.addEventListener("click", () => yrNext(true));
-  const _yrc = document.getElementById("yr-confused-btn");
-  if (_yrc) _yrc.addEventListener("click", () => yrNext(false));
+  const _yrstage = document.getElementById("yr-stage");
+  if (_yrstage) _yrstage.addEventListener("click", () => { if (yrActive && !yrRevealed) yrReveal(); });
+  const _yrpause = document.getElementById("yr-pause-btn");
+  if (_yrpause) _yrpause.addEventListener("click", () => { if (yrPaused) yrResume(); else yrPause(); });
+  const _yrnext = document.getElementById("yr-next-btn");
+  if (_yrnext) _yrnext.addEventListener("click", () => { if (yrActive) yrAdvance(); });
   const _yrsp = document.getElementById("yr-speak-btn");
   if (_yrsp) _yrsp.addEventListener("click", () => { const w = yrCurrent(); if (w) playAudio("word", w.id, w.word, 1.0); });
 
@@ -4615,7 +4912,6 @@ canvas#pad {
     document.getElementById("iset-open-btn").addEventListener("click", isetOpenPanel);
     document.getElementById("iset-close-btn").addEventListener("click", () => document.getElementById("iset-panel").classList.add("hidden"));
     const sp = document.getElementById("iset-speak-btn"); if (sp) sp.addEventListener("click", () => playAudio("question", "", isetCur().q1.body, 1.0));
-    const sps = document.getElementById("iset-speak-slow-btn"); if (sps) sps.addEventListener("click", () => playAudio("question", "", isetCur().q1.body, 0.78));
     const spst = document.getElementById("iset-speak-stop-btn"); if (spst) spst.addEventListener("click", stopSpeak);
     const hb = document.getElementById("iset-q1-hint-btn");
     if (hb) hb.addEventListener("click", () => {
@@ -5048,6 +5344,83 @@ canvas#pad {
     </div>`).join("");
   };
 
+  const wlCommentKey = (m) => "j3_monthly_comment_" + m;
+  const wlCommentLoad = (m) => {
+    const r = lsGet(wlCommentKey(m), null);
+    if (typeof r === "string") return r;
+    if (r && typeof r === "object" && typeof r.text === "string") return r.text;
+    return "";
+  };
+  const wlChangeBadge = (curPct, prevPct) => {
+    if (prevPct === null || prevPct === undefined) return { cls: "none", txt: "전월 기록 없음" };
+    if (curPct === null || curPct === undefined) return { cls: "none", txt: "이번 달 기록 없음" };
+    const d = curPct - prevPct;
+    if (d > 0) return { cls: "up", txt: `+${d}점` };
+    if (d < 0) return { cls: "down", txt: `${d}점` };
+    return { cls: "same", txt: "±0" };
+  };
+  const renderWlMonthlyReview = (log) => {
+    const cur = wlMonthStat(log, wlMonth);
+    const prev = wlMonthStat(log, wlMonthAdd(wlMonth, -1));
+    const sm = document.getElementById("wl-sector-month");
+    if (sm) sm.textContent = `${Number(wlMonth.split("-")[1])}월`;
+    const el = document.getElementById("wl-sector-cards");
+    if (el) {
+      el.innerHTML = WL_SECTORS.map(([sk, name]) => {
+        const cp = wlPctOf(cur[sk]), pp = wlPctOf(prev[sk]);
+        const chg = wlChangeBadge(cp, pp);
+        return `<div class="wl-sec-card" data-wlsec="${sk}">
+          <p class="wl-sec-name"><i class="wl-dotmark" style="background:${WL_COLOR[sk]}"></i>${name}</p>
+          <p class="wl-sec-pct">${cp === null ? "—" : `${cp}%`}</p>
+          <p class="wl-sec-sub">${cp === null ? "이번 달 기록 없음" : `${cur[sk].ok}/${cur[sk].total}문제${pp === null ? "" : ` · 전월 ${pp}%`}`}</p>
+          <span class="wl-chg ${chg.cls}">${chg.txt}</span>
+        </div>`;
+      }).join("");
+    }
+    const autoEl = document.getElementById("wl-auto-comment");
+    if (autoEl) {
+      const cp = wlPctOf({ ok: cur.ok, total: cur.total });
+      const pp = wlPctOf({ ok: prev.ok, total: prev.total });
+      let high = null, low = null;
+      WL_SECTORS.forEach(([sk, name]) => {
+        const a = wlPctOf(cur[sk]);
+        if (a === null) return;
+        if (!high || a > high.pct) high = { name, pct: a };
+        if (!low || a < low.pct) low = { name, pct: a };
+      });
+      let line1 = "", line2 = "";
+      if (cp === null) {
+        line1 = "이 달은 아직 기록이 없어요. 필수단어·단어활용·문법·독해를 풀면 섹터별 평균과 전월 대비 변화가 쌓여요.";
+      } else {
+        const chg = wlChangeBadge(cp, pp);
+        const chgTxt = chg.cls === "none" ? "전월 기록 없음" : `전월 대비 ${chg.txt}`;
+        line1 = `${wlFmtMonth(wlMonth)} 평균은 ${cp}% (${cur.ok}/${cur.total}문제)이고 ${chgTxt}입니다.`;
+        if (high && low && high.name !== low.name) {
+          line2 = low.pct < 100 ? `가장 높은 섹터는 ${high.name}(${high.pct}%), 보완이 필요한 섹터는 ${low.name}(${low.pct}%)예요.` : `모든 섹터가 ${high.pct}% 이상으로 고르게 잘하고 있어요.`;
+        } else if (high) {
+          line2 = `${high.name} 섹터가 ${high.pct}%로 이 달의 중심이에요.`;
+        }
+      }
+      autoEl.textContent = [line1, line2].filter(Boolean).join(" ");
+    }
+    const inp = document.getElementById("wl-comment-input");
+    if (inp) inp.value = wlCommentLoad(wlMonth);
+    const saved = document.getElementById("wl-comment-saved");
+    if (saved) {
+      const rec = lsGet(wlCommentKey(wlMonth), null);
+      const has = !!(rec && typeof rec === "object" && typeof rec.updatedAt === "string" && rec.text);
+      saved.classList.toggle("hidden", !has);
+      if (has) saved.textContent = `저장 완료 ✓ ${String(rec.updatedAt).slice(5, 16).replace("T", " ")}`;
+    }
+  };
+  const wlSaveComment = () => {
+    const inp = document.getElementById("wl-comment-input");
+    const txt = inp ? String(inp.value || "").trim() : "";
+    lsSet(wlCommentKey(wlMonth), { month: wlMonth, text: txt, updatedAt: new Date().toISOString() });
+    const saved = document.getElementById("wl-comment-saved");
+    if (saved) { saved.classList.remove("hidden"); saved.textContent = "저장 완료 ✓"; }
+  };
+
   const renderWeeklyReport = () => {
     const nowMonth = wlMonthOf(new Date());
     if (!/^\d{4}-\d{2}$/.test(wlMonth)) wlMonth = nowMonth;
@@ -5066,6 +5439,7 @@ canvas#pad {
     renderWlChart(log);
     renderWlSectorBars(log);
     renderWlSummary(log);
+    renderWlMonthlyReview(log);
   };
 
   const applyRepView = () => {
@@ -5096,6 +5470,10 @@ canvas#pad {
     wlSeries[k] = !wlSeries[k];
     renderWeeklyReport();
   }));
+  const _wlcs = document.getElementById("wl-comment-save");
+  if (_wlcs) _wlcs.addEventListener("click", wlSaveComment);
+  const _openMonthly = document.getElementById("open-monthly-report-btn");
+  if (_openMonthly) _openMonthly.addEventListener("click", () => { repView = "month"; showTab("report"); });
 
   const renderReport = () => {
     applyRepView();
@@ -5322,8 +5700,6 @@ canvas#pad {
   const _qss_old = 0;
   const _qs = document.getElementById("q-speak-btn");
   if (_qs) _qs.addEventListener("click", () => playAudio("question", qSpeakId(), qSpeakText(), 1.0));
-  const _qss = document.getElementById("q-speak-slow-btn");
-  if (_qss) _qss.addEventListener("click", () => playAudio("question", qSpeakId(), qSpeakText(), 0.78));
   const _qst = document.getElementById("q-speak-stop-btn");
   if (_qst) _qst.addEventListener("click", stopSpeak);
   const _vcs = document.getElementById("vc-speak-btn");
@@ -5331,20 +5707,10 @@ canvas#pad {
     const w = vcSpeakWord();
     playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("vc-word").textContent, 1.0);
   });
-  const _vcss = document.getElementById("vc-speak-slow-btn");
-  if (_vcss) _vcss.addEventListener("click", () => {
-    const w = vcSpeakWord();
-    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("vc-word").textContent, 0.78);
-  });
   const _vs = document.getElementById("v-speak-btn");
   if (_vs) _vs.addEventListener("click", () => {
     const w = vSpeakWord();
     playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("v-word").textContent, 1.0);
-  });
-  const _vss = document.getElementById("v-speak-slow-btn");
-  if (_vss) _vss.addEventListener("click", () => {
-    const w = vSpeakWord();
-    playAudio("word", w ? w.id : "", w ? w.word : document.getElementById("v-word").textContent, 0.78);
   });
 
   // ===== Init =====
