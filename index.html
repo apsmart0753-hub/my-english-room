@@ -283,6 +283,9 @@ button:active { transform: scale(.97); }
 .area-card.grammar { background: var(--gram-bg); color: var(--gram-tx); }
 .area-card.reading { background: var(--read-bg); color: var(--read-tx); }
 .area-card.active { border-color: currentColor; box-shadow: 0 10px 20px rgba(74,63,130,.16); transform: translateY(-1px); }
+.area-card.vcheck.active { border-width: 2px; border-color: #1E549F; box-shadow: 0 10px 22px rgba(30,84,159,.24); transform: translateY(-1px); }
+@media (prefers-color-scheme: dark) { .area-card.vcheck.active { border-color: #93C5FD; } }
+#solve-vcheck-host > .card:first-child { margin-top: 0; }
 /* 4단계 하루 미션 체크: 카드 우측 상단 ✅ / 미완료 ○ */
 .area-card { position: relative; }
 .mission-tick {
@@ -912,7 +915,9 @@ canvas#pad {
       <p class="caption hidden" id="day-pace-note" style="margin-top:6px;font-weight:700;color:var(--plum);"></p>
     </div>
 
-    <div class="workspace">
+    <div id="solve-vcheck-host" class="hidden"></div>
+
+    <div class="workspace" id="q-workspace">
       <!-- Left: Problem -->
       <div class="card">
         <div class="card-h">
@@ -1070,6 +1075,7 @@ canvas#pad {
 
   <!-- TAB: 필수단어 테스트 (3단계 초고속 5지선다 뜻 체크 전용 · 파생어/예문 없음) -->
   <section id="view-vcheck" class="hidden">
+  <div id="vcheck-content">
     <div class="card" style="padding:10px 12px;">
       <div class="vc-steps" id="vc-steps" role="group" aria-label="필수단어 테스트 3단계 진행">
         <button class="vc-step" type="button" data-vcstage="1" aria-pressed="false">
@@ -1177,6 +1183,7 @@ canvas#pad {
         <button class="btn sm hidden" id="vc-nextstage-btn" type="button">다음 단계 →</button>
       </div>
     </div>
+  </div>
   </section>
 
   <!-- TAB: 단어 익히기 (1단계 5지선다 → 2·3단계 주관식, 제출 직후 다의어·파생어 확장) -->
@@ -2578,6 +2585,7 @@ canvas#pad {
   let vIdx = 0, vTimerId = null, vStart = 0, vPhase = "step1", vElapsed = 0, vOptions = [], vAnswer = -1, vQType = "mcq", vPeeked = false;
   // v2.0: 오늘의 복습 큐·세션 내 오답 재노출·이어서 하기
   const V_NEW_LIMIT = 10;
+  let solveVcheck = true;    // 홈화면 첫 기본 선택 = 필수단어(인라인). 다른 카드 클릭 시 false
   let vQueueMode = "stage"; // "stage" | "review"
   let vQueue = [];           // review 큐(단어 id 배열)
   let vReexposed = {};       // {wordId:true} 이번 세션 재노출 완료
@@ -2636,18 +2644,43 @@ canvas#pad {
     tabName = name;
     ["solve", "vcheck", "vocab", "curri", "report"].forEach(t => document.getElementById("view-" + t).classList.toggle("hidden", t !== name));
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-    if (name === "solve") { resizeCanvas(); loadPadForCurrent(); renderCourseBar(); }
+    if (name === "solve") { resizeCanvas(); loadPadForCurrent(); renderCourseBar(); applySolveMode(); }
     if (name === "vcheck") {
-      if (yrActive) renderYReview();
-      else if (!yrAutoShown && !vcheckResumeInfo() && !yrDoneToday() && yrYesterdayWords().length > 0) { yrAutoShown = true; startYReview("yesterday"); }
-      else renderVCheck();
-      renderYReviewTop();
+      solveVcheck = true;
+      moveVcheckContent("view-vcheck");
+      enterVCheckScreen();
     }
     if (name === "vocab") { renderQueueBar(); renderWord(); }
     if (name === "curri") renderCurri();
     if (name === "report") { pendingDel = null; renderReport(); }
   };
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ===== 홈화면 필수단어 인라인 화면 (기본 선택) =====
+  const moveVcheckContent = (hostId) => {
+    const c = document.getElementById("vcheck-content");
+    if (!c) return;
+    const host = hostId === "view-vcheck" ? document.getElementById("view-vcheck") : document.getElementById(hostId);
+    if (host && host.appendChild && c.parentNode !== host) { try { host.appendChild(c); } catch (e) {} }
+  };
+  const enterVCheckScreen = () => {
+    if (yrActive) renderYReview();
+    else if (!yrAutoShown && !vcheckResumeInfo() && !yrDoneToday() && yrYesterdayWords().length > 0) { yrAutoShown = true; startYReview("yesterday"); }
+    else renderVCheck();
+    renderYReviewTop();
+  };
+  const applySolveMode = () => {
+    const ws = document.getElementById("q-workspace");
+    const host = document.getElementById("solve-vcheck-host");
+    if (ws) ws.classList.toggle("hidden", solveVcheck);
+    if (host) host.classList.toggle("hidden", !solveVcheck);
+    if (solveVcheck) {
+      moveVcheckContent("solve-vcheck-host");
+      enterVCheckScreen();
+    } else {
+      moveVcheckContent("view-vcheck");
+    }
+  };
 
   // ===== Hero =====
   const loadNotes = () => {
@@ -3049,6 +3082,7 @@ canvas#pad {
     if (sub) sub.textContent = subs[next.key] || "";
   };
   const ctaGoUnsolved = (k) => {
+    solveVcheck = false;
     area = k; pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
     let found = null, foundLv = 1;
     [1, 2, 3].some(lv => {
@@ -3068,7 +3102,7 @@ canvas#pad {
     const kind = ctaAction.kind, step = ctaAction.step;
     if (kind === "vcheck") showTab("vcheck");
     else if (kind === "vocab") { vQueueMode = "stage"; renderQueueBar(); showTab("vocab"); }
-    else if (kind === "solve") { showTab("solve"); renderQuestion(); }
+    else if (kind === "solve") { solveVcheck = false; showTab("solve"); renderQuestion(); }
     else if (kind === "review") {
       if (dueReviewCount() > 0) { vQueueMode = "review"; vQueue = vTodayQueue(); vIdx = 0; vReexposed = {}; vReexpResult = {}; renderQueueBar(); showTab("vocab"); }
       else showTab("report");
@@ -3118,7 +3152,7 @@ canvas#pad {
     let vcDone = 0;
     ["1","2","3"].forEach(s => { vcDone += vcStageStat(s).answered; });
     const vOk = mp.vcheck.ok;
-    const vcCard = `<button class="area-card vcheck ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 테스트 바로가기 ${vcDone} of 30${vOk ? " · 미션 완료" : ""}">
+    const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 ${vcDone} of 30${vOk ? " · 미션 완료" : ""}">
       ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
       <span class="area-name">필수단어</span>
@@ -3127,7 +3161,7 @@ canvas#pad {
     ac.innerHTML = vcCard + AREAS.map(([k, n]) => {
       const all = QUESTIONS.filter(q => q.area === k);
       const dn = all.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
-      const act = pickMode === "course" && area === k;
+      const act = !solveVcheck && pickMode === "course" && area === k;
       const mOk = !!(mp[k] && mp[k].ok);
       return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""}" data-area="${k}" aria-label="${n} 영역 ${dn} of ${all.length}${mOk ? " · 미션 완료" : ""}">
         ${missionTickHTML(mOk)}
@@ -3138,11 +3172,12 @@ canvas#pad {
     }).join("");
     renderMissionStatus();
     const vcBtn = document.getElementById("go-vcheck-card");
-    if (vcBtn) vcBtn.addEventListener("click", () => showTab("vcheck"));
+    if (vcBtn) vcBtn.addEventListener("click", () => { solveVcheck = true; applySolveMode(); renderCourseBar(); });
     ac.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => {
+      solveVcheck = false;
       area = b.dataset.area; lsSet("j3_area", area);
       pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode);
-      qIdx = 0; renderQuestion();
+      qIdx = 0; applySolveMode(); renderQuestion();
     }));
 
     const lc = document.getElementById("level-chips");
@@ -3152,16 +3187,19 @@ canvas#pad {
       return `<button class="chip lv${n} soft ${pickMode === "course" && level === n ? "active" : ""}" data-level="${n}" style="flex:1;justify-content:center;">Lv.${n} ${nm}<span class="chip-sub">${dn}/${list.length}</span></button>`;
     }).join("");
     lc.querySelectorAll("[data-level]").forEach(b => b.addEventListener("click", () => {
+      solveVcheck = false;
       level = Number(b.dataset.level); lsSet("j3_level", level);
       pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode);
-      qIdx = 0; renderQuestion();
+      qIdx = 0; applySolveMode(); renderQuestion();
     }));
 
     const cl = courseList();
     const cd = cl.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
-    document.getElementById("course-progress-label").textContent = pickMode === "day"
-      ? `Day ${daySel} 세트 보는 중 · 코스 ${AREA_NAME[area]}·${LEVEL_NAME[level]} ${cd}/${cl.length}`
-      : `${AREA_NAME[area]} · ${LEVEL_NAME[level]} ${cd}/${cl.length}`;
+    document.getElementById("course-progress-label").textContent = solveVcheck
+      ? `필수단어 · ${vcDone}/30`
+      : (pickMode === "day"
+        ? `Day ${daySel} 세트 보는 중 · 코스 ${AREA_NAME[area]}·${LEVEL_NAME[level]} ${cd}/${cl.length}`
+        : `${AREA_NAME[area]} · ${LEVEL_NAME[level]} ${cd}/${cl.length}`);
     document.getElementById("course-desc").textContent = COURSE_DESC[area + "-" + level] || "";
     document.getElementById("course-prog-fill").style.width = cl.length ? Math.round(cd / cl.length * 100) + "%" : "0%";
   };
@@ -4525,6 +4563,7 @@ canvas#pad {
       area = "grammar"; level = 1; lsSet("j3_area", area); lsSet("j3_level", level);
       pickMode = "course"; sessionStorage.setItem("j3_pm", "course"); qIdx = 0;
     }
+    solveVcheck = false;
     showTab("solve"); renderQuestion();
   };
   const renderGTocDetail = () => {
@@ -4639,6 +4678,7 @@ canvas#pad {
       sessionStorage.setItem("j3_day", String(daySel));
       pickMode = "day"; sessionStorage.setItem("j3_pm", "day");
       qIdx = 0;
+      solveVcheck = false;
       showTab("solve");
       renderQuestion();
     }));
@@ -4678,6 +4718,7 @@ canvas#pad {
       lsSet("j3_area", area); lsSet("j3_level", level);
       pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
       qIdx = 0;
+      solveVcheck = false;
       showTab("solve");
       renderQuestion();
     }));
