@@ -2739,7 +2739,7 @@ canvas#pad {
       const open = ab.classList.contains("hidden");
       if (open) {
         const q = curQ();
-        const stepsHtml = (q.steps || []).map((st, i) => `<div style="margin:3px 0;"><strong>${i + 1}단계 · ${esc(STAGE_NAME[i] || "")}</strong>: ${esc(st)}</div>`).join("");
+        const stepsHtml = (q.steps || []).map((st, i) => `<div style="margin:3px 0;"><strong>${i + 1}단계 · ${esc(STEPS[i] || "")}</strong>: ${esc(st)}</div>`).join("");
         const ansTxt = q.type === "mcq" ? `${q.ans + 1}번 (${q.opts[q.ans]})` : q.ans;
         ab.innerHTML = `<div style="font-weight:800;color:#0F766E;margin-bottom:6px;">✨ 한눈에 보는 핵심 AI 풀이</div>`
           + (q.tip ? `<div style="margin-bottom:6px;"><strong>💡 핵심 독해·풀이 팁</strong>: ${esc(q.tip)}</div>` : "")
