@@ -394,6 +394,13 @@ button:active { transform: scale(.97); }
 .opt.selected { background: var(--key); color: var(--on-key); }
 .opt.correct { background: var(--green-bg); color: var(--green); font-weight: 600; }
 .opt.wrong { background: var(--red-bg); color: var(--red); font-weight: 600; }
+/* v3.2: 확인 전 선택 보기 = 민트 강조 (라이트: #ccfbf1 / #0d9488 / #0f4c46) */
+.opt.picked-mint { background: #ccfbf1; border: 2px solid #0d9488; color: #0f4c46; font-weight: 700; }
+.opt.picked-mint .opt-num { background: #0d9488; color: #FFFFFF; }
+@media (prefers-color-scheme: dark) {
+  .opt.picked-mint { background: rgba(45,212,191,.24); border: 2px solid #2dd4bf; color: #CCFBF1; }
+  .opt.picked-mint .opt-num { background: #14B8A6; color: #FFFFFF; }
+}
 .opt-num {
   width: 24px; height: 24px; border-radius: 999px; background: var(--card); color: var(--text);
   font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -683,6 +690,15 @@ button:active { transform: scale(.97); }
 .vc-fb.bad { background: var(--red-bg); color: var(--red); }
 .vc-fb strong { font-weight: 800; }
 .vc-fb .vc-fb-ans { color: var(--text); font-weight: 700; }
+/* v3.2: 필수단어 [정답 확인] 해설 박스 */
+.vc-explain { text-align: left; }
+.vc-explain-head { margin: 0 0 4px; font-size: 14px; }
+.vc-explain-head b { font-weight: 800; }
+.vc-explain-pos { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: rgba(124,106,230,.14); color: #5B47D6; font-size: 11px; font-weight: 700; }
+.vc-explain-mine { margin: 0 0 6px; font-size: 13px; font-weight: 800; }
+.vc-explain-ex { margin: 4px 0 0; font-size: 13px; font-weight: 700; line-height: 1.45; }
+.vc-explain-ko { margin: 2px 0 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); line-height: 1.45; }
+.vc-explain-tip { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--plum); line-height: 1.45; }
 .vc-auto.on { background: var(--plum); color: var(--on-plum); }
 .vc-sum { text-align: center; padding: 8px 0 4px; }
 .vc-sum-rate { font-family: Hahmlet, Pretendard, serif; font-size: 40px; font-weight: 700; margin: 0; color: var(--text); line-height: 1.1; }
@@ -1003,8 +1019,9 @@ button:active { transform: scale(.97); }
 
         <div class="btn-row mt-8" id="q-action-row">
           <button class="btn sm" id="q-hint-btn">힌트 1/2</button>
-          <button class="btn sm" id="q-toggle-btn">해석팁</button>
-          <button class="btn sm reveal-orange" id="q-reveal-btn" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(249,115,22,.28);">정답 보기</button>
+          <button class="btn sm" id="q-toggle-btn" disabled>해석팁</button>
+          <button class="btn sm primary" id="q-confirm-btn" disabled>확인</button>
+          <button class="btn sm reveal-orange" id="q-reveal-btn" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(249,115,22,.28);" disabled>정답 확인</button>
           <button class="btn sm" id="q-prev-btn">이전</button>
           <button class="btn sm" id="q-next-btn">다음</button>
         </div>
@@ -1012,15 +1029,15 @@ button:active { transform: scale(.97); }
         <div class="feedback hidden" id="q-hint" style="color:var(--amber);"></div>
       </div>
 
-      <!-- Right: v3.1 해답 · 단어 · 숙어 패널 (정답 보기 전에는 대기 카드 · 스포일러 0건) -->
+      <!-- Right: v3.2 해답 · 단어 · 숙어 패널 (답 확정 전 대기 → [확인] 잠금 후 [정답 확인] 클릭 시 펼침 · 스포일러 0건) -->
       <div class="card" id="q-note-card">
         <div class="card-h">
           <h2 class="card-title">📖 해답 · 단어 · 숙어</h2>
-          <span class="tag" id="ans-panel-state">정답 보기 전</span>
+          <span class="tag" id="ans-panel-state">답 확정 전</span>
         </div>
         <div class="ans-wait" id="ans-wait">
-          <p class="ans-wait-main">📖 해답 · 단어 · 숙어</p>
-          <p class="ans-wait-sub">문제를 풀고 <b>[정답 보기]</b>를 누르면 여기에 깔끔하게 펼쳐져요.</p>
+          <p class="ans-wait-main" id="ans-wait-main">📖 해답 · 단어 · 숙어</p>
+          <p class="ans-wait-sub" id="ans-wait-sub">답을 고르고 <b>[확인]</b>을 누르면 답이 확정돼요. <b>[정답 확인]</b>은 확인 후에 열려요.</p>
           <p class="ans-wait-tip" id="ans-wait-tip"></p>
         </div>
         <div class="ans-reveal hidden" id="ans-reveal"></div>
@@ -1166,8 +1183,10 @@ button:active { transform: scale(.97); }
       </div>
       <div class="v-opts" id="vc-opts"></div>
       <div class="vc-fb hidden" id="vc-fb"></div>
-      <div class="btn-row mt-8">
-        <button class="btn primary grow hidden" id="vc-next-btn" type="button">다음 단어 →</button>
+      <div class="btn-row mt-8" id="vc-action-row">
+        <button class="btn sm primary grow" id="vc-confirm-btn" type="button" disabled>확인</button>
+        <button class="btn sm reveal-orange" id="vc-reveal-btn" type="button" disabled style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(249,115,22,.28);">정답 확인</button>
+        <button class="btn sm hidden" id="vc-next-btn" type="button">다음 단어 →</button>
       </div>
     </div>
 
@@ -5152,14 +5171,23 @@ button:active { transform: scale(.97); }
     document.getElementById(id).addEventListener("click", () => bumpDayDone(-1));
   });
 
-  // ===== v3.1: 오른쪽 해답 · 단어 · 숙어 패널 (정답 보기 전 대기 → [정답 보기] 클릭 시 펼침) =====
+  // ===== v3.2: 오른쪽 해답 · 단어 · 숙어 패널 (답 확정 전 대기 → [확인] 잠금 → [정답 확인] 클릭 시 펼침) =====
   const qKindText = (q) => q.examTag
     ? `${q.examTag} · ${q.category} / ${q.subType}`
     : (q.area === "grammar" ? `문법 · ${q.label}` : q.label);
   const answerPanelHTML = (q) => {
     const ansNo = CIRC[q.answerIdx] || (q.answerIdx + 1);
+    const rec = qRecOf(q.id) || {};
+    const picked = (typeof rec.picked === "number") ? rec.picked : null;
     let h = `<div class="rv-block ans-block ans-ans"><strong class="ans-label">✅ 정답</strong>`
       + `<p class="ans-ans-line"><b>${ansNo}</b> ${esc(q.choices[q.answerIdx])}</p></div>`;
+    if (picked != null && picked >= 0 && picked < (q.choices || []).length) {
+      if (picked === q.answerIdx) {
+        h += `<div class="rv-block rv-picked ans-mine"><strong>🙋 내가 고른 답(${CIRC[picked] || (picked + 1)}) — 정답!</strong><p>${esc(q.choices[picked])}</p></div>`;
+      } else if ((q.wrongWhy || [])[picked]) {
+        h += `<div class="rv-block rv-picked"><strong>💬 내가 고른 보기(${CIRC[picked] || (picked + 1)}) — 왜 이 오답을 골랐을까?</strong><p>${esc(q.wrongWhy[picked])}</p></div>`;
+      }
+    }
     if (q.why) h += `<div class="rv-block ans-block"><strong class="ans-label">🎯 정답 근거</strong><p>${esc(q.why)}</p></div>`;
     const elim = (q.wrongWhy || []).map((w, i) => (i !== q.answerIdx && w) ? `<li><b>${CIRC[i]}</b> ${esc(w)}</li>` : "").join("");
     if (elim) h += `<div class="rv-block ans-block ans-elim"><strong class="ans-label">❌ 오답 포인트</strong><ul>${elim}</ul></div>`;
@@ -5181,16 +5209,31 @@ button:active { transform: scale(.97); }
     }
     return `<article class="review-card ans-card" data-ans-qid="${q.id}">${h}</article>`;
   };
-  const resetAnsPanel = () => {
-    const q = curQ();
+  // v3.2: 대기 카드 문구 — 답 확정 전(locked=false) / 확인 후·정답 확인 전(locked=true)
+  const ansWaitState = (q, locked) => {
     const wait = document.getElementById("ans-wait");
     const rev = document.getElementById("ans-reveal");
     const st = document.getElementById("ans-panel-state");
+    const main = document.getElementById("ans-wait-main");
+    const sub = document.getElementById("ans-wait-sub");
     const tip = document.getElementById("ans-wait-tip");
     if (wait) wait.classList.remove("hidden");
     if (rev) { rev.classList.add("hidden"); rev.innerHTML = ""; }
-    if (st) st.textContent = "정답 보기 전";
-    if (tip) tip.textContent = q ? `${qKindText(q)} · 5지선다 · 보기를 고르면 바로 다음 문제로 넘어가요` : "";
+    if (st) st.textContent = locked ? "답 확정 · 정답 확인 가능" : "답 확정 전";
+    if (main) main.textContent = locked ? "✅ 답이 확정됐어요!" : "📖 해답 · 단어 · 숙어";
+    if (sub) sub.innerHTML = locked
+      ? "답이 확정됐어요! <b>[정답 확인]</b>을 누르면 해설·단어·숙어가 펼쳐져요."
+      : "답을 고르고 <b>[확인]</b>을 누르면 답이 확정돼요. <b>[정답 확인]</b>은 확인 후에 열려요.";
+    if (tip) tip.textContent = q
+      ? (locked ? `${qKindText(q)} · 5지선다 · 처음 고른 답은 바꿀 수 없어요` : `${qKindText(q)} · 5지선다 · 보기를 고르면 [확인] 버튼이 열려요`)
+      : "";
+  };
+  const resetAnsPanel = () => {
+    const q = curQ();
+    if (!q) return;
+    const rec = qRecOf(q.id);
+    if (rec && (rec.revealed || rec.peek)) { showAnsPanel(q); return; }
+    ansWaitState(q, !!rec);
   };
   const showAnsPanel = (q) => {
     const wait = document.getElementById("ans-wait");
@@ -5509,21 +5552,21 @@ button:active { transform: scale(.97); }
     }));
   };
 
-  // ===== v3.0: 35문항 전원 5지선다 · 클릭 즉시 무피드백 → 0.12초 자동 다음 → 섹션 완료 화면에서만 해설 =====
+  // ===== v3.2: 35문항 전원 5지선다 · 보기 선택(민트) → [확인] 답 확정·영구 잠금 → [정답 확인] 해설 공개 =====
   const CIRC = ["①", "②", "③", "④", "⑤"];
-  const Q_ADVANCE_MS = 120;   // 필수단어(VC_ADVANCE_MS)와 동일한 0.12초 전환
-  let qAdvTimer = null;
+  let qPick = -1;             // 현재 문제에서 고른 보기 인덱스 (확인 전에는 변경 가능 · 확인 후에는 잠금)
+  let qLocked = false;        // [확인] 완료 = 답 확정·잠금
+  let qRevealed = false;      // [정답 확인] 완료 = 해설 공개
   let qDoneArea = null;       // 완료(결과) 요약 화면을 띄운 영역: word | grammar | reading
-  let qPeekShown = false;
 
   const qRecOf = (id) => lsGet("j3_q_" + id, null);
   const sectionQuestions = (a) => QUESTIONS.filter(x => x.area === a);
   const sectionDoneCount = (a) => sectionQuestions(a).filter(x => !!qRecOf(x.id)).length;
   const sectionAllDone = (a) => sectionDoneCount(a) >= sectionQuestions(a).length;
-  const cancelQAdvance = () => { if (qAdvTimer) { clearTimeout(qAdvTimer); qAdvTimer = null; } };
+  const cancelQAdvance = () => {};
   const qLabelText = (q) => (q.examTag ? `[${q.examTag}] ${q.label}` : q.label);
 
-  // ── 완료 화면 · ‘정답 보기’ 공용 답지 해설 카드 (정답 → 내가 고른 보기 진단 → 정답 근거 → 오답 한 줄 소거 → 전체 해석 → 핵심 단어 → 핵심 문법) ──
+  // ── 완료 화면 · ‘정답 확인’ 공용 답지 해설 카드 (정답 → 내가 고른 보기 진단 → 정답 근거 → 오답 한 줄 소거 → 전체 해석 → 핵심 단어 → 핵심 문법) ──
   const reviewCardHTML = (q, o) => {
     o = o || {};
     const rec = qRecOf(q.id) || {};
@@ -5532,7 +5575,7 @@ button:active { transform: scale(.97); }
     const headTag = q.examTag ? `<span class="tag area-reading exam-tag">${esc(q.examTag)} · ${esc(q.category)} / ${esc(q.subType)}</span>` : "";
     const stateTxt = picked != null
       ? (picked === q.answerIdx ? `<span class="tag good">정답</span>` : `<span class="tag bad">오답</span>`)
-      : `<span class="tag warn">정답 보기</span>`;
+      : `<span class="tag warn">정답 확인</span>`;
     let h = `<article class="review-card" data-rv-qid="${q.id}">`
       + `<div class="rv-head"><div class="tag-row"><span class="tag">Day ${q.day}</span>${headTag}<span class="tag">${esc(q.label)}</span></div>${stateTxt}</div>`
       + `<p class="rv-prompt">${esc(q.prompt)}</p>`
@@ -5559,7 +5602,7 @@ button:active { transform: scale(.97); }
     if ((q.wordIds || []).length) {
       h += `<div class="rv-block rv-chips"><div class="chips" style="margin-top:2px;">${wordChipsHTML(q)}</div><p class="caption q-word-note hidden" style="margin-top:4px;"></p></div>`;
     }
-    if (o.published) h += `<p class="caption" style="margin-top:6px;font-weight:700;">‘정답 보기’로 확인한 문항이에요.</p>`;
+    if (o.published) h += `<p class="caption" style="margin-top:6px;font-weight:700;">‘정답 확인’으로 확인한 문항이에요.</p>`;
     h += `</article>`;
     return h;
   };
@@ -5647,40 +5690,33 @@ button:active { transform: scale(.97); }
   const recordQAnswer = (q, pick) => {
     const ok = pick === q.answerIdx;
     const prev = lsGet("j3_q_" + q.id, { tries: 0 });
-    lsSet("j3_q_" + q.id, { ok: !!ok, picked: pick, sec: qSec, strokes: strokes.length, tries: (prev.tries || 0) + 1, cat: q.cat });
+    lsSet("j3_q_" + q.id, { ok: !!ok, picked: pick, locked: true, lockedAt: new Date().toISOString(), sec: qSec, strokes: strokes.length, tries: (prev.tries || 0) + 1, cat: q.cat });
     wlAdd(q.area, !!ok);
     updateHero();
     renderCourseBar(); renderDayBar(); renderPicker();
     return ok;
   };
-  const findNextUnsolvedInArea = (a, afterQ) => {
-    const pool = sectionQuestions(a).slice().sort((x, y) => x.level - y.level || x.day - y.day);
-    if (!pool.length) return null;
-    const st = Math.max(0, pool.findIndex(x => x.id === afterQ.id));
-    for (let k = 1; k <= pool.length; k++) {
-      const cx = pool[(st + k) % pool.length];
-      if (cx.id !== afterQ.id && !qRecOf(cx.id)) return cx;
+  // v3.2: 버튼 상태 동기화 — 초기: 힌트만 활성 / 확인·정답 확인 비활성, 선택 후: 확인 활성, 확인 후: 확인됨·정답 확인 활성
+  const syncQActionState = (q) => {
+    const hintBtn = document.getElementById("q-hint-btn");
+    const toggleBtn = document.getElementById("q-toggle-btn");
+    const confirmBtn = document.getElementById("q-confirm-btn");
+    const revealBtn = document.getElementById("q-reveal-btn");
+    if (hintBtn) {
+      if (hintLv >= 2) { hintBtn.textContent = "힌트 2/2 ✓"; hintBtn.disabled = true; }
+      else { hintBtn.textContent = hintLv === 1 ? "힌트 2/2" : "힌트 1/2"; hintBtn.disabled = false; }
     }
-    return null;
+    if (toggleBtn) { toggleBtn.disabled = !qLocked; toggleBtn.textContent = showAlt ? "해석팁 숨기기" : "해석팁"; }
+    if (confirmBtn) { confirmBtn.textContent = qLocked ? "확인됨 ✓" : "확인"; confirmBtn.disabled = qLocked || qPick < 0; }
+    if (revealBtn) { revealBtn.textContent = qRevealed ? "정답 확인됨 ✓" : "정답 확인"; revealBtn.disabled = !qLocked || qRevealed; }
   };
-  const advanceAfterPick = (q) => {
-    if (!q) return;
-    if (sectionAllDone(q.area)) { showSectionDone(q.area); return; }
-    const list = listFor();
-    for (let i = qIdx + 1; i < list.length; i++) {
-      if (!qRecOf(list[i].id)) { qIdx = i; renderQuestion(); return; }
-    }
-    for (let i = 0; i < qIdx; i++) {
-      if (!qRecOf(list[i].id)) { qIdx = i; renderQuestion(); return; }
-    }
-    const nxt = findNextUnsolvedInArea(q.area, q);
-    if (nxt) {
-      level = nxt.level; lsSet("j3_level", level);
-      const nl = courseList();
-      qIdx = Math.max(0, nl.findIndex(x => x.id === nxt.id));
-      renderQuestion(); return;
-    }
-    showSectionDone(q.area);
+  const lockQOptions = () => {
+    const optsEl = document.getElementById("q-opts");
+    if (!optsEl) return;
+    optsEl.querySelectorAll(".opt").forEach((x, xi) => {
+      x.disabled = true;
+      x.classList.toggle("picked-mint", xi === qPick);
+    });
   };
 
   const applyAlt = () => {
@@ -5694,7 +5730,7 @@ button:active { transform: scale(.97); }
         const tipHtml = q.tip ? `<div class="tip-sec"><strong>💡 해석팁</strong>: ${esc(q.tip)}</div>` : "";
         tipEl.innerHTML = `<div class="tip-head">${isPassage ? "📖 지문 해석 · 💡 해석팁" : "📖 문장 해석 · 💡 해석팁"}</div>`
           + koHtml + tipHtml
-          + `<div class="tip-spoiler">정답과 자세한 해설은 문제를 다 풀고 나면 <b>완료 화면</b>에서 확인해요. (미리 보려면 <b>정답 보기</b>)</div>`;
+          + `<div class="tip-spoiler">정답과 자세한 해설은 <b>[확인]</b> 후 <b>[정답 확인]</b>을 누르면 오른쪽 패널에서 펼쳐져요.</div>`;
         tipEl.classList.remove("hidden");
       } else {
         tipEl.classList.add("hidden");
@@ -5713,7 +5749,12 @@ button:active { transform: scale(.97); }
     renderDayBar();
     renderPicker();
     const q = list[qIdx];
-    showAlt = false; hintLv = 0; peeked = false; qPeekShown = false;
+    // v3.2: 저장된 기록 = [확인] 완료(잠금) · revealed/peek = [정답 확인] 완료
+    const rec = qRecOf(q.id);
+    qLocked = !!rec;
+    qPick = (rec && typeof rec.picked === "number" && rec.picked >= 0 && rec.picked < (q.choices || []).length) ? rec.picked : -1;
+    qRevealed = !!(rec && (rec.revealed || rec.peek));
+    showAlt = false; hintLv = 0; peeked = qRevealed;
     // 마지막으로 보던 영역·문제 저장 (앱 재오픈 시 그 문제로 바로 복귀)
     lsSet("j3_resume_q", { area: q.area, qid: q.id, updatedAt: new Date().toISOString() });
 
@@ -5732,31 +5773,33 @@ button:active { transform: scale(.97); }
 
     document.getElementById("q-hint").classList.add("hidden");
     document.getElementById("q-hint").innerHTML = "";
-    const hintBtn = document.getElementById("q-hint-btn");
-    hintBtn.textContent = "힌트 1/2"; hintBtn.disabled = false;
-    const revealBtn = document.getElementById("q-reveal-btn");
-    revealBtn.textContent = "정답 보기"; revealBtn.disabled = false;
 
     const optsEl = document.getElementById("q-opts");
     optsEl.classList.remove("hidden");
     optsEl.innerHTML = (q.choices || []).map((c, i) =>
-      `<button class="opt" type="button" data-oi="${i}"><span class="opt-num">${CIRC[i] || (i + 1)}</span><span class="opt-txt">${esc(c)}</span></button>`).join("");
-    optsEl.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
-      if (qAdvTimer) return;      // 이미 골라 전환 중이면 무시
-      const pick = Number(b.dataset.oi);
-      if (!(pick >= 0 && pick < (q.choices || []).length)) return;
-      // 정·오답 색칠 · 정답/오답 배지 · 즉시 해설 없이 조용히 내부 저장만 하고 0.12초 뒤 자동으로 다음 문제로
-      optsEl.querySelectorAll(".opt").forEach(x => { x.disabled = true; });
-      stopQTimer();
-      recordQAnswer(q, pick);
-      cancelQAdvance();
-      qAdvTimer = setTimeout(() => { qAdvTimer = null; advanceAfterPick(q); }, Q_ADVANCE_MS);
-    }));
+      `<button class="opt${qLocked && i === qPick ? " picked-mint" : ""}" type="button" data-oi="${i}"${qLocked ? " disabled" : ""}><span class="opt-num">${CIRC[i] || (i + 1)}</span><span class="opt-txt">${esc(c)}</span></button>`).join("");
+    optsEl.querySelectorAll(".opt").forEach((b, i) => {
+      if (qLocked) b.disabled = true;
+      b.addEventListener("click", () => {
+        if (qLocked) return;      // v3.2: [확인] 후에는 처음 고른 답을 절대 바꿀 수 없음
+        const pick = Number(b.dataset.oi);
+        if (!(pick >= 0 && pick < (q.choices || []).length)) return;
+        qPick = pick;             // 확인 전에는 다른 보기로 민트 선택 이동 가능
+        optsEl.querySelectorAll(".opt").forEach((x, xi) => x.classList.toggle("picked-mint", xi === pick));
+        syncQActionState(q);      // 확인 활성 · 정답 확인은 여전히 비활성
+      });
+    });
+    syncQActionState(q);
     resetAnsPanel();
-    startQTimer();
+    if (qLocked) {
+      stopQTimer();
+      const tim = document.getElementById("q-timer");
+      if (tim) tim.innerHTML = timerHTML((rec && rec.sec) || 0);
+    } else startQTimer();
   };
 
   document.getElementById("q-toggle-btn").addEventListener("click", () => {
+    if (!qLocked) return;         // v3.2: 해석팁은 [확인] 후에만 열림
     showAlt = !showAlt;
     applyAlt();
   });
@@ -5773,37 +5816,38 @@ button:active { transform: scale(.97); }
     if (hintLv >= hs.length) { btn.textContent = "힌트 2/2 ✓"; btn.disabled = true; }
     else btn.textContent = `힌트 ${hintLv + 1}/2`;
   });
+  document.getElementById("q-confirm-btn").addEventListener("click", () => {
+    const q = curQ();
+    if (!q || qLocked || qPick < 0) return;
+    if (!(qPick >= 0 && qPick < (q.choices || []).length)) return;
+    qLocked = true;               // 답 확정 + 영구 잠금
+    stopQTimer();
+    recordQAnswer(q, qPick);      // j3_q_{qid}에 locked:true, picked, ok 저장
+    lockQOptions();
+    syncQActionState(q);          // 확인됨 ✓ 비활성 · 정답 확인 오렌지 활성
+    resetAnsPanel();              // “답이 확정됐어요! [정답 확인]을 누르면 해설·단어·숙어가 펼쳐져요.”
+  });
   document.getElementById("q-reveal-btn").addEventListener("click", () => {
     const q = curQ();
-    if (!q || qPeekShown) return;
-    qPeekShown = true;
-    cancelQAdvance();
-    stopQTimer();
+    if (!q || !qLocked || qRevealed) return;
+    qRevealed = true;
     peeked = true;
-    const rec = lsGet("j3_q_" + q.id, null);
-    if (!rec) {
-      lsSet("j3_q_" + q.id, { ok: false, peek: true, picked: null, sec: qSec, strokes: strokes.length, tries: 1, cat: q.cat });
-    } else if (!rec.ok) {
-      lsSet("j3_q_" + q.id, Object.assign({}, rec, { peek: true }));
-    }
-    const optsEl = document.getElementById("q-opts");
-    optsEl.querySelectorAll(".opt").forEach(x => { x.disabled = true; });
+    const rec = lsGet("j3_q_" + q.id, null) || {};
+    lsSet("j3_q_" + q.id, Object.assign({}, rec, { revealed: true, revealedAt: new Date().toISOString() }));
+    lockQOptions();               // 처음 고른 민트색 답 잠금 유지
     showAnsPanel(q);
-    const btn = document.getElementById("q-reveal-btn");
-    btn.textContent = "정답 확인됨 ✓"; btn.disabled = true;
+    syncQActionState(q);          // 정답 확인됨 ✓ 비활성
     updateHero(); renderCourseBar(); renderDayBar(); renderPicker();
     const panel = document.getElementById("q-note-card");
     if (panel && panel.scrollIntoView) { try { panel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
   });
   document.getElementById("q-prev-btn").addEventListener("click", () => {
-    const q = curQ();
-    if (qPeekShown && q && sectionAllDone(q.area)) { showSectionDone(q.area); return; }
     qIdx = (qIdx - 1 + listFor().length) % listFor().length;
     renderQuestion();
   });
   document.getElementById("q-next-btn").addEventListener("click", () => {
     const q = curQ();
-    if (qPeekShown && q && sectionAllDone(q.area)) { showSectionDone(q.area); return; }
+    if (q && sectionAllDone(q.area)) { showSectionDone(q.area); return; }
     qIdx = (qIdx + 1) % listFor().length;
     renderQuestion();
   });
@@ -6396,8 +6440,9 @@ button:active { transform: scale(.97); }
   };
   let vcStage = Number(lsGet("j3_vcstage", 1)) || 1;
   if (!(vcStage >= 1 && vcStage <= 3)) vcStage = 1;
-  let vcQueue = [], vcIdx = 0, vcPhase = "quiz", vcPicked = -1, vcOptions = [], vcAnswer = -1, vcWrong = [], vcRoundMode = "stage", vcTimerId = null, vcNextKind = "";
-  const VC_ADVANCE_MS = 120;   // 보기 선택 후 정답/오답 표시 없이 다음 단어로 넘어가는 짧은 전환(0.12초)
+  let vcQueue = [], vcIdx = 0, vcPhase = "quiz", vcPicked = -1, vcOptions = [], vcAnswer = -1, vcWrong = [], vcRoundMode = "stage", vcNextKind = "";
+  // v3.2: 필수단어도 보기 선택(민트) → [확인] 답 확정·영구 잠금 → [정답 확인] 해설 박스
+  let vcLocked = false, vcRevealed = false, vcRenderedWordId = "", vcRestoreState = null;
 
   const renderVCCarryStep = () => {
     const wrap = document.getElementById("vc-carry-step-wrap");
@@ -6423,7 +6468,7 @@ button:active { transform: scale(.97); }
     });
     renderVCCarryStep();
   };
-  const vcClearTimer = () => { if (vcTimerId) { clearTimeout(vcTimerId); vcTimerId = null; } };
+  const vcClearTimer = () => {};
   // ===== 이어서 풀기(j3_resume_vcheck): 단계·단어 위치 저장 → 재진입 시 그 단어부터 =====
   const vcSaveResume = () => {
     if (!vcQueue.length || vcPhase !== "quiz") return;
@@ -6431,7 +6476,9 @@ button:active { transform: scale(.97); }
       stage: vcStage, wordId: vcQueue[vcIdx] || "", idx: vcIdx,
       roundIds: vcQueue.slice(), updatedAt: new Date().toISOString(),
       mode: vcRoundMode, wrong: vcWrong.slice(),
-      reexposed: Object.keys(vcReexposed || {}), reexpResult: Object.assign({}, vcReexpResult || {})
+      reexposed: Object.keys(vcReexposed || {}), reexpResult: Object.assign({}, vcReexpResult || {}),
+      locked: !!vcLocked, picked: vcPicked, revealed: !!vcRevealed,
+      optionTexts: vcLocked ? vcOptions.slice() : [], answerIdx: vcLocked ? vcAnswer : -1
     });
   };
   const vcClearResume = (stage) => {
@@ -6450,6 +6497,10 @@ button:active { transform: scale(.97); }
     if (r.wordId && ids[idx] !== r.wordId) { const fi = ids.indexOf(r.wordId); if (fi < 0) return false; idx = fi; }
     vcStage = st; lsSet("j3_vcstage", vcStage);
     vcQueue = ids; vcIdx = idx; vcPhase = "quiz"; vcPicked = -1; vcOptions = []; vcAnswer = -1;
+    vcLocked = false; vcRevealed = false; vcRenderedWordId = ""; vcRestoreState = null;
+    if (r.locked && Array.isArray(r.optionTexts) && r.optionTexts.length === 5 && Number(r.answerIdx) >= 0 && Number(r.answerIdx) < 5 && Number(r.picked) >= 0 && Number(r.picked) < 5) {
+      vcRestoreState = { wordId: ids[idx], options: r.optionTexts.slice(), answer: Number(r.answerIdx), picked: Number(r.picked), revealed: !!r.revealed };
+    }
     vcRoundMode = r.mode === "wrong" ? "wrong" : (r.mode === "carry" ? "carry" : "stage");
     vcWrong = Array.isArray(r.wrong) ? r.wrong.filter(id => WORDS.some(w => w.id === id)) : [];
     vcReexposed = {}; (Array.isArray(r.reexposed) ? r.reexposed : []).forEach(id => { vcReexposed[id] = true; });
@@ -6469,6 +6520,7 @@ button:active { transform: scale(.97); }
     const baseIds = (ids && ids.length) ? ids.slice() : vcPoolIds(vcStage);
     vcQueue = vcShuffleQueue(baseIds);
     vcIdx = 0; vcPhase = "quiz"; vcPicked = -1; vcOptions = []; vcAnswer = -1;
+    vcLocked = false; vcRevealed = false; vcRenderedWordId = ""; vcRestoreState = null;
     vcWrong = []; vcRoundMode = mode || "stage";
     vcReexposed = {}; vcReexpResult = {};
     const vcrb = document.getElementById("vc-resume-badge"); if (vcrb) vcrb.classList.add("hidden");
@@ -6487,8 +6539,20 @@ button:active { transform: scale(.97); }
   const vcClearFeedback = () => {
     const fb = document.getElementById("vc-fb");
     if (fb) { fb.className = "vc-fb hidden"; fb.innerHTML = ""; }
-    const nb = document.getElementById("vc-next-btn");
-    if (nb) nb.classList.add("hidden");
+  };
+  // v3.2: 필수단어 [정답 확인] 해설 박스 — ✅ 정답 뜻·품사 · 예문(ex) · 해석(exKo) · 문법 포인트(exTip) + 내가 고른 답 맞음/틀림
+  const renderVCExplain = (w) => {
+    const fb = document.getElementById("vc-fb");
+    if (!fb) return;
+    const ok = vcPicked === vcAnswer;
+    const pickedTxt = (vcPicked >= 0 && vcOptions[vcPicked] != null) ? vcOptions[vcPicked] : "";
+    fb.className = "vc-fb vc-explain " + (ok ? "good" : "bad");
+    fb.innerHTML = `<p class="vc-explain-head"><strong>✅ 정답</strong> <b>${esc(w.word)}</b> — ${esc(w.mean)} <span class="vc-explain-pos">${esc(w.pos || "")}</span></p>`
+      + `<p class="vc-explain-mine">내가 고른 답: ${vcPicked + 1}. ${esc(pickedTxt)} — ${ok ? "⭕ 정답!" : "❌ 오답"}</p>`
+      + (w.ex ? `<p class="vc-explain-ex"><span class="vc-ex-tag">예문</span>${esc(w.ex)}</p>` : "")
+      + (w.exKo ? `<p class="vc-explain-ko">${esc(w.exKo)}</p>` : "")
+      + (w.exTip ? `<p class="vc-explain-tip"><span class="vc-ex-tag">문법 포인트</span>${esc(w.exTip)}</p>` : "");
+    fb.classList.remove("hidden");
   };
   const renderVCheck = () => {
     if (!vcQueue.length && vcPhase === "quiz") {
@@ -6517,22 +6581,54 @@ button:active { transform: scale(.97); }
     wEl.textContent = w.word;
     wEl.classList.toggle("vc-word-long", w.word.length >= 12);
     document.getElementById("vc-hint").textContent = `${w.pos} · 발음 ${w.ipa}`;
-    // 새 단어·새 단계·탭 재진입 때는 항상 '아직 답하지 않은' 중립 상태로 시작(처음엔 답 표시 없음)
-    vcPicked = -1; vcAnswer = -1;
+    // v3.2: 같은 단어를 다시 그릴 때(탭 재진입 등)는 선택·잠금 상태를 유지, 새 단어면 중립으로 초기화 + 보기 새로 섞기
+    const sameWord = (vcRenderedWordId === w.id && vcOptions.length === 5 && vcAnswer >= 0);
+    if (!sameWord) {
+      const built = buildVOptions(w);
+      vcOptions = built.opts; vcAnswer = built.ans;
+      vcPicked = -1; vcLocked = false; vcRevealed = false;
+      vcRenderedWordId = w.id;
+      if (vcRestoreState && vcRestoreState.wordId === w.id) {
+        vcOptions = vcRestoreState.options.slice();
+        vcAnswer = vcRestoreState.answer;
+        vcPicked = vcRestoreState.picked;
+        vcLocked = true; vcRevealed = !!vcRestoreState.revealed;
+        vcRestoreState = null;
+      }
+    }
     const optsEl = document.getElementById("vc-opts");
-    const built = buildVOptions(w);
-    vcOptions = built.opts; vcAnswer = built.ans;
-    optsEl.innerHTML = vcOptions.map((o, i) => `<button class="opt" type="button" data-vci="${i}"><span class="opt-num">${i + 1}</span><span>${esc(o)}</span></button>`).join("");
-    optsEl.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => vcPick(Number(b.dataset.vci))));
-    vcClearFeedback();
+    optsEl.innerHTML = vcOptions.map((o, i) => `<button class="opt${vcLocked && i === vcPicked ? " picked-mint" : ""}" type="button" data-vci="${i}"${vcLocked ? " disabled" : ""}><span class="opt-num">${i + 1}</span><span>${esc(o)}</span></button>`).join("");
+    optsEl.querySelectorAll(".opt").forEach(b => {
+      if (vcLocked) b.disabled = true;
+      b.addEventListener("click", () => vcPick(Number(b.dataset.vci)));
+    });
+    // 버튼 바: 확인 / 정답 확인 / 다음 단어
+    const cbtn = document.getElementById("vc-confirm-btn");
+    if (cbtn) { cbtn.textContent = vcLocked ? "확인됨 ✓" : "확인"; cbtn.disabled = vcLocked || vcPicked < 0; }
+    const rbtn = document.getElementById("vc-reveal-btn");
+    if (rbtn) { rbtn.textContent = vcRevealed ? "정답 확인됨 ✓" : "정답 확인"; rbtn.disabled = !vcLocked || vcRevealed; }
+    const nbtn = document.getElementById("vc-next-btn");
+    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.toggle("hidden", !vcLocked); }
+    if (vcLocked && vcRevealed) renderVCExplain(w);
+    else vcClearFeedback();
   };
   const vcPick = (i) => {
-    if (vcPhase !== "quiz" || vcPicked >= 0) return;
+    if (vcPhase !== "quiz" || vcLocked) return;      // [확인] 후에는 처음 고른 답 변경 불가
+    if (!(i >= 0 && i < vcOptions.length)) return;
+    vcPicked = i;                                     // 확인 전에는 다른 보기로 민트 선택 이동 가능
+    const optsEl = document.getElementById("vc-opts");
+    optsEl.querySelectorAll(".opt").forEach((b, bi) => { b.disabled = false; b.classList.toggle("picked-mint", bi === i); });
+    const cbtn = document.getElementById("vc-confirm-btn");
+    if (cbtn) cbtn.disabled = false;                  // 확인 활성 · 정답 확인은 아직 비활성
+    const rbtn = document.getElementById("vc-reveal-btn");
+    if (rbtn) rbtn.disabled = true;
+  };
+  const vcConfirm = () => {
+    if (vcPhase !== "quiz" || vcLocked || vcPicked < 0) return;
     const w = WORDS.find(x => x.id === vcQueue[vcIdx]);
     if (!w) return;
-    if (!(i >= 0 && i < vcOptions.length)) return;
-    vcPicked = i;
-    const ok = i === vcAnswer;
+    const ok = vcPicked === vcAnswer;
+    vcLocked = true;                                  // 답 확정 + 영구 잠금
     if (ok) {
       vcWrong = vcWrong.filter(x => x !== w.id);
       if (vcReexposed[w.id]) vcReexpResult[w.id] = "ok";
@@ -6545,21 +6641,49 @@ button:active { transform: scale(.97); }
         vcQueue.splice(pos, 0, w.id);
       }
     }
-    // 정답/오답 색칠·배지·해설 표시 없이 조용히 내부 저장만 하고 곧바로 다음 단어로 자동 진행
+    // v3.2: [확인]을 눌러야 비로소 저장 + 잠금 (자동 다음 넘김 없음)
     vcSaveResult(w.id, ok);
+    try {
+      // v3.2: j3_vcheck에도 잠금 정보(locked/picked/ok) 기록
+      const dl = vcLoad(); const sl = String(vcStageOf(w.id));
+      if (dl.stages && dl.stages[sl]) {
+        dl.stages[sl].locks = dl.stages[sl].locks || {};
+        dl.stages[sl].locks[w.id] = { locked: true, picked: vcPicked, ok: !!ok, at: new Date().toISOString() };
+        dl.updated = todayStr(); lsSet("j3_vcheck", dl);
+      }
+    } catch (e) {}
     wlAdd("vcheck", ok);
     vcSaveResume();
     renderMissionStatus();
     renderCourseBar();   // 상단·코스 카드 진행(기본 30 + 복습 M) 즉시 갱신
     renderVCSteps();
-    vcClearTimer();
-    vcTimerId = setTimeout(() => { vcTimerId = null; vcNext(); }, VC_ADVANCE_MS);
+    const optsEl = document.getElementById("vc-opts");
+    optsEl.querySelectorAll(".opt").forEach((b, bi) => { b.disabled = true; b.classList.toggle("picked-mint", bi === vcPicked); });
+    const cbtn = document.getElementById("vc-confirm-btn");
+    if (cbtn) { cbtn.textContent = "확인됨 ✓"; cbtn.disabled = true; }
+    const rbtn = document.getElementById("vc-reveal-btn");
+    if (rbtn) { rbtn.textContent = "정답 확인"; rbtn.disabled = false; }
+    const nbtn = document.getElementById("vc-next-btn");
+    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.remove("hidden"); }
+  };
+  const vcReveal = () => {
+    if (vcPhase !== "quiz" || !vcLocked || vcRevealed) return;
+    const w = WORDS.find(x => x.id === vcQueue[vcIdx]);
+    if (!w) return;
+    vcRevealed = true;
+    vcSaveResume();
+    renderVCExplain(w);
+    const rbtn = document.getElementById("vc-reveal-btn");
+    if (rbtn) { rbtn.textContent = "정답 확인됨 ✓"; rbtn.disabled = true; }
+    const optsEl = document.getElementById("vc-opts");
+    optsEl.querySelectorAll(".opt").forEach((b, bi) => { b.disabled = true; b.classList.toggle("picked-mint", bi === vcPicked); });
+    const fb = document.getElementById("vc-fb");
+    if (fb && fb.scrollIntoView) { try { fb.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {} }
   };
   const vcNext = () => {
-    vcClearTimer();
-    if (vcPhase !== "quiz" || vcPicked < 0) return;
+    if (vcPhase !== "quiz" || !vcLocked) return;
     if (vcIdx + 1 < vcQueue.length) {
-      vcIdx += 1; vcPicked = -1;
+      vcIdx += 1; vcPicked = -1; vcLocked = false; vcRevealed = false; vcRenderedWordId = "";
       vcSaveResume();
       renderVCheck();
     } else {
@@ -6628,6 +6752,8 @@ button:active { transform: scale(.97); }
     vcStartRound(Number(b.dataset.vcstage));
   }));
   document.getElementById("vc-next-btn").addEventListener("click", () => vcNext());
+  document.getElementById("vc-confirm-btn").addEventListener("click", () => vcConfirm());
+  document.getElementById("vc-reveal-btn").addEventListener("click", () => vcReveal());
   document.getElementById("vc-retry-btn").addEventListener("click", () => {
     if (vcWrong.length) vcStartRound(vcStage, vcWrong, "wrong");
   });
