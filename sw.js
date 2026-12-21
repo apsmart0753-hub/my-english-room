@@ -1,5 +1,5 @@
 /* 마이 잉글리쉬룸 서비스 워커 — 네트워크 우선, 오프라인 시 캐시 대체 */
-const CACHE = "my-english-room-v1";
+const CACHE = "my-english-room-v2";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./assets/open-book.png", "./assets/pencil.png", "./assets/book-stack.png", "./assets/potted-plant.png", "./assets/notebook.png", "./assets/highlighters.png", "./assets/books-headphones.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
