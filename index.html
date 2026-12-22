@@ -299,6 +299,48 @@ button:active { transform: scale(.97); }
 .area-card.mission-done { box-shadow: inset 0 0 0 2px var(--green), 0 6px 14px rgba(21,128,61,.16); }
 .area-card.mission-done.active { box-shadow: inset 0 0 0 2px var(--green), 0 10px 20px rgba(74,63,130,.16); }
 .mission-badge { font-weight: 800; }
+
+/* ===== v4.3: 5섹터 카드 사이 단계 화살표 · 카드 진행 바 · 듣기 16주차 잠금 · 토스트 ===== */
+.area-arrow {
+  position: absolute; top: 50%; right: -8px; transform: translateY(-50%); z-index: 3;
+  width: 16px; height: 16px; border-radius: 999px; background: var(--card);
+  box-shadow: 0 1px 4px rgba(74,63,130,.18); display: inline-flex; align-items: center; justify-content: center;
+  color: #7A6BD6; pointer-events: none;
+}
+.area-arrow::before {
+  content: ""; display: block; width: 6px; height: 6px; margin-left: -1px; border-radius: 1px;
+  border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg);
+}
+@media (max-width: 620px) { .area-arrow { display: none; } }
+.area-prog-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 3px; width: 88%; max-width: 112px; margin-top: 4px; }
+.area-prog { flex: 1 1 auto; height: 6px; border-radius: 999px; background: rgba(74,63,130,.13); overflow: hidden; display: block; }
+.area-prog-fill { display: block; height: 100%; border-radius: 999px; background: currentColor; opacity: .55; transition: width 220ms ease-out; }
+.area-prog.is-mid .area-prog-fill { opacity: .9; box-shadow: 0 1px 5px rgba(74,63,130,.25); }
+.area-prog.done .area-prog-fill { opacity: 1; background: var(--green); }
+.area-prog.locked .area-prog-fill { opacity: .25; }
+.area-prog-check {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 12px; height: 12px;
+  border-radius: 999px; background: var(--green); color: #fff; font-size: 8.5px; font-weight: 900; line-height: 1;
+}
+.area-card.locked { opacity: .58; filter: saturate(.55); cursor: not-allowed; }
+.area-card.locked.mission-done { box-shadow: inset 0 0 0 1px var(--line); }
+.area-lock-note { font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; color: #6F61A6; }
+.mission-tick.lock { opacity: .75; font-size: 11px; }
+.hd-lock { font-size: 11.5px; font-weight: 700; color: var(--quiet); margin-left: 2px; letter-spacing: -0.01em; }
+.tab-btn { position: relative; }
+.tab-btn.locked { opacity: .5; }
+.tab-lock {
+  position: absolute; top: 2px; right: 2px; padding: 0 4px; border-radius: 999px;
+  background: rgba(124,106,230,.18); color: var(--plum); font-size: 8px; font-weight: 800;
+  line-height: 1.55; letter-spacing: -0.02em; pointer-events: none; white-space: nowrap;
+}
+@media (max-width: 380px) { .tab-lock { right: 0; padding: 0 3px; font-size: 7.5px; } }
+.app-toast {
+  position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 60; max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 999px;
+  background: rgba(38,32,74,.94); color: #fff; font-size: 13px; font-weight: 700; text-align: center;
+  box-shadow: 0 10px 26px rgba(38,32,74,.28); pointer-events: none;
+}
 .mission-banner {
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   margin: 0 0 8px; padding: 11px 14px; border-radius: 18px; text-align: center;
@@ -1006,7 +1048,7 @@ button:active { transform: scale(.97); }
 
     <div class="card" style="padding:14px;">
       <div class="card-h" style="margin-bottom:8px;">
-        <h2 class="card-title">필수단어 › 단어활용 › 문법 › 독해 › 듣기</h2>
+        <h2 class="card-title" id="home-mission-title">필수단어 › 단어활용 › 문법 › 독해 › 듣기</h2>
         <div class="tag-row">
           <span class="tag mission-badge" id="mission-badge" aria-live="polite">오늘의 5단계 미션 0/5</span>
           <span class="tag" id="course-progress-label">단어활용 · 기초 0/4</span>
@@ -1027,7 +1069,7 @@ button:active { transform: scale(.97); }
         <button class="btn sm" id="open-curri-tool-btn" type="button" aria-label="문법·진도 52주 달력·문법 목차 열기">📚 문법·진도</button>
       </div>
       <div class="mission-banner hidden" id="mission-banner" role="status" aria-live="polite">
-        <p class="mission-banner-main" style="margin:0;">🎉 오늘 하루 미션 완료! (5/5)</p>
+        <p class="mission-banner-main" id="mission-banner-main" style="margin:0;">🎉 오늘 하루 미션 완료! (5/5)</p>
         <p class="mission-banner-sub" id="mission-banner-sub" style="margin:0;"></p>
       </div>
       <div class="chips hidden" id="level-chips" style="margin-bottom:8px;"></div>
@@ -1664,8 +1706,10 @@ button:active { transform: scale(.97); }
   <button class="tab-btn" data-tab="word"><svg class="glyph"><use href="#glyph-book"></use></svg>단어활용</button>
   <button class="tab-btn" data-tab="grammar"><svg class="glyph"><use href="#glyph-list"></use></svg>문법</button>
   <button class="tab-btn" data-tab="reading"><svg class="glyph"><use href="#glyph-reading"></use></svg>독해</button>
-  <button class="tab-btn" data-tab="listening"><svg class="glyph"><use href="#glyph-headphones"></use></svg>듣기</button>
+  <button class="tab-btn" data-tab="listening"><svg class="glyph"><use href="#glyph-headphones"></use></svg>듣기<span class="tab-lock" id="tab-listen-lock">16주~</span></button>
 </nav>
+
+<div class="app-toast hidden" id="app-toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
@@ -6926,6 +6970,7 @@ button:active { transform: scale(.97); }
   };
   const showTab = (name, fromHist) => {
     if (!TAB_VIEW[name]) name = "solve";
+    if (name === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); name = "solve"; }   // v4.3: 듣기는 16주차부터
     try { listenStop(); } catch (e) {}
     if (!fromHist && tabName && tabName !== name) tabHist.push(tabName);
     tabName = name;
@@ -6955,6 +7000,7 @@ button:active { transform: scale(.97); }
   };
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
     const t = b.dataset.tab;
+    if (t === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }   // v4.3: 듣기 탭 잠금 안내
     if (t === "solve") { solveVcheck = true; showTab("solve"); }   // 홈화면 = 홈 대시보드(필수단어 인라인)
     else showTab(t);
   }));
@@ -7131,6 +7177,7 @@ button:active { transform: scale(.97); }
     dayDone = next;
     lsSet("j3_day_done", dayDone);
     renderPace();
+    try { renderCourseBar(); } catch (e) {}   // v4.3: 주차가 바뀌면 듣기 16주차 잠금·4/5단계 미션 즉시 갱신
   };
   // ===== 주중 테스트 점수 & 2주 연속 75점↑ 자동 레벨업 =====
   const renderWkScores = () => {
@@ -7260,7 +7307,21 @@ button:active { transform: scale(.97); }
   };
 
   // ===== 영역·난이도·Day 선택 / 문항 픽커 =====  // ===== 영역·난이도·Day 선택 / 문항 픽커 =====
-  const AREA_PIC = { word: "notebook", grammar: "highlighters", reading: "books-headphones", listening: "books-headphones" };
+  const AREA_PIC = { word: "notebook", grammar: "highlighters", reading: "open-book", listening: "books-headphones" };
+  // ===== v4.3: 영어 듣기평가 16주차부터 활성화 =====
+  const LISTENING_UNLOCK_WEEK = 16;
+  const isListeningUnlocked = (week) => Number(week) >= LISTENING_UNLOCK_WEEK;
+  const currentWeekNo = () => weekOfDay(paceInfo().currentDay);
+  const isListeningOpen = () => isListeningUnlocked(currentWeekNo());
+  const LISTEN_LOCK_MSG = "듣기평가는 16주차부터 열려요!";
+  const showAppToast = (msg) => {
+    const t = document.getElementById("app-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove("hidden");
+    if (showAppToast._tid) clearTimeout(showAppToast._tid);
+    showAppToast._tid = setTimeout(() => { t.classList.add("hidden"); }, 2400);
+  };
   // ===== v4.0 5단계 하루 미션 체크: ① 필수단어(주차별 30/40/50) ② 단어활용 15 ③ 문법 15 ④ 독해 12 ⑤ 듣기 8 =====
   const MISSION_STEPS = [
     { key: "vcheck", name: "필수단어", goal: 0 },
@@ -7285,7 +7346,8 @@ button:active { transform: scale(.97); }
     });
     return out;
   };
-  const missionDoneCount = (mp) => MISSION_STEPS.filter(st => mp[st.key].ok).length;
+  const activeMissionSteps = () => isListeningOpen() ? MISSION_STEPS : MISSION_STEPS.filter(st => st.key !== "listening");
+  const missionDoneCount = (mp) => activeMissionSteps().filter(st => mp[st.key].ok).length;
   // 미션 배지(하루 미션 N/4) + 4/4 축하 배너 + localStorage 일차 완료 기록(j3_mission_done_{YYYY-MM-DD})
   // ===== 홈화면 메인 CTA (학습 시작하기 / 학습 이어가기 / 다음 학습 시작하기 / 복습·다음 학습) =====
   const ctaAction = { kind: "", step: "" };
@@ -7332,6 +7394,7 @@ button:active { transform: scale(.97); }
     const sub = document.getElementById("hero-cta-sub");
     if (!btn) return;
     const mp = missionProgress();
+    const mSteps = activeMissionSteps();
     const n = missionDoneCount(mp);
     const vr = vcheckResumeInfo();
     const wr = vocabResumeInfo();
@@ -7360,7 +7423,7 @@ button:active { transform: scale(.97); }
       if (sub) sub.textContent = `${AREA_NAME[sr.area]} · 풀던 문제부터 바로 이어서`;
       return;
     }
-    if (n >= MISSION_STEPS.length) {
+    if (n >= mSteps.length) {
       btn.textContent = "🎉 복습 · 다음 학습 시작하기";
       btn.classList.add("is-done");
       ctaAction.kind = "review"; ctaAction.step = "review";
@@ -7368,13 +7431,14 @@ button:active { transform: scale(.97); }
       if (sub) sub.textContent = dueN ? `오늘 도래 복습 ${dueN}개 · 복습 큐로 이어서` : "오늘 미션 완료! 월간학습레포트로 확인";
       return;
     }
-    const doneAny = MISSION_STEPS.reduce((acc, st) => acc + (mp[st.key] ? mp[st.key].done : 0), 0) > 0;
-    const next = MISSION_STEPS.find(st => !mp[st.key].ok) || MISSION_STEPS[0];
+    const doneAny = mSteps.reduce((acc, st) => acc + (mp[st.key] ? mp[st.key].done : 0), 0) > 0;
+    const next = mSteps.find(st => !mp[st.key].ok) || mSteps[0];
     btn.textContent = doneAny ? "🚀 다음 학습 시작하기" : "🚀 학습 시작하기";
     ctaAction.kind = "next"; ctaAction.step = next.key;
     if (sub) sub.textContent = subs[next.key] || "";
   };
   const ctaGoUnsolved = (k) => {
+    if (k === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }
     solveVcheck = false;
     area = k; pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
     let found = null, foundLv = 1;
@@ -7416,17 +7480,27 @@ button:active { transform: scale(.97); }
 
   const renderMissionStatus = () => {
     const mp = missionProgress();
+    const steps = activeMissionSteps();
+    const total = steps.length;
     const n = missionDoneCount(mp);
     const badge = document.getElementById("mission-badge");
     if (badge) {
-      badge.textContent = `오늘의 5단계 미션 ${n}/5`;
-      badge.classList.toggle("good", n === MISSION_STEPS.length);
-      badge.classList.toggle("p1", n > 0 && n < MISSION_STEPS.length);
+      badge.textContent = `오늘의 ${total}단계 미션 ${n}/${total}`;
+      badge.classList.toggle("good", n === total);
+      badge.classList.toggle("p1", n > 0 && n < total);
+    }
+    const titleEl = document.getElementById("home-mission-title");
+    if (titleEl) {
+      titleEl.innerHTML = isListeningOpen()
+        ? "필수단어 › 단어활용 › 문법 › 독해 › 듣기"
+        : `필수단어 › 단어활용 › 문법 › 독해 <span class="hd-lock">› 듣기(16주~)</span>`;
     }
     const banner = document.getElementById("mission-banner");
     if (banner) {
-      const allDone = n === MISSION_STEPS.length;
+      const allDone = n === total;
       banner.classList.toggle("hidden", !allDone);
+      const main = document.getElementById("mission-banner-main");
+      if (main) main.textContent = `🎉 오늘 하루 미션 완료! (${n}/${total})`;
       const sub = document.getElementById("mission-banner-sub");
       if (allDone) {
         const date = todayStr();
@@ -7442,43 +7516,63 @@ button:active { transform: scale(.97); }
       }
     }
     const pfill = document.getElementById("mission-progress-fill");
-    if (pfill) pfill.style.width = Math.round(n / MISSION_STEPS.length * 100) + "%";
+    if (pfill) pfill.style.width = Math.round(n / total * 100) + "%";
     const plabel = document.getElementById("mission-progress-label");
-    if (plabel) plabel.textContent = `오늘의 5단계 미션 ${n}/5 · ` + MISSION_STEPS.map(st => `${st.name} ${mp[st.key].ok ? "✓" : mp[st.key].done + "/" + mp[st.key].goal}`).join(" · ");
+    if (plabel) plabel.textContent = `오늘의 ${total}단계 미션 ${n}/${total} · ` + steps.map(st => `${st.name} ${mp[st.key].ok ? "✓" : mp[st.key].done + "/" + mp[st.key].goal}`).join(" · ");
     renderHeroCta();
     return mp;
   };
   const missionTickHTML = (on) => `<span class="mission-tick ${on ? "on" : ""}" aria-hidden="true">${on ? "✅" : "○"}</span>`;
+  const areaProgHTML = (done, total, doneOk, locked) => {
+    const pct = total > 0 ? Math.max(0, Math.min(100, Math.round(done / total * 100))) : 0;
+    const cls = locked ? " locked" : (doneOk ? " done" : (pct > 0 ? " is-mid" : ""));
+    return `<span class="area-prog-wrap" aria-hidden="true"><span class="area-prog${cls}"><span class="area-prog-fill" style="width:${pct}%"></span></span>${(!locked && doneOk) ? '<span class="area-prog-check">✓</span>' : ""}</span>`;
+  };
   const renderCourseBar = () => {
     const ac = document.getElementById("area-cards");
     const mp = missionProgress();
     const vp = vcDayProgress();
     const vcDone = vp.done, vcTotal = vp.total, vcCarry = vp.carryTotal;
     const vOk = mp.vcheck.ok;
+    const listenOpen = isListeningOpen();
+    // v4.3: 하단 듣기 탭 잠금 표시(1~15주차 흐림 + '16주~' 배지)
+    document.querySelectorAll(".tab-btn").forEach(b => { if (b.dataset && b.dataset.tab === "listening") b.classList.toggle("locked", !listenOpen); });
+    const tlock = document.getElementById("tab-listen-lock");
+    if (tlock) tlock.classList.toggle("hidden", listenOpen);
     const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 ${vcDone} of ${vcTotal}${vOk ? " · 미션 완료" : ""}">
       ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
       <span class="area-name">필수단어</span>
       <span class="area-sub">${vcDone}/${vcTotal} 오늘 목표</span>${vcCarry > 0 ? `<span class="area-mini">기본 ${vcDayTarget().dailyTarget} + 복습 ${vcCarry}</span>` : ""}
+      ${areaProgHTML(vcDone, vcTotal, vOk, false)}
+      <span class="area-arrow" aria-hidden="true"></span>
     </button>`;
     ac.innerHTML = vcCard + AREAS.map(([k, n]) => {
       const all = QUESTIONS.filter(q => q.area === k);
       const dn = all.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
-      const act = !solveVcheck && pickMode === "course" && area === k;
-      const mOk = !!(mp[k] && mp[k].ok);
-      return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""}" data-area="${k}" aria-label="${n} 영역 ${dn} of ${all.length}${mOk ? " · 미션 완료" : ""}">
-        ${missionTickHTML(mOk)}
+      const lk = k === "listening" && !listenOpen;
+      const act = !solveVcheck && pickMode === "course" && area === k && !lk;
+      const mOk = !lk && !!(mp[k] && mp[k].ok);
+      const tick = lk ? `<span class="mission-tick lock" aria-hidden="true">🔒</span>` : missionTickHTML(mOk);
+      const subHTML = lk ? `<span class="area-lock-note">🔒 16주차부터</span>` : `<span class="area-sub">${dn}/${all.length} 완료</span>`;
+      const arrow = k === "listening" ? "" : `<span class="area-arrow" aria-hidden="true"></span>`;
+      return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""} ${lk ? "locked" : ""}" data-area="${k}"${lk ? ' aria-disabled="true"' : ""} aria-label="${n} 영역 ${lk ? "16주차부터 열림" : dn + " of " + all.length}${mOk ? " · 미션 완료" : ""}">
+        ${tick}
         <img src="assets/${AREA_PIC[k]}.png" alt="">
         <span class="area-name">${n}</span>
-        <span class="area-sub">${dn}/${all.length} 완료</span>
+        ${subHTML}
+        ${areaProgHTML(lk ? 0 : dn, all.length, mOk, lk)}
+        ${arrow}
       </button>`;
     }).join("");
     renderMissionStatus();
     const vcBtn = document.getElementById("go-vcheck-card");
     if (vcBtn) vcBtn.addEventListener("click", () => { solveVcheck = true; if (SOLVE_SECTOR_TABS.indexOf(tabName) >= 0) tabName = "vcheck"; applySolveMode(); renderCourseBar(); });
     ac.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => {
+      const clickedArea = b.dataset.area;
+      if (clickedArea === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }   // v4.3: 16주차 전에는 듣기 잠금 안내만
       solveVcheck = false;
-      area = b.dataset.area; lsSet("j3_area", area);
+      area = clickedArea; lsSet("j3_area", area);
       pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode);
       if (area === "listening") { const fq = courseList()[0]; if (fq) { level = fq.level; lsSet("j3_level", level); } }
       qIdx = 0;
@@ -7697,12 +7791,12 @@ button:active { transform: scale(.97); }
   };
   const goNextMission = (a) => {
     const mp = missionProgress();
-    const order = ["word", "grammar", "reading", "listening"];
+    const order = isListeningOpen() ? ["word", "grammar", "reading", "listening"] : ["word", "grammar", "reading"];   // v4.3: 1~15주차 듣기 건너뜀
     const at = order.indexOf(a);
     for (let k = at + 1; k < order.length; k++) {
       if (!mp[order[k]].ok) { ctaGoUnsolved(order[k]); return; }
     }
-    const st = MISSION_STEPS.find(s => !mp[s.key].ok);
+    const st = activeMissionSteps().find(s => !mp[s.key].ok);
     if (st) {
       if (st.key === "vcheck") { solveVcheck = true; showTab("vcheck"); }
       else ctaGoUnsolved(st.key);
@@ -10410,6 +10504,8 @@ button:active { transform: scale(.97); }
     const fi = list.findIndex(x => x.id === q.id);
     qIdx = fi >= 0 ? fi : 0;
   })();
+  // v4.3: 저장된 영역이 잠긴 듣기(1~15주차)면 단어활용으로 되돌림
+  if (area === "listening" && !isListeningOpen()) { area = "word"; lsSet("j3_area", area); }
   renderQuestion();
   updateHero();
   renderPace();
