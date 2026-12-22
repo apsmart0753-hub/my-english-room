@@ -997,14 +997,8 @@ button:active { transform: scale(.97); }
   <div class="hero" style="padding:16px 20px;">
     <div class="hero-top" style="align-items:center;">
       <div class="hero-left" style="display:flex;flex-direction:column;gap:6px;">
-        <p class="hero-kicker" style="margin:0;font-size:13px;font-weight:700;">주하 영어 독학프로그램</p>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="tag" id="hero-lv-badge" style="background:rgba(255,255,255,.72);color:#3B3170;font-weight:700;">Lv.1.5 초~중급 시작</span>
-          <span class="pace-badge ok" id="pace-badge">✅ 정상 진행</span>
-        </div>
-        <p class="pace-main-line" style="margin:2px 0 0;"><span class="pace-cur" id="pace-now-label" style="font-size:24px;font-weight:800;">1주차_1일</span><span class="pace-of hidden" id="pace-now-of">/ 52주차_7일 (1 / 364일)</span></p>
-        <p class="v4-curve" id="hero-week-curve">52주 난이도 커브 · 1주차 · Lv.1.5 초~중급 시작</p>
-        <p class="v4-curve" id="hero-vocab-goal">오늘 필수단어 목표 30개 · 1~14주 (복습 포함 최대 50개)</p>
+        <!-- v4.4: 히어로 초심플 — 1주차_1일 · 0 / 35문제만 표시 (상단 라벨·배지·커브·목표 문구 삭제) -->
+        <p class="pace-main-line" style="margin:0;"><span class="pace-cur" id="pace-now-label" style="font-size:24px;font-weight:800;">1주차_1일</span><span class="pace-of hidden" id="pace-now-of">/ 52주차_7일 (1 / 364일)</span></p>
         <p class="hero-big" style="margin:0;font-size:20px;"><span id="hero-done" style="font-size:22px;">0</span><span class="hero-of" style="font-size:14px;">/ 35문제</span></p>
         <p class="hero-sub hidden" id="hero-sub">고1 내신 트랙 · 공통영어1·2</p>
       </div>
@@ -1043,7 +1037,7 @@ button:active { transform: scale(.97); }
   <section id="view-solve">
     <div class="card" id="hero-cta-card" style="padding:12px 14px;">
       <button class="cta-main" id="hero-cta-btn" type="button">🚀 학습 시작하기</button>
-      <p class="caption" id="hero-cta-sub" style="margin:6px 0 0;text-align:center;font-weight:600;">1단계 필수단어 (30개) 시작</p>
+      <!-- v4.4: 버튼 아래 보조 문구(1단계 필수단어 … 시작) 삭제 -->
     </div>
 
     <div class="card" style="padding:14px;">
@@ -1064,10 +1058,7 @@ button:active { transform: scale(.97); }
         <span class="v4-rm" data-vokseg="2"><b>15~29주 · 40개</b><i>전날 오답 포함 최대 60개</i></span>
         <span class="v4-rm" data-vokseg="3"><b>30~52주 · 50개</b><i>전날 오답 포함 최대 70개</i></span>
       </div>
-      <div class="v4-tools" id="home-tools" style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px;">
-        <button class="btn sm" id="open-vocab-tool-btn" type="button" aria-label="단어 익히기 3단계 코스 열기">📖 단어 익히기</button>
-        <button class="btn sm" id="open-curri-tool-btn" type="button" aria-label="문법·진도 52주 달력·문법 목차 열기">📚 문법·진도</button>
-      </div>
+      <!-- v4.4: 레거시 도구 버튼(단어 익히기 · 문법·진도) 삭제 — 하단 탭은 홈화면·필수단어·단어활용·문법·독해·듣기 6개 -->
       <div class="mission-banner hidden" id="mission-banner" role="status" aria-live="polite">
         <p class="mission-banner-main" id="mission-banner-main" style="margin:0;">🎉 오늘 하루 미션 완료! (5/5)</p>
         <p class="mission-banner-sub" id="mission-banner-sub" style="margin:0;"></p>
@@ -1236,22 +1227,7 @@ button:active { transform: scale(.97); }
       <button class="btn sm sub-home" id="subhome-vcheck" type="button">🏠 홈화면</button>
     </div>
   <div id="vcheck-content">
-    <div class="card" style="padding:10px 12px;">
-      <div class="vc-steps" id="vc-steps" role="group" aria-label="필수단어 테스트 3단계 진행">
-        <button class="vc-step" type="button" data-vcstage="1" aria-pressed="false">
-          <span class="vc-step-k">1단계</span><span class="vc-step-n">중등 필수 800</span><span class="vc-step-p">0/10</span>
-        </button>
-        <span class="vc-arrow" aria-hidden="true">≫</span>
-        <button class="vc-step" type="button" data-vcstage="2" aria-pressed="false">
-          <span class="vc-step-k">2단계</span><span class="vc-step-n">중등 기본·고등 기초 1,202</span><span class="vc-step-p">0/10</span>
-        </button>
-        <span class="vc-arrow" aria-hidden="true">≫</span>
-        <button class="vc-step" type="button" data-vcstage="3" aria-pressed="false">
-          <span class="vc-step-k">3단계</span><span class="vc-step-n">고등 필수 1,003</span><span class="vc-step-p">0/10</span>
-        </button>
-        <span class="vc-carry-wrap hidden" id="vc-carry-step-wrap" style="display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 0;"></span>
-      </div>
-    </div>
+    <!-- v4.4: 1·2·3단계 가로 표시 줄(vc-steps) 삭제 — 30단어 출제·채점·단계 진행 로직(VC_STAGE · vcStage)은 그대로 유지 -->
 
     <div class="card hidden" id="yr-card" style="padding:12px 14px;">
       <div class="card-h" style="margin-bottom:8px;">
@@ -6839,6 +6815,22 @@ button:active { transform: scale(.97); }
     return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
   };
 
+  // ===== v4.4: 기기당 1회 전체 1일차 자동 리셋 — 기존 j3_* 저장값을 모두 지우고 오늘을 1주차_1일로 시작 =====
+  const RESET_VER = "v4.4-reset-20261222";
+  try {
+    if (localStorage.getItem("j3_reset_ver") !== RESET_VER && localStorage.getItem("j3_reset_ver") !== JSON.stringify(RESET_VER)) {
+      const _rmKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf("j3_") === 0) _rmKeys.push(k);
+      }
+      _rmKeys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+      localStorage.setItem("j3_reset_ver", JSON.stringify(RESET_VER));
+      localStorage.setItem("j3_start_date", JSON.stringify(todayStr()));
+      try { sessionStorage.removeItem("j3_pm"); sessionStorage.removeItem("j3_day"); } catch (e) {}
+    }
+  } catch (e) {}
+
   // ===== 52주(364일) 카운터 helpers =====
   const TOTAL_WEEKS = 52;
   const TOTAL_DAYS = TOTAL_WEEKS * 7; // 364일 = 평일 260강 + 주말 복습 104회
@@ -7004,7 +6996,7 @@ button:active { transform: scale(.97); }
     if (t === "solve") { solveVcheck = true; showTab("solve"); }   // 홈화면 = 홈 대시보드(필수단어 인라인)
     else showTab(t);
   }));
-  // v4.2: 하단 탭에서 빠진 레거시 화면(단어 익히기·문법·진도) 접근 버튼 — 약점·리포트(월간 성적레포트)는 헤더 버튼 유지
+  // v4.2: 하단 탭에서 빠진 레거시 화면(단어 익히기·문법·진도) 접근 버튼 — v4.4에서 홈 버튼 삭제, 리스너는 null-guard 유지
   const _openVocabTool = document.getElementById("open-vocab-tool-btn");
   if (_openVocabTool) _openVocabTool.addEventListener("click", () => showTab("vocab"));
   const _openCurriTool = document.getElementById("open-curri-tool-btn");
@@ -7107,9 +7099,8 @@ button:active { transform: scale(.97); }
     document.getElementById("pace-now-label").textContent = formatWeekDay(s.currentDay);
     document.getElementById("pace-now-of").textContent = `/ ${formatWeekDay(TOTAL_DAYS)} (${s.currentDay} / ${TOTAL_DAYS}일)`;
     document.getElementById("pace-goal").textContent = `시작일 ${startDate} · 오늘 목표 ${formatWeekDay(s.targetDay)} (${dayKind(s.targetDay)})`;
-    const badge = document.getElementById("pace-badge");
-    badge.className = "pace-badge " + s.cls;
-    badge.textContent = s.badge;
+    const badge = document.getElementById("pace-badge");   // v4.4: 히어로 배지 삭제 → null-guard
+    if (badge) { badge.className = "pace-badge " + s.cls; badge.textContent = s.badge; }
     const note = document.getElementById("pace-note");
     note.className = "pace-note" + (s.cls === "late" ? " late" : "");
     note.textContent = s.note;
@@ -8699,6 +8690,7 @@ button:active { transform: scale(.97); }
     if (b) b.addEventListener("click", () => vcStartCarryRound());
   };
   const renderVCSteps = () => {
+    // v4.4: #vc-steps 줄 삭제 — 노드가 없으면 빈 목록(안전)
     document.querySelectorAll("#vc-steps [data-vcstage]").forEach(b => {
       const s = Number(b.dataset.vcstage);
       const stat = vcStageStat(s);
@@ -10315,7 +10307,7 @@ button:active { transform: scale(.97); }
       + (q.segments || []).map((s, i) => `<div class="lst-seg-block"><p class="lst-seg-cap">${esc(s.label || ("구간 " + (i + 1)))} · ${s.dur || 0}초</p><p class="lst-script">${mk(s.script || "")}</p><p class="lst-ko">${esc(s.ko || "")}</p></div>`).join("")
       + `</div>`;
   };
-  // ===== v4.0 홈: 52주 난이도 커브 · 주차별 필수단어 목표 · 로드맵 배지 =====
+  // ===== v4.0 홈: 52주 난이도 커브 · 주차별 필수단어 목표 · 로드맵 배지 (v4.4: 히어로 문구 삭제 → null-guard로 안전) =====
   const renderV4Curve = () => {
     const wk = weekOfDay(paceInfo().currentDay);
     const wt = getWeekVocabTarget(wk);
