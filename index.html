@@ -506,6 +506,12 @@ button:active { transform: scale(.97); }
 .hint-step { margin: 0 0 4px; font-size: 13.5px; line-height: 1.55; }
 .hint-step:last-child { margin-bottom: 0; }
 .hint-step b { font-weight: 800; margin-right: 6px; text-decoration: underline; }
+/* v4.1: 힌트 ↔ 지문 동일 색 사각형 하이라이트 */
+.hl-box { display: inline; padding: 1px 5px; border-radius: 5px; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.hl-c0 { background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; }
+.hl-c1 { background: #DBEAFE; border: 1px solid #3B82F6; color: #1E40AF; }
+.hl-c2 { background: #FCE7F3; border: 1px solid #EC4899; color: #9D174D; }
+.hl-c3 { background: #EDE9FE; border: 1px solid #8B5CF6; color: #5B21B6; }
 .dot.peek { background: var(--amber); }
 
 /* Vocab card */
@@ -1102,8 +1108,8 @@ button:active { transform: scale(.97); }
           <button class="btn sm" id="q-toggle-btn" disabled>해석팁</button>
           <button class="btn sm primary" id="q-confirm-btn" disabled>확인</button>
           <button class="btn sm reveal-orange" id="q-reveal-btn" style="background:linear-gradient(135deg,#F97316,#EA580C);color:#fff;font-weight:700;border:0;box-shadow:0 4px 12px rgba(249,115,22,.28);" disabled>정답 확인</button>
-          <button class="btn sm" id="q-prev-btn">이전</button>
-          <button class="btn sm" id="q-next-btn">다음</button>
+          <button class="btn sm" id="q-prev-btn">&lt; 이전</button>
+          <button class="btn sm" id="q-next-btn">다음 &gt;</button>
         </div>
 
         <div class="feedback hidden" id="q-hint" style="color:var(--amber);"></div>
@@ -2929,7 +2935,17 @@ button:active { transform: scale(.97); }
         "point": "목적어 their score를 받는 능동 과거형. in just a month = ‘단 한 달 만에’."
       }
     ],
-    "v4Unit": "G01"
+    "v4Unit": "G01",
+    "hintHl": [
+      [
+        "who",
+        "The students"
+      ],
+      [
+        "practiced",
+        "their score"
+      ]
+    ]
   },
   {
     "id": "g12",
@@ -3017,7 +3033,17 @@ button:active { transform: scale(.97); }
         "point": "those who = ~한 사람들. stay up late = 늦게까지 깨어 있다."
       }
     ],
-    "v4Unit": "G04"
+    "v4Unit": "G04",
+    "hintHl": [
+      [
+        "believe",
+        "that"
+      ],
+      [
+        "regular sleep",
+        "many researchers"
+      ]
+    ]
   },
   {
     "id": "g13",
@@ -3105,7 +3131,17 @@ button:active { transform: scale(.97); }
         "point": "save A from -ing = A가 ~하지 않게 해 주다."
       }
     ],
-    "v4Unit": "G02"
+    "v4Unit": "G02",
+    "hintHl": [
+      [
+        "of",
+        "from"
+      ],
+      [
+        "A list",
+        "mistakes"
+      ]
+    ]
   },
   {
     "id": "g14",
@@ -3127,7 +3163,7 @@ button:active { transform: scale(.97); }
     "tip": "문장 끝 last weekend가 시제를 결정해요. 과거를 알려 주는 말이 있으면 동사를 과거형으로 맞춰요.",
     "hints": [
       "문장 끝 시간 표현(last weekend)이 시제를 결정해요.",
-      "last weekend는 과거라 visit을 과거형으로 바꿔야 해요. 규칙동사는 뒤에 -ed를 붙여요."
+      "last weekend는 과거라 visit을 과거형으로 바꿔야 해요. 규칙동사는 뒤에 -ed를 붙여요. walked, picked처럼요."
     ],
     "choices": [
       "visit",
@@ -3193,7 +3229,17 @@ button:active { transform: scale(.97); }
         "point": "not ~ until = ~까지 ~하지 않다(저녁이 되어서야 떠났다). did not 뒤에는 동사원형."
       }
     ],
-    "v4Unit": "G05"
+    "v4Unit": "G05",
+    "hintHl": [
+      [
+        "last weekend"
+      ],
+      [
+        "visit",
+        "walked",
+        "picked"
+      ]
+    ]
   },
   {
     "id": "g21",
@@ -3214,8 +3260,8 @@ button:active { transform: scale(.97); }
     "ko": "나는 아직도 내가 서두르지 않게 도와준 충고를 기억한다. 시험 전마다 언니는 나에게 각 문제를 두 번 읽으라고 말하곤 했다. 언니의 단순한 한마디가 내 공부 방식을 바꾸었고, 지금은 부주의한 실수를 덜 하게 되었다.",
     "tip": "선행사 the advice 뒤에 주어가 빠진 절이 오면 주격 관계대명사예요. 선행사가 있으면 what은 쓸 수 없어요.",
     "hints": [
-      "빈칸 앞에 선행사가 있는지, 뒤 절에 주어·목적어가 빠졌는지 확인하세요.",
-      "선행사 the advice가 있고 뒤 절에 주어가 빠져 있어요. 선행사가 있으면 what은 쓸 수 없어요."
+      "빈칸 앞에 선행사 the advice가 있는지, 뒤 절에 주어·목적어가 빠졌는지 확인하세요.",
+      "선행사 the advice 뒤 절에는 주어가 빠져 있고 동사 helped가 있어요. 선행사가 있으면 what은 쓸 수 없어요."
     ],
     "choices": [
       "what",
@@ -3281,7 +3327,15 @@ button:active { transform: scale(.97); }
         "point": "stop + 동명사 = ~하는 것을 멈추다."
       }
     ],
-    "v4Unit": "G20"
+    "v4Unit": "G20",
+    "hintHl": [
+      [
+        "the advice"
+      ],
+      [
+        "helped"
+      ]
+    ]
   },
   {
     "id": "g22",
@@ -3302,8 +3356,8 @@ button:active { transform: scale(.97); }
     "ko": "그는 다음 라운드 전에 짧은 휴식을 취하기로 결정했다. 경기는 길었고, 그의 손은 점점 지치고 있었다. 십 분을 쉰 뒤, 그는 돌아와서 훨씬 더 좋은 경기를 펼쳤다.",
     "tip": "decide는 목적어로 to부정사만 쓰는 동사예요. ‘decide to 동사원형’을 한 덩어리로 기억해요.",
     "hints": [
-      "decide 뒤 목적어 자리에 올 준동사 형태를 떠올려 보세요.",
-      "decide는 ‘~하기로 결정하다’라는 뜻으로 to부정사와 짝을 이뤄요."
+      "decided 뒤 목적어 자리에 올 준동사 형태를 떠올려 보세요.",
+      "decided는 ‘~하기로 결정하다’라는 뜻으로 to부정사와 짝을 이뤄요. decided 뒤에 a short break가 이어지는 흐름을 보세요."
     ],
     "choices": [
       "taking",
@@ -3369,7 +3423,15 @@ button:active { transform: scale(.97); }
         "point": "전치사 after 뒤 명사구. after + 명사 = ~한 뒤."
       }
     ],
-    "v4Unit": "G11"
+    "v4Unit": "G11",
+    "hintHl": [
+      [
+        "decided"
+      ],
+      [
+        "a short break"
+      ]
+    ]
   },
   {
     "id": "g23",
@@ -3457,7 +3519,16 @@ button:active { transform: scale(.97); }
         "point": "현재완료 has + p.p. = 그 이후로 이어진 결과. two more = 두 편 더."
       }
     ],
-    "v4Unit": "G14"
+    "v4Unit": "G14",
+    "hintHl": [
+      [
+        "The book",
+        "by"
+      ],
+      [
+        "became"
+      ]
+    ]
   },
   {
     "id": "g24",
@@ -3545,7 +3616,15 @@ button:active { transform: scale(.97); }
         "point": "선행사 my little brother를 꾸미는 주격 관계대명사 who."
       }
     ],
-    "v4Unit": "G10"
+    "v4Unit": "G10",
+    "hintHl": [
+      [
+        "smells"
+      ],
+      [
+        "The soup"
+      ]
+    ]
   },
   {
     "id": "g32",
@@ -3566,7 +3645,7 @@ button:active { transform: scale(.97); }
     "ko": "많은 학생들은 손으로 노트 필기하는 것이 타이핑하는 것보다 기억에 더 도움이 된다고 믿는다. 손이 천천히 움직일 때, 뇌는 무엇이 중요한지 결정할 시간이 더 많아진다. 사실 이 추가적인 노력은 수업이 끝난 뒤에도 기억을 더 강하게 만든다.",
     "tip": "밑줄 ①~⑤는 ‘절마다 주어-동사 짝’을 찾아 점검해요. 마지막 문장 주어 this extra effort(단수)에 동사가 적절한지부터 확인해 보세요.",
     "hints": [
-      "밑줄마다 절의 주어와 동사를 짝지어 보며 어법을 점검하세요.",
+      "밑줄마다 절의 주어와 동사를 짝지어 보며 어법을 점검하세요. 예를 들어 Many students, the hand처럼 주어를 먼저 찾아보세요.",
       "마지막 문장의 주어는 단수 명사구 this extra effort예요. 동사가 주어의 수에 맞는 형태인지 확인해 보세요."
     ],
     "choices": [
@@ -3633,7 +3712,16 @@ button:active { transform: scale(.97); }
         "point": "주어 this extra effort(단수) → 동사 makes. make + 목적어 + 형용사(stronger) = ~을 더 강하게 만들다."
       }
     ],
-    "v4Unit": "G24"
+    "v4Unit": "G24",
+    "hintHl": [
+      [
+        "Many students",
+        "the hand"
+      ],
+      [
+        "this extra effort"
+      ]
+    ]
   },
   {
     "id": "g34",
@@ -3653,8 +3741,8 @@ button:active { transform: scale(.97); }
     "ko": "우리 마을에는 오래된 다리가 있다. 그 다리는 100년 전에 지어졌다. 이 다리 덕분에 학생들은 강 건너 학교에 안전하게 갈 수 있다.",
     "tip": "‘다리가 지어졌다’는 수동 → be동사 + 과거분사. ago를 보고 시제는 과거로 맞춰요.",
     "hints": [
-      "주어 The bridge가 ‘지어지는’ 대상(수동)인지 확인하고 be동사 + 과거분사 틀을 잡으세요.",
-      "100 years ago는 과거 시제 신호이고, 단수 주어에 맞는 be동사를 골라야 해요."
+      "주어 The bridge가 ‘지어지는’ 대상(수동)인지 확인하고 ‘be built’ 틀을 잡으세요.",
+      "100년 전(100 years ago)은 과거 시제 신호이고, 단수 주어에 맞는 be동사를 골라야 해요."
     ],
     "choices": [
       "The bridge is built 100 years ago.",
@@ -3720,7 +3808,15 @@ button:active { transform: scale(.97); }
         "point": "ago는 ‘~전에’라는 뜻으로 과거 시제를 이끄는 시간 표현."
       }
     ],
-    "v4Unit": "G17"
+    "v4Unit": "G17",
+    "hintHl": [
+      [
+        "be built"
+      ],
+      [
+        "100년 전"
+      ]
+    ]
   },
   {
     "id": "r11",
@@ -3824,7 +3920,16 @@ button:active { transform: scale(.97); }
         "point": "‘not A but B’ = A가 아니라 B. how + 형용사/부사 + 주어 + 동사(간접의문문 어순)로 ‘얼마나 많은지 / 얼마나 자신 있게’를 비교."
       }
     ],
-    "v4Type": "R04"
+    "v4Type": "R04",
+    "hintHl": [
+      [
+        "However"
+      ],
+      [
+        "not",
+        "but"
+      ]
+    ]
   },
   {
     "id": "r12",
@@ -3850,7 +3955,7 @@ button:active { transform: scale(.97); }
     "tip": "However(목록 암기의 한계) → On the other hand(문맥 속 단어) → So(결론)의 흐름이에요. So 뒤 ‘less time on word lists and more time reading and listening’이 요지예요.",
     "hints": [
       "‘However’와 ‘On the other hand’로 대조되는 두 방법을 찾고, ‘So’ 뒤 결론 문장에 밑줄을 그으세요.",
-      "필자는 ‘문맥 없이 외운 단어는 잊힌다’와 ‘이야기·대화 속 단어는 의미와 연결된다’를 대조하고 있어요."
+      "필자는 ‘words learned without context’(문맥 없이 외운 단어)와 ‘connect the words to meaning’(의미와 연결)을 대조하고 있어요."
     ],
     "choices": [
       "단어 목록을 더 체계적으로 정리하면 어휘력이 빨리 늘어난다.",
@@ -3928,7 +4033,18 @@ button:active { transform: scale(.97); }
         "point": "명사 words 뒤 과거분사 learned(수동 수식: ‘익혀진 단어’). 명사 뒤 분사구는 괄호로 묶어 ‘문맥 없이 익힌 단어’로 읽어요."
       }
     ],
-    "v4Type": "R04"
+    "v4Type": "R04",
+    "hintHl": [
+      [
+        "However",
+        "On the other hand",
+        "So"
+      ],
+      [
+        "words learned without context",
+        "connect the words to meaning"
+      ]
+    ]
   },
   {
     "id": "r13",
@@ -3953,7 +4069,7 @@ button:active { transform: scale(.97); }
     "ko": "부산시는 2023년에 ‘그린 버스 정류장’이라는 사업을 시작했다. 작업자들은 150개 버스 정류장의 지붕을 작은 식물과 꽃으로 덮었다. 그 식물들은 여름에 지붕 아래의 공기를 약 3도 정도 시원하게 해 준다. 식물들은 또 미세 먼지를 잡아서 정류장 주변의 공기가 더 깨끗해진다. 버스를 기다리는 사람들은 이제 정류장이 더 쾌적하게 느껴진다고 말한다. 이 사업이 도시가 에너지를 절약하도록 도왔기 때문에, 다른 도시들도 이제 같은 아이디어를 연구하고 있다.",
     "tip": "선택지의 숫자(2023년·3도)와 주어(작업자·식물·시민)를 지문에서 하나씩 대조해요. ‘people who wait for a bus say’ 부분이 핵심 근거예요.",
     "hints": [
-      "각 선택지의 숫자와 사실을 지문에서 차례로 찾아 대조하세요. 마지막 문장의 ‘다른 도시들’ 내용도 확인하세요.",
+      "각 선택지의 숫자(2023, 150, three degrees)와 사실을 지문에서 차례로 찾아 대조하세요. 마지막 문장의 other cities 내용도 확인하세요.",
       "지문에는 버스를 기다리는 사람들이 정류장이 ‘더 쾌적해졌다(feel more pleasant)’고 말한다고 되어 있어요."
     ],
     "choices": [
@@ -4032,7 +4148,18 @@ button:active { transform: scale(.97); }
         "point": "Because + 절 = ‘~ 때문에’(이유). help + 목적어 + 동사원형(save) 구문 — to 없는 원형에 주의!"
       }
     ],
-    "v4Type": "R06"
+    "v4Type": "R06",
+    "hintHl": [
+      [
+        "2023",
+        "150",
+        "three degrees",
+        "other cities"
+      ],
+      [
+        "feel more pleasant"
+      ]
+    ]
   },
   {
     "id": "r14",
@@ -4057,7 +4184,7 @@ button:active { transform: scale(.97); }
     "ko": "언어를 배우는 데는 시간이 걸리지만, 작은 습관들이 큰 차이를 만들 수 있다. 매일 밤 새로운 단어를 복습하는 학생은 시험 직전에만 공부하는 학생보다 그것들을 더 잘 기억한다. 수업 중 손으로 쓴 노트 역시 뇌가 핵심 내용을 기억하도록 돕는다. 선생님이 어려운 규칙을 설명하실 때, 학생들은 자신의 말로 짧은 예문을 써야 한다. 매일 반복되는 이 작은 행동들은 강한 기억을 만든다. 결국 꾸준한 노력이 언어 학습을 훨씬 쉽게 만든다.",
     "tip": "밑줄마다 ‘주어-동사 수일치’와 ‘준동사 자리’를 확인해요. When절 주어 The teacher가 단수인지부터 봐요.",
     "hints": [
-      "밑줄마다 그 절의 주어와 동사를 짝지어 수일치를 확인하세요.",
+      "밑줄마다 그 절의 주어와 동사를 짝지어 수일치를 확인하세요. 예를 들어 A student, The notes처럼 주어를 먼저 찾아보세요.",
       "When절의 주어는 The teacher(3인칭 단수)예요. 현재 동사에 -s가 붙어야 하는지 점검하세요."
     ],
     "choices": [
@@ -4136,7 +4263,16 @@ button:active { transform: scale(.97); }
         "point": "명사 뒤 과거분사 written(수동 수식 ‘손으로 쓰인 노트’). help + 목적어 + 동사원형(remember) 구문."
       }
     ],
-    "v4Type": "R07"
+    "v4Type": "R07",
+    "hintHl": [
+      [
+        "A student",
+        "The notes"
+      ],
+      [
+        "The teacher"
+      ]
+    ]
   },
   {
     "id": "r21",
@@ -4161,8 +4297,8 @@ button:active { transform: scale(.97); }
     "ko": "많은 사람들은 의지력이 타고나는 것이라고 믿지만, 연구는 의지력이 근육처럼 작동한다는 것을 보여 준다. 의지력은 그것을 사용하는 연습을 할 때 더 강해지고, 너무 많이 사용하면 지치게 된다. 예를 들어, 쉬지 않고 몇 시간 동안 공부하는 학생들은 휴대폰의 유혹을 참는 것이 더 쉽다고 느낄지도 모른다. 이것은 그들이 게으르다는 뜻이 아니다. 단지 그 순간에 그들의 의지력이 지쳐 있을 뿐이다. 따라서 짧게 쉬고 간식을 조금 먹는 것은 학생들이 자제력을 강화하도록 도울 수 있다. 다시 말해, 짧은 휴식은 나중에 집중하는 능력을 회복시켜 줄 수 있다.",
     "tip": "‘의지력 = 근육’이라는 비유를 잡아요. 쉬지 않고 공부하면 의지력이 ‘지친다’는 흐름과 그 문장이 이어지는지 확인하세요.",
     "hints": [
-      "글의 중심 비유(의지력=근육)와 ‘지치면(tired) 어떻게 되는지’ 흐름을 먼저 파악하세요.",
-      "의지력이 지쳤을 때는 참는 것이 ‘더 어려워’지므로, ‘더 쉽다’는 뜻의 형용사가 오면 문맥과 반대예요."
+      "글의 중심 비유(의지력=muscle, 근육)와 ‘지치면(tired) 어떻게 되는지’ 흐름을 먼저 파악하세요.",
+      "의지력이 지쳤을 때는(too much 사용 뒤) 참는 것이 ‘더 어려워’지므로, ‘더 쉽다’는 뜻의 형용사가 오면 문맥과 반대예요."
     ],
     "choices": [
       "① stronger",
@@ -4240,7 +4376,16 @@ button:active { transform: scale(.97); }
         "point": "동명사구 주어(taking ~ and eating ~)는 단수 취급 → can help. help + 목적어 + 동사원형(strengthen)."
       }
     ],
-    "v4Type": "R08"
+    "v4Type": "R08",
+    "hintHl": [
+      [
+        "muscle",
+        "tired"
+      ],
+      [
+        "too much"
+      ]
+    ]
   },
   {
     "id": "r22",
@@ -4266,7 +4411,7 @@ button:active { transform: scale(.97); }
     "tip": "Instead(대안)와 As a result(결과)를 표시해요. ‘rather than a passive walk’와 대조되는 말이 빈칸에 들어가야 해요.",
     "hints": [
       "Instead와 As a result로 이어지는 흐름을 잡고, 빈칸이 결론의 핵심 요소임을 확인하세요.",
-      "빈칸 뒤 ‘rather than a passive walk through words’와 반대되는 이미지를 고르세요. ‘질문 설정·경험과 연결·주의’라는 앞 문장의 근거들이 힌트예요."
+      "빈칸 뒤 ‘rather than a passive walk through words’와 반대되는 이미지를 고르세요. ‘setting questions·connect new ideas·pay attention’이라는 앞 문장의 근거들이 힌트예요."
     ],
     "choices": [
       "a quick way to finish books",
@@ -4344,7 +4489,19 @@ button:active { transform: scale(.97); }
         "point": "2형식 동사 becomes 뒤 보어 자리. ‘rather than’ = ‘~라기보다’ 대조 구문이라 앞의 능동적 행동과 대조되는 명사구가 와야 해요."
       }
     ],
-    "v4Type": "R09"
+    "v4Type": "R09",
+    "hintHl": [
+      [
+        "Instead",
+        "As a result"
+      ],
+      [
+        "rather than a passive walk through words",
+        "setting questions",
+        "connect new ideas",
+        "pay attention"
+      ]
+    ]
   },
   {
     "id": "r23",
@@ -4369,8 +4526,8 @@ button:active { transform: scale(.97); }
     "ko": "많은 학생들은 쉬지 않고 오랫동안 공부하는 것이 배우는 가장 좋은 방법이라고 생각한다. 그러나 연구는 집중해서 일한 지 약 50분이 지나면 우리의 주의력이 급격히 떨어진다는 것을 보여 준다. 주의력이 떨어지면, 같은 페이지를 다시 읽는 것은 흔히 헛수고가 된다. 대신에, 짧게 산책을 하거나 물을 마시는 것은 뇌가 최상의 상태로 돌아오도록 도울 수 있다. 규칙적인 휴식을 계획하는 학생들은 멈추지 않고 공부하는 학생들보다 더 많은 것을 기억하는 경향이 있다.",
     "tip": "(A) 앞뒤 문장의 방향(통념 ↔ 연구 결과)을 보고, (B)는 앞 문장의 문제를 ‘대안’으로 받는 말인지 확인해요.",
     "hints": [
-      "(A)는 앞 문장(장시간 공부가 최고)과 뒤 문장(50분 뒤 집중력 하락)의 방향이 같은지 반대인지 판단하세요.",
-      "(B) 앞은 ‘다시 읽기는 헛수고’, 뒤는 ‘산책·물 마시기’라는 해결책이에요. 예시가 아니라 대안을 이끄는 연결사가 필요해요."
+      "(A)는 앞 문장(장시간 공부가 최고)과 뒤 문장(50 minutes 뒤 집중력 하락)의 방향이 같은지 반대인지 판단하세요.",
+      "(B) 앞은 reading the same page again is often wasted effort, 뒤는 taking a short walk or drinking some water라는 해결책이에요. 예시가 아니라 대안을 이끄는 연결사가 필요해요."
     ],
     "choices": [
       "(A) Therefore / (B) However",
@@ -4448,7 +4605,18 @@ button:active { transform: scale(.97); }
         "point": "동명사구 주어(reading ~)는 단수 취급 → is. wasted effort = ‘낭비된 노력’."
       }
     ],
-    "v4Type": "R10"
+    "v4Type": "R10",
+    "hintHl": [
+      [
+        "(A)",
+        "50 minutes"
+      ],
+      [
+        "(B)",
+        "reading the same page again is often wasted effort",
+        "taking a short walk or drinking some water"
+      ]
+    ]
   },
   {
     "id": "r24",
@@ -4473,8 +4641,8 @@ button:active { transform: scale(.97); }
     "ko": "많은 동물들이 어둠 속에서 길을 찾기 위해 소리를 사용하며, 박쥐는 가장 좋은 예 중 하나이다. 박쥐는 짧은 소리를 내보내고 돌아오는 메아리를 듣는다. 그런 다음 그들은 곤충이 어디에 숨어 있는지 알기 위해 메아리를 비교한다. 오랜 비행 후에도 이 동물들이 계속 사냥할 수 있는 것은 메아리를 읽는 데 익숙하기 때문이다. 그러나 어떤 곤충들은 도망치는 법을 배웠다. 이 곤충들은 박쥐의 소리를 듣고 재빨리 달아날 수 있지만, 박쥐는 반대로 그들 자신만의 특별한 소리를 사용해 곤충들을 혼란스럽게 만든다. 밤에 사냥할 때 그들은 점점 더 빠른 소리를 내보낸다.",
     "tip": "지칭어를 만나면 바로 앞 문장의 주어·목적어를 되짚어요. 앞 문장의 ‘Some insects’가 다음 문장의 주어로 어떻게 이어지는지 확인하세요.",
     "hints": [
-      "각 밑줄 친 표현이 가리키는 말을 바로 앞 문장에서 찾아 동그라미로 연결해 보세요.",
-      "‘They’·‘these animals’·‘their’·‘they’는 모두 박쥐(bats)를 가리켜요. 곤충을 가리키는 표현이 섞여 있는지 찾아보세요."
+      "각 밑줄 친 표현이 가리키는 말을 바로 앞 문장에서 찾아 동그라미로 연결해 보세요. 예를 들어 bats처럼 앞 문장에 나온 명사를 찾아보세요.",
+      "‘They’·‘these animals’·‘their’·‘they’는 모두 박쥐(bats)를 가리켜요. insects를 가리키는 표현이 섞여 있는지 찾아보세요."
     ],
     "choices": [
       "① They",
@@ -4552,7 +4720,15 @@ button:active { transform: scale(.97); }
         "point": "be used to + 동명사(reading) = ‘~하는 데 익숙하다’. be used to + 동사원형(‘~하는 데 쓰이다’)과 구별이 포인트!"
       }
     ],
-    "v4Type": "R03"
+    "v4Type": "R03",
+    "hintHl": [
+      [
+        "bats"
+      ],
+      [
+        "insects"
+      ]
+    ]
   },
   {
     "id": "r32",
@@ -4578,7 +4754,7 @@ button:active { transform: scale(.97); }
     "tip": "(A)의 ‘It then’은 주어진 글 ‘the brain replays ~’를 받고, (B)의 ‘However, this process’는 (A)의 과정을 받아요. (C)의 ‘So’는 결론 문장이에요.",
     "hints": [
       "(A)의 ‘It then’이 가리키는 대상과 (B)의 ‘this process’가 가리키는 내용이 무엇인지 찾아 연결하세요.",
-      "‘replay → keep(유지)’가 이어지고, ‘However, only works if you actually sleep’ 뒤에 ‘So, do not skip sleep’ 결론이 와야 자연스러워요."
+      "‘replays → keeps(유지)’가 이어지고, ‘However, this process only works if you actually sleep enough’ 뒤에 ‘So the next time you have an important test, do not skip sleep’ 결론이 와야 자연스러워요."
     ],
     "choices": [
       "(A)-(C)-(B)",
@@ -4644,7 +4820,20 @@ button:active { transform: scale(.97); }
         "point": "who절이 Students를 꾸미고 may lose가 본동사. what they studied = ‘그들이 공부한 것’(what 명사절)."
       }
     ],
-    "v4Type": "R11"
+    "v4Type": "R11",
+    "hintHl": [
+      [
+        "It then",
+        "this process"
+      ],
+      [
+        "replays",
+        "keeps",
+        "However",
+        "sleep enough",
+        "do not skip sleep"
+      ]
+    ]
   },
   {
     "id": "r33",
@@ -4670,7 +4859,7 @@ button:active { transform: scale(.97); }
     "tip": "주어진 문장의 ‘A simple way to do this’에서 this가 가리키는 말(스스로 시험하기·떠올리기)을 찾아요. ‘close the book’은 앞 문장 ‘without looking at the book’과 이어져요.",
     "hints": [
       "주어진 문장의 ‘this’가 가리키는 내용을 앞에서 찾으세요. ‘testing yourself’와 ‘recall an answer without looking at the book’이 단서예요.",
-      "‘close the book and write down what you remember’는 ‘책을 보지 않고 떠올리기’의 구체적인 방법이에요. 그 뒤의 ‘That effort’가 이 문장을 받아요."
+      "‘close the book and write down everything you can remember’는 ‘책을 보지 않고 떠올리기’의 구체적인 방법이에요. 그 뒤의 ‘That effort’가 이 문장을 받아요."
     ],
     "choices": [
       "①",
@@ -4736,7 +4925,17 @@ button:active { transform: scale(.97); }
         "point": "When + 현재절 = 일반적 상황. without + 동명사(looking) = ‘~함이 없이’. has to V = ‘~해야 한다’."
       }
     ],
-    "v4Type": "R12"
+    "v4Type": "R12",
+    "hintHl": [
+      [
+        "testing yourself",
+        "recall an answer without looking at the book"
+      ],
+      [
+        "close the book and write down everything you can remember",
+        "That effort"
+      ]
+    ]
   },
   {
     "id": "g15",
@@ -4824,6 +5023,14 @@ button:active { transform: scale(.97); }
         "expr": "because he wakes up late",
         "point": "because + S + V: 이유를 나타내는 접속사. 3인칭 단수 주어 he라서 동사에 -s(wakes)를 붙여요."
       }
+    ],
+    "hintHl": [
+      [
+        "My brother"
+      ],
+      [
+        "eat"
+      ]
     ]
   },
   {
@@ -4847,7 +5054,7 @@ button:active { transform: scale(.97); }
     "tip": "앞 문장 ‘You look really tired’와 뒤의 ‘다음 날 시험’이라는 맥락은 조언을 하고 있어요. 조언에는 ‘~하는 게 좋겠다, ~해야 한다’는 뜻의 조동사가 어울려요.",
     "hints": [
       "빈칸 뒤에 동사원형 go가 있으니 조동사 자리예요. 문맥이 충고(조언)인지, 금지인지, 필요 없음인지 구별하세요.",
-      "‘피곤해 보여 → 일찍 자라 → 시험에서 졸지 않게’라는 흐름을 보세요. 강한 금지가 아니라 ‘~하는 게 좋겠다’는 권고를 나타내는 조동사를 고르세요."
+      "‘tired → go to bed earlier → sleepy’라는 흐름을 보세요. 강한 금지가 아니라 ‘~하는 게 좋겠다’는 권고를 나타내는 조동사를 고르세요."
     ],
     "choices": [
       "should",
@@ -4912,6 +5119,16 @@ button:active { transform: scale(.97); }
         "expr": "If you don't get enough sleep, you may feel sleepy during tomorrow's test.",
         "point": "if + 현재, 주절 may + 동사원형: 조건과 결과. 조건 부사절에서는 will 대신 현재시제를 써요."
       }
+    ],
+    "hintHl": [
+      [
+        "go"
+      ],
+      [
+        "tired",
+        "bed earlier",
+        "sleepy"
+      ]
     ]
   },
   {
@@ -5000,6 +5217,14 @@ button:active { transform: scale(.97); }
         "expr": "For about an hour after dinner.",
         "point": "for + 기간: ‘~ 동안’. ‘얼마나 오래’를 묻는 How long의 대답 형태."
       }
+    ],
+    "hintHl": [
+      [
+        "For about an hour"
+      ],
+      [
+        "every day"
+      ]
     ]
   },
   {
@@ -5088,6 +5313,14 @@ button:active { transform: scale(.97); }
         "expr": "a man who dreamed of flying",
         "point": "선행사 a man(사람)을 꾸미는 주격 관계대명사 who. 전치사 of 뒤에는 동명사 flying."
       }
+    ],
+    "hintHl": [
+      [
+        "would fly"
+      ],
+      [
+        "be"
+      ]
     ]
   },
   {
@@ -5110,7 +5343,7 @@ button:active { transform: scale(.97); }
     "ko": "많은 학생들은 스스로가 정말로 얼마나 많은 시간이 있는지 묻지 않고 계획을 짜기 때문에 공부 계획을 지키기 어렵다고 느낀다. 너무 어려운 계획을 쓰면 곧 지쳐서 포기하게 된다. 공부에 성공하는 학생들은 보통 매주 계획을 점검하고 필요할 때 바꾼다. 이 작은 습관이 바쁜 주에도 계속 나아갈 수 있게 해 주므로, 좋은 계획은 완벽한 계획이 아니라 쉽게 바꿀 수 있는 계획이다.",
     "tip": "밑줄 ①~⑤를 ‘절마다 주어–동사 짝’으로 점검하세요. 마지막 문장 주어 This small habit이 단수인데 동사 형태가 맞는지부터 확인해 보세요.",
     "hints": [
-      "밑줄마다 절의 주어와 동사를 짝지어 보며 수일치·관계사·준동사를 점검하세요.",
+      "밑줄마다 절의 주어와 동사를 짝지어 보며 수일치·관계사·준동사를 점검하세요. 예를 들어 Students, study plans처럼 주어 역할을 하는 말을 먼저 찾아보세요.",
       "마지막 문장의 주어 This small habit(단수)과 동사 자리의 형태가 수일치에 맞는지 확인해 보세요."
     ],
     "choices": [
@@ -5176,6 +5409,15 @@ button:active { transform: scale(.97); }
         "expr": "a good plan is not one that is perfect, but one that can be changed easily",
         "point": "not A but B: A가 아니라 B. one(=a plan)을 꾸미는 목적격 관계대명사 that + 수동태 can be changed."
       }
+    ],
+    "hintHl": [
+      [
+        "Students",
+        "study plans"
+      ],
+      [
+        "This small habit"
+      ]
     ]
   },
   {
@@ -5268,6 +5510,16 @@ button:active { transform: scale(.97); }
         "expr": "A small rest can make your next hour of study much more effective.",
         "point": "make + 목적어 + 형용사(목적격 보어): ‘목적어를 ~하게 만들다’. much는 비교급 강조 부사."
       }
+    ],
+    "hintHl": [
+      [
+        "However"
+      ],
+      [
+        "rest for a few minutes",
+        "the brain organizes",
+        "more effective"
+      ]
     ]
   },
   {
@@ -5294,7 +5546,7 @@ button:active { transform: scale(.97); }
     "ko": "안녕하세요, 그린밸리 고등학교 학생 여러분! 우리 학교의 연례 책 축제가 5월 15일 금요일 학교 체육관에서 열립니다. 축제는 오전 10시에 시작해서 오후 4시에 끝납니다. 올해는 학생들이 더 이상 필요 없는 책을 가져와 다른 책과 바꿀 수 있습니다. 또한 도서관 2층에서 지역 작가 세 분을 만나고 그분들의 강연을 들을 수 있습니다. 축제에서는 점심이 판매되지 않으니 직접 가져오시기 바랍니다. 책 교환에 참여하고 싶다면 5월 10일까지 온라인으로 신청해 주세요.",
     "tip": "안내문 일치 문제는 선택지의 ‘날짜·장소·시간·대상·방법’을 하나씩 밑줄 치고 지문의 문장과 대조해요. ‘무료 제공’처럼 지문에 없는 말이 보이면 바로 표시하세요.",
     "hints": [
-      "선택지마다 날짜·장소·시간·사람·방법을 하나씩 표시하며 지문과 대조하세요.",
+      "선택지마다 날짜(Friday, May 15)·장소(school gym)·시간(10 a.m.)·사람(three local writers)·방법(sign up online)을 하나씩 표시하며 지문과 대조하세요.",
       "점심에 관한 문장은 ‘Lunch is not sold at the festival, so please bring your own.’이에요. ‘무료 제공’과 비교해 보세요."
     ],
     "choices": [
@@ -5360,6 +5612,18 @@ button:active { transform: scale(.97); }
         "expr": "students can bring books they no longer need",
         "point": "목적격 관계대명사 생략: books (that) they no longer need. no longer = ‘더 이상 ~않다’."
       }
+    ],
+    "hintHl": [
+      [
+        "Friday, May 15",
+        "school gym",
+        "10 a.m.",
+        "three local writers",
+        "sign up online"
+      ],
+      [
+        "Lunch is not sold at the festival, so please bring your own."
+      ]
     ]
   },
   {
@@ -7515,6 +7779,76 @@ button:active { transform: scale(.97); }
     }
   };
 
+  // v4.1: 독해·문법 힌트 ↔ 지문 동일 색 사각형 하이라이트 (초기 0건 · 힌트 1=앰버 · 힌트 2=스카이)
+  const HL_CLASSES = ["hl-c0", "hl-c1", "hl-c2", "hl-c3"];
+  const hlReEsc = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const hlPhraseRegex = (phrase) => {
+    const parts = String(phrase || "").trim().split(/\s+/).filter(Boolean).map(hlReEsc);
+    if (!parts.length) return null;
+    return new RegExp(parts.join("\\s+"), "gi");
+  };
+  const hlBoundaryOk = (text, start, end) => {
+    const b = start > 0 ? text.charAt(start - 1) : "";
+    const a = end < text.length ? text.charAt(end) : "";
+    return !/[A-Za-z0-9]/.test(b) && !/[A-Za-z0-9]/.test(a);
+  };
+  const hlEntriesFor = (q, upto) => {
+    const out = [];
+    const seen = new Set();
+    const src = (q && Array.isArray(q.hintHl)) ? q.hintHl : [];
+    for (let lv = 0; lv <= upto && lv < src.length; lv++) {
+      const arr = Array.isArray(src[lv]) ? src[lv] : [];
+      arr.forEach((phrase) => {
+        const p = String(phrase || "").trim();
+        if (!p) return;
+        const key = p.toLowerCase().replace(/\s+/g, " ");
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push({ phrase: p, level: lv, cls: HL_CLASSES[lv % HL_CLASSES.length] });
+      });
+    }
+    return out;
+  };
+  const hlMarkText = (text, entries, escapeOut) => {
+    const s = String(text == null ? "" : text);
+    if (!s || !entries || !entries.length) return escapeOut ? esc(s) : s;
+    const found = [];
+    entries.forEach((en) => {
+      const rx = hlPhraseRegex(en.phrase);
+      if (!rx) return;
+      let m;
+      while ((m = rx.exec(s)) !== null) {
+        const st = m.index, ed = st + m[0].length;
+        if (ed > st && hlBoundaryOk(s, st, ed)) found.push({ start: st, end: ed, level: en.level, cls: en.cls });
+        if (m.index === rx.lastIndex) rx.lastIndex++;
+      }
+    });
+    if (!found.length) return escapeOut ? esc(s) : s;
+    found.sort((a, b) => a.start - b.start || a.level - b.level || (b.end - b.start) - (a.end - a.start));
+    const picked = [];
+    let lastEnd = -1;
+    found.forEach((f) => { if (f.start >= lastEnd) { picked.push(f); lastEnd = f.end; } });
+    let out = "", cur = 0;
+    picked.forEach((f) => {
+      const pre = s.slice(cur, f.start), mid = s.slice(f.start, f.end);
+      out += (escapeOut ? esc(pre) : pre) + '<span class="hl-box ' + f.cls + '">' + (escapeOut ? esc(mid) : mid) + '</span>';
+      cur = f.end;
+    });
+    out += escapeOut ? esc(s.slice(cur)) : s.slice(cur);
+    return out;
+  };
+  const hlPassageHTML = (q, upto) => {
+    const raw = (q && (q.passage || q.body)) || "";
+    const entries = hlEntriesFor(q, upto);
+    if (!entries.length || !raw) return raw;
+    return String(raw).split(/(<[^>]+>)/).map((seg) => {
+      if (!seg) return "";
+      if (seg.charAt(0) === "<" && seg.charAt(seg.length - 1) === ">") return seg;
+      return hlMarkText(seg, entries, false);
+    }).join("");
+  };
+  const hlHintHTML = (q, hIdx, text) => hlMarkText(text, hlEntriesFor(q, hIdx), true);
+
   const renderQuestion = () => {
     cancelQAdvance();
     try { listenStop(); } catch (e) {}
@@ -7600,7 +7934,10 @@ button:active { transform: scale(.97); }
     const el = document.getElementById("q-hint");
     el.classList.remove("hidden");
     el.innerHTML = hs.slice(0, hintLv).map((h, i) =>
-      `<p class="hint-step"><b>힌트 ${i + 1}/2</b>${esc(h)}</p>`).join("");
+      `<p class="hint-step"><b>힌트 ${i + 1}/2</b>${hlHintHTML(q, i, h)}</p>`).join("");
+    // v4.1: 지문에도 같은 색 사각형 하이라이트를 힌트 단계에 맞춰 다시 그린다(초기·문항 이동 시 renderQuestion이 원문 복원)
+    const bodyEl = document.getElementById("q-body");
+    if (bodyEl) bodyEl.innerHTML = hlPassageHTML(q, hintLv - 1);
     const btn = document.getElementById("q-hint-btn");
     if (hintLv >= hs.length) { btn.textContent = "힌트 2/2 ✓"; btn.disabled = true; }
     else btn.textContent = `힌트 ${hintLv + 1}/2`;
