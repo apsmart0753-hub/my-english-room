@@ -991,6 +991,54 @@ button:active { transform: scale(.97); }
 .ow-ex { margin: 5px 0 0; font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.5; }
 .ow-ko { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
 .ow-foot { padding: 14px; margin-bottom: 18px; }
+/* ===== v5.1: 오늘의 단어 — 2열 그리드 · 큰 번호(01~30) · 심플 카드 ===== */
+#ow-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; margin-bottom: 14px; }
+#ow-list .ow-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 14px 16px 15px; border-radius: 18px; border: 1.5px solid var(--line); box-shadow: none; transition: background .15s ease, border-color .15s ease; }
+#ow-list .ow-card.done { background: linear-gradient(180deg, rgba(70,184,147,.08), rgba(70,184,147,.02)); border-color: rgba(70,184,147,.38); }
+#ow-list .ow-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#ow-list .ow-num { display: inline-block; min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; font-family: Hahmlet, Pretendard, serif; font-size: 28px; font-weight: 800; line-height: 1; color: var(--plum); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+#ow-list .ow-card.done .ow-num { color: var(--green); }
+#ow-list .ow-check-btn { flex: 0 0 auto; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--quiet); font-size: 12.5px; font-weight: 700; gap: 4px; }
+#ow-list .ow-check-btn:active { background: var(--fill); }
+#ow-list .ow-check-btn.on { background: var(--green-bg); color: var(--green); border-color: rgba(21,128,61,.35); font-weight: 800; }
+#ow-list .ow-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; margin-top: 6px; }
+#ow-list .ow-word { font-family: Hahmlet, Pretendard, serif; font-size: 25px; font-weight: 800; line-height: 1.18; color: var(--key); cursor: pointer; letter-spacing: -.01em; word-break: break-word; }
+#ow-list .ow-speak-btn { flex: 0 0 auto; width: 36px; min-width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 999px; background: var(--fill); font-size: 14px; line-height: 1; }
+#ow-list .ow-meta { margin: 3px 0 0; font-size: 12px; color: var(--quiet); font-weight: 600; line-height: 1.4; }
+#ow-list .ow-senses { display: flex; flex-direction: column; gap: 0; margin-top: 10px; }
+#ow-list .ow-sense { background: none; border-radius: 0; padding: 9px 0 0; margin: 0; border-top: 1px dashed var(--line); }
+#ow-list .ow-sense:first-child { padding-top: 0; border-top: 0; }
+#ow-list .ow-mean { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px; margin: 0; font-size: 15.5px; font-weight: 800; line-height: 1.35; color: var(--key); }
+#ow-list .ow-si { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 999px; background: var(--plum); color: var(--on-plum); font-size: 11px; font-weight: 800; flex: 0 0 auto; align-self: center; }
+#ow-list .ow-pos { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 7px; background: var(--word-bg); color: var(--word-tx); flex: 0 0 auto; }
+#ow-list .ow-mean-t { font-size: 15.5px; }
+#ow-list .ow-ex { margin: 5px 0 0; font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5; }
+#ow-list .ow-ko { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); line-height: 1.45; }
+@media (max-width: 719px) {
+  #ow-list { gap: 8px; margin-bottom: 12px; }
+  #ow-list .ow-card { padding: 10px 10px 12px; border-radius: 15px; }
+  #ow-list .ow-num { font-size: 22px; }
+  #ow-list .ow-check-btn { min-height: 32px; padding: 0 8px; font-size: 11px; }
+  #ow-list .ow-head { margin-top: 4px; gap: 4px; }
+  #ow-list .ow-word { font-size: 18px; }
+  #ow-list .ow-speak-btn { width: 32px; min-width: 32px; height: 32px; min-height: 32px; font-size: 12px; }
+  #ow-list .ow-meta { font-size: 10.5px; letter-spacing: -.01em; }
+  #ow-list .ow-senses { margin-top: 7px; }
+  #ow-list .ow-sense { padding-top: 7px; }
+  #ow-list .ow-mean { font-size: 13px; gap: 4px; }
+  #ow-list .ow-si { width: 15px; height: 15px; font-size: 9.5px; }
+  #ow-list .ow-pos { font-size: 9.5px; padding: 0 5px; border-radius: 5px; }
+  #ow-list .ow-mean-t { font-size: 13px; }
+  #ow-list .ow-ex { margin-top: 3px; font-size: 12px; line-height: 1.45; }
+  #ow-list .ow-ko { font-size: 11px; line-height: 1.4; }
+}
+@media (max-width: 359px) {
+  #ow-list .ow-num { font-size: 20px; }
+  #ow-list .ow-word { font-size: 16px; }
+  #ow-list .ow-mean, #ow-list .ow-mean-t { font-size: 12px; }
+  #ow-list .ow-ex { font-size: 11px; }
+  #ow-list .ow-ko { font-size: 10px; }
+}
 .wt-word { font-family: Hahmlet, Pretendard, serif; font-size: 32px; font-weight: 800; text-align: center; margin: 6px 0 2px; color: var(--key); word-break: break-word; }
 .wt-prompt { margin: 6px 0 4px; font-size: 14.5px; font-weight: 800; text-align: center; color: var(--text); }
 .wt-warn { color: var(--amber); font-weight: 800; font-size: 12.5px; }
@@ -1359,7 +1407,7 @@ button:active { transform: scale(.97); }
 
   </section>
 
-  <!-- TAB: 오늘의 단어 (v5.0 · 오늘 익힐 단어 리스트: 뜻별 분리 + 시험형 예문) -->
+  <!-- TAB: 오늘의 단어 (v5.1 · 2열 그리드 · 큰 번호 · 심플 카드) -->
   <section id="view-vcheck" class="hidden">
     <div class="sub-nav">
       <button class="btn sm sub-back" id="subback-vcheck" type="button">← 뒤로</button>
@@ -10976,20 +11024,20 @@ button:active { transform: scale(.97); }
       if (!w) return "";
       const done = !!rec.all || rec.done.indexOf(id) >= 0;
       const senses = senseListOf(w);
-      const meta = [w.pos || "", w.ipa || ""].filter(Boolean).join(" · ");
+      const meta = w.ipa || w.pos || "";
       return `<div class="card ow-card ${done ? "done" : ""}" data-ow-card="${esc(id)}">
         <div class="ow-top">
-          <div class="ow-head">
-            <span class="ow-num">${idx + 1}</span>
-            <span class="ow-word" data-ow-speak="${esc(id)}" role="button" tabindex="0" aria-label="${esc(w.word)} 발음 듣기">${esc(w.word)}</span>
-            <button class="btn sm ow-speak-btn" type="button" data-ow-speak="${esc(id)}" aria-label="${esc(w.word)} 발음 듣기">🔊</button>
-          </div>
-          <button class="btn sm ow-check-btn ${done ? "on" : ""}" type="button" data-ow-done="${esc(id)}" aria-pressed="${done ? "true" : "false"}">${done ? "✓ 익힘 완료" : "○ 익힘 체크"}</button>
+          <span class="ow-num" aria-label="${idx + 1}번 단어">${String(idx + 1).padStart(2, "0")}</span>
+          <button class="btn ow-check-btn ${done ? "on" : ""}" type="button" data-ow-done="${esc(id)}" aria-pressed="${done ? "true" : "false"}">${done ? "✓ 익힘 완료" : "○ 익힘 체크"}</button>
+        </div>
+        <div class="ow-head">
+          <span class="ow-word" data-ow-speak="${esc(id)}" role="button" tabindex="0" aria-label="${esc(w.word)} 발음 듣기">${esc(w.word)}</span>
+          <button class="btn ow-speak-btn" type="button" data-ow-speak="${esc(id)}" aria-label="${esc(w.word)} 발음 듣기">🔊</button>
         </div>
         ${meta ? `<p class="ow-meta">${esc(meta)}</p>` : ""}
         <div class="ow-senses">
           ${senses.map((s, si) => `<div class="ow-sense">
-            <p class="ow-mean"><span class="ow-pos">${esc(s.pos || "뜻")}</span><span class="ow-mean-t">${esc(s.mean)}</span>${senses.length > 1 ? `<span class="ow-si">뜻 ${si + 1}</span>` : ""}</p>
+            <p class="ow-mean">${senses.length > 1 ? `<span class="ow-si">${si + 1}</span>` : ""}<span class="ow-pos">${esc(s.pos || "뜻")}</span><span class="ow-mean-t">${esc(s.mean)}</span></p>
             ${s.ex ? `<p class="ow-ex">${esc(s.ex)}</p>` : ""}
             ${s.ko ? `<p class="ow-ko">${esc(s.ko)}</p>` : ""}
             ${(!s.ex && s.deriv && s.deriv.length) ? `<p class="ow-ko">파생: ${esc(s.deriv.join(", "))}</p>` : ""}
