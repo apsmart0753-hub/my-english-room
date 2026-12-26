@@ -1039,6 +1039,28 @@ button:active { transform: scale(.97); }
   #ow-list .ow-ex { font-size: 11px; }
   #ow-list .ow-ko { font-size: 10px; }
 }
+/* ===== v5.2: 오늘의 단어 헤더 — DAY 001 메인 헤드라인 ===== */
+#ow-top-card { padding: 18px 20px 16px; border: 1.5px solid rgba(124,106,230,.20); border-radius: var(--r-card); box-shadow: none; background: linear-gradient(135deg, rgba(124,106,230,.10) 0%, rgba(124,106,230,.025) 48%, rgba(70,184,147,.09) 100%), var(--card); }
+#ow-top-card .ow-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; margin-bottom: 8px; }
+#ow-top-card .ow-hero-eyebrow { display: inline-flex; align-items: center; margin: 0; font-size: 13px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; color: var(--plum); }
+#ow-top-card .ow-hero-count { color: var(--quiet); font-weight: 700; white-space: pre; }
+#ow-top-card .ow-hero-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 24px; flex-wrap: wrap; }
+#ow-top-card .ow-hero-day { margin: 0; font-family: Hahmlet, Pretendard, serif; font-size: 52px; font-weight: 800; line-height: .95; letter-spacing: -.02em; color: var(--key); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#ow-top-card .ow-hero-day .ow-hero-day-w { color: var(--plum); }
+#ow-top-card .ow-hero-prog { flex: 1 1 260px; max-width: 440px; min-width: 200px; padding-bottom: 4px; }
+#ow-top-card .ow-hero-guide { margin: 12px 0 0; }
+@media (max-width: 719px) {
+  #ow-top-card { padding: 14px 14px 13px; border-radius: 20px; }
+  #ow-top-card .ow-hero-top { margin-bottom: 6px; }
+  #ow-top-card .ow-hero-eyebrow { font-size: 12px; }
+  #ow-top-card .ow-hero-day { font-size: 40px; }
+  #ow-top-card .ow-hero-main { align-items: stretch; gap: 10px; }
+  #ow-top-card .ow-hero-prog { flex: 1 1 100%; max-width: none; min-width: 0; padding-bottom: 0; }
+  #ow-top-card .ow-hero-guide { margin-top: 10px; font-size: 12.5px; }
+}
+@media (max-width: 359px) {
+  #ow-top-card .ow-hero-day { font-size: 36px; }
+}
 .wt-word { font-family: Hahmlet, Pretendard, serif; font-size: 32px; font-weight: 800; text-align: center; margin: 6px 0 2px; color: var(--key); word-break: break-word; }
 .wt-prompt { margin: 6px 0 4px; font-size: 14.5px; font-weight: 800; text-align: center; color: var(--text); }
 .wt-warn { color: var(--amber); font-weight: 800; font-size: 12.5px; }
@@ -1407,26 +1429,28 @@ button:active { transform: scale(.97); }
 
   </section>
 
-  <!-- TAB: 오늘의 단어 (v5.1 · 2열 그리드 · 큰 번호 · 심플 카드) -->
+  <!-- TAB: 오늘의 단어 (v5.2 · DAY 001 메인 헤드라인 · 2열 그리드 · 큰 번호 · 심플 카드) -->
   <section id="view-vcheck" class="hidden">
     <div class="sub-nav">
       <button class="btn sm sub-back" id="subback-vcheck" type="button">← 뒤로</button>
       <button class="btn sm sub-home" id="subhome-vcheck" type="button">🏠 홈화면</button>
     </div>
   <div id="vcheck-content">
-    <div class="card" id="ow-top-card" style="padding:14px;">
-      <div class="card-h" style="margin-bottom:8px;">
-        <h2 class="card-title">📗 오늘의 단어</h2>
-        <div class="tag-row">
-          <span class="tag p1" id="ow-day-tag">1일차 · 30단어</span>
-          <span class="tag" id="ow-week-tag">1주차 · 중등 필수</span>
+    <div class="card" id="ow-top-card">
+      <div class="ow-hero-top">
+        <p class="ow-hero-eyebrow"><span class="ow-hero-label">📗 오늘의 단어</span><span class="ow-hero-count" id="ow-hero-count"> · 30단어</span></p>
+        <span class="tag" id="ow-week-tag">1주차 · 중등 필수</span>
+      </div>
+      <div class="ow-hero-main">
+        <h2 class="ow-hero-day" id="ow-day-hero" aria-label="DAY 001 · 1일차 오늘의 단어">DAY 001</h2>
+        <div class="ow-hero-prog">
+          <div class="ow-prog-row">
+            <div class="bar-track" style="height:8px;flex:1;"><div class="bar-fill" id="ow-prog-fill" style="width:0%;background:linear-gradient(90deg,#7C68E0,#46B893);"></div></div>
+            <span class="tag" id="ow-prog-label">학습 완료 0/30</span>
+          </div>
         </div>
       </div>
-      <p class="caption mb-8" id="ow-guide">오늘 익힐 단어와 뜻, 시험에 나올 만한 예문을 먼저 읽어요. 단어를 다 익혔으면 아래 <b>오늘의 단어 학습 완료</b> 버튼을 눌러 단어 테스트로 넘어가요.</p>
-      <div class="ow-prog-row">
-        <div class="bar-track" style="height:8px;flex:1;"><div class="bar-fill" id="ow-prog-fill" style="width:0%;background:linear-gradient(90deg,#7C68E0,#46B893);"></div></div>
-        <span class="tag" id="ow-prog-label">학습 완료 0/30</span>
-      </div>
+      <p class="caption ow-hero-guide" id="ow-guide">오늘 익힐 단어와 뜻, 시험에 나올 만한 예문을 먼저 읽어요. 단어를 다 익혔으면 아래 <b>오늘의 단어 학습 완료</b> 버튼을 눌러 단어 테스트로 넘어가요.</p>
     </div>
     <div id="ow-list"></div>
     <div class="card ow-foot" id="ow-foot-card">
@@ -7833,11 +7857,12 @@ button:active { transform: scale(.97); }
       const tl = document.getElementById("tab-lock-" + k);
       if (tl) tl.classList.toggle("hidden", !lkTab);
     });
-    const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="오늘의 단어 ${vcDone} of ${vcTotal}${vOk ? " · 미션 완료" : ""}">
+    const vcDay3 = String(vp.day).padStart(3, "0");
+    const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="DAY ${vcDay3} 오늘의 단어 ${vcDone} of ${vcTotal}${vOk ? " · 미션 완료" : ""}">
       ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
       <span class="area-name">오늘의 단어</span>
-      <span class="area-sub">${vcDone}/${vcTotal} 오늘 목표</span>
+      <span class="area-sub">DAY ${vcDay3} · ${vcDone}/${vcTotal}</span>
       ${areaProgHTML(vcDone, vcTotal, vOk, false)}
       <span class="area-arrow" aria-hidden="true"></span>
     </button>`;
@@ -11011,7 +11036,9 @@ button:active { transform: scale(.97); }
     const tierNames = { 1: "중등 필수", 2: "중등 기본·고등 기초", 3: "고등 필수" };
     const tiers = Array.from(new Set(ad.ids.map(id => (wordById(id) || {}).stage || 1))).sort();
     const levelLabel = tiers.length > 1 ? "중등 필수~고등 필수" : (tierNames[tiers[0]] || "단어");
-    const dt = document.getElementById("ow-day-tag"); if (dt) dt.textContent = day + "일차 · " + prog.total + "단어";
+    const d3 = String(day).padStart(3, "0");
+    const dh = document.getElementById("ow-day-hero"); if (dh) { dh.innerHTML = '<span class="ow-hero-day-w">DAY</span> <span class="ow-hero-day-n">' + d3 + '</span>'; dh.setAttribute("aria-label", "DAY " + d3 + " · " + day + "일차 오늘의 단어"); }
+    const hc = document.getElementById("ow-hero-count"); if (hc) hc.textContent = " · " + prog.total + "단어";
     const wt = document.getElementById("ow-week-tag"); if (wt) wt.textContent = ad.week + "주차 · " + levelLabel;
     const fill = document.getElementById("ow-prog-fill"); if (fill) fill.style.width = Math.round(prog.done / Math.max(1, prog.total) * 100) + "%";
     const pl = document.getElementById("ow-prog-label"); if (pl) pl.textContent = "학습 완료 " + prog.done + "/" + prog.total;
