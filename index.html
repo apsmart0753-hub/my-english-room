@@ -11526,6 +11526,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
           <div class="rv-head"><div class="tag-row"><span class="tag">${i + 1}</span><span class="tag ${r.ok ? "good" : "bad"}">${r.ok ? "정답 ✓" : "오답 ✗"}</span><span class="tag">${esc(w.pos || "")}</span></div><strong class="wt-rev-word">${esc(w.word)}</strong></div>
           ${senses.map(s => `<div class="wt-rev-sense"><p class="ow-mean"><span class="ow-pos">${esc(s.pos || "뜻")}</span><span class="ow-mean-t">${esc(s.mean)}</span></p>${s.ex ? `<p class="ow-ex">${esc(s.ex)}</p>` : ""}${s.ko ? `<p class="ow-ko">${esc(s.ko)}</p>` : ""}</div>`).join("")}
           ${(r.picked && r.picked.length) ? `<p class="caption" style="margin-top:4px;font-weight:700;">내가 고른 답: ${r.picked.map(x => CIRC[x] || (x + 1)).join(", ")}</p>` : ""}
+          ${(typeof explHTML === "function") ? explHTML(wtExplOf(wtBuildQuestion(day, id), r)) : ""}
         </article>`;
       }).join("");
     }
