@@ -497,13 +497,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
   // ============================================================
   var SECTOR_ORDER = ["vcheck", "word", "grammar", "reading", "listening"];
   var SECTOR_STYLE = {
-    vcheck: { tx: "var(--vcheck-tx)", bg: "var(--vcheck-bg)", ico: "📖", name: "필수단어" },
-    word: { tx: "var(--word-tx)", bg: "var(--word-bg)", ico: "🔤", name: "단어활용" },
+    vcheck: { tx: "var(--vcheck-tx)", bg: "var(--vcheck-bg)", ico: "📖", name: "오늘의 단어" },
+    word: { tx: "var(--word-tx)", bg: "var(--word-bg)", ico: "🔤", name: "단어 테스트" },
     grammar: { tx: "var(--gram-tx)", bg: "var(--gram-bg)", ico: "🧩", name: "문법" },
     reading: { tx: "var(--read-tx)", bg: "var(--read-bg)", ico: "📰", name: "독해" },
     listening: { tx: "var(--listen-tx)", bg: "var(--listen-bg)", ico: "🎧", name: "듣기" }
   };
-  var AREA_LABEL = { word: "단어활용", grammar: "문법", reading: "독해", listening: "듣기", vcheck: "필수단어" };
+  var AREA_LABEL = { word: "단어 테스트", grammar: "문법", reading: "독해", listening: "듣기", vcheck: "오늘의 단어" };
 
   function render() {
     var d = state.data || {};
@@ -629,12 +629,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
       var p = goal ? Math.min(100, Math.round(done / goal * 100)) : (done > 0 ? 100 : 0);
       var s14 = sum[k];
       var acc14 = pct(s14.correct, s14.done);
+      var isLearn = (k === "vcheck");   // v5.0: 오늘의 단어 = 학습(읽기) 단계
       var right = locked
         ? '<div class="big">🔒</div><div class="small">잠금</div>'
-        : '<div class="big">' + done + (goal != null ? '<span style="font-weight:600;color:var(--quiet);font-size:12px"> / ' + goal + '</span>' : "") + '</div><div class="small acc ' + accClass(acc) + '">' + (done ? "정답률 " + accText(acc) : "미시작") + '</div>';
+        : isLearn
+          ? '<div class="big">' + done + (goal != null ? '<span style="font-weight:600;color:var(--quiet);font-size:12px"> / ' + goal + '</span>' : "") + '</div><div class="small">' + (done ? "학습 완료" : "미시작") + '</div>'
+          : '<div class="big">' + done + (goal != null ? '<span style="font-weight:600;color:var(--quiet);font-size:12px"> / ' + goal + '</span>' : "") + '</div><div class="small acc ' + accClass(acc) + '">' + (done ? "정답률 " + accText(acc) : "미시작") + '</div>';
       var desc = locked
         ? '<span class="locked-note">🔒 ' + (ov.listening_unlock_week || 16) + '주차부터 열려요</span>'
-        : (done ? (correct + "개 정답 · " + (done - correct) + "개 오답") + (s14.done ? " · 최근 14일 " + s14.done + "문항(" + accText(acc14) + ")" : "") : "아직 풀지 않았어요");
+        : isLearn
+          ? (done ? done + "개 단어 학습 완료" + (s14.done ? " · 최근 14일 " + s14.done + "개" : "") : "아직 학습 전이에요")
+          : (done ? (correct + "개 정답 · " + (done - correct) + "개 오답") + (s14.done ? " · 최근 14일 " + s14.done + "문항(" + accText(s14.done ? acc14 : acc14) + ")" : "") : "아직 풀지 않았어요");
       html += '<div class="sector-row">'
         + '<div class="sector-ico" style="background:' + st.bg + ';color:' + st.tx + '">' + st.ico + '</div>'
         + '<div class="sector-main">'
