@@ -12370,7 +12370,8 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     if (!sentEl || !ex) return;
     const idx = Number(sentEl.dataset.sent);
     const evIdx = ex.evIdx || [];
-    const st = card.querySelector(".ev-status");
+    const art = (card.closest && card.closest("article")) || card;
+    const st = art.querySelector ? art.querySelector(".ev-status") : null;
     const hit = evIdx.indexOf(idx);
     if (hit >= 0) {
       sentEl.classList.remove("ev-no"); sentEl.classList.add("ev-ok");
@@ -12393,7 +12394,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
 
   // ── 7) 구문 훈련 트랙 (V6-05) ──────────────────────────────────────────
   let v6GrMode = "book";
-  let v6SxLv = 1, v6SxDay = 0, v6SxIdx = 0, v6SxRevealed = false;
+  let v6SxLv = 1, v6SxDay = 0, v6SxIdx = 0, v6SxRevealed = false, v6SxCutOpen = false;
   const sxKey = (d) => "j3_cs_day_" + d;
   function sxDayByNo(d) { return SYNTAX_V6.find(x => x.d === Number(d)) || null; }
   function sxRec(d) {
@@ -12493,10 +12494,10 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
       ${revChips}
       <p class="sx-en" id="sx-en">${esc(it.en)}</p>
       <div class="btn-row mt-8" style="gap:6px;">
-        <button class="btn sm" id="sx-cut-btn" type="button" aria-expanded="false">✂️ 끊어읽기 · S/V 뼈대 보기</button>
+        <button class="btn sm" id="sx-cut-btn" type="button" aria-expanded="${v6SxCutOpen ? "true" : "false"}">✂️ 끊어읽기 · S/V 뼈대 보기</button>
         <button class="btn sm" id="sx-speak-btn" type="button">🔊 듣기</button>
       </div>
-      <div class="sx-cut-box hidden" id="sx-cut-box">
+      <div class="sx-cut-box ${v6SxCutOpen ? "" : "hidden"}" id="sx-cut-box">
         <p class="gr-ex-en sx-cut-line">${rolesHTML}</p>
         <p class="caption" style="margin:6px 0 0;font-weight:700;">/ = 끊어읽기 · 색칠한 칸 = 주어(S)·동사(V)·목적어(O)·보어(C)·수식어(M) 뼈대</p>
       </div>
@@ -12525,8 +12526,6 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     </div>`;
     const inp = document.getElementById("sx-input");
     if (inp) inp.value = (rec.memo && rec.memo[v6SxIdx]) || "";
-    const cutBox = document.getElementById("sx-cut-box");
-    if (cutBox && rec.openCut && rec.openCut[v6SxIdx]) cutBox.classList.remove("hidden");
   }
   function v6SxSaveMemo() {
     const inp = document.getElementById("sx-input"); if (!inp || !v6SxDay) return;
@@ -12553,14 +12552,14 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     let next = -1;
     for (let i = v6SxIdx + 1; i < day.items.length; i++) { if (!rec.results[i]) { next = i; break; } }
     if (next < 0) for (let i = 0; i < v6SxIdx; i++) { if (!rec.results[i]) { next = i; break; } }
-    v6SxRevealed = false;
+    v6SxRevealed = false; v6SxCutOpen = false;
     if (next >= 0) v6SxIdx = next; else { const nx = sxDaysOfLevel(day.lv).find(x => x.d > day.d && sxDayStat(x.d).done < x.items.length); if (nx) { v6SxDay = nx.d; v6SxIdx = 0; } }
     v6SxRender();
   }
   function v6SxGo(idx) {
     const day = sxDayByNo(v6SxDay); if (!day) return;
     v6SxIdx = (idx + day.items.length) % day.items.length;
-    v6SxRevealed = false;
+    v6SxRevealed = false; v6SxCutOpen = false;
     v6SxRender();
   }
 
@@ -12576,15 +12575,15 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     if (sxWrap) sxWrap.addEventListener("click", (e) => {
       const t = e.target;
       const lv = t && t.closest ? t.closest("[data-sx-lv]") : null;
-      if (lv) { v6SxLv = Number(lv.dataset.sxLv) || 1; const first = sxDaysOfLevel(v6SxLv)[0]; if (first) { v6SxDay = first.d; v6SxIdx = 0; v6SxRevealed = false; } v6SxRender(); return; }
+      if (lv) { v6SxLv = Number(lv.dataset.sxLv) || 1; const first = sxDaysOfLevel(v6SxLv)[0]; if (first) { v6SxDay = first.d; v6SxIdx = 0; v6SxRevealed = false; v6SxCutOpen = false; } v6SxRender(); return; }
       const dc = t && t.closest ? t.closest("[data-sx-day]") : null;
-      if (dc) { v6SxDay = Number(dc.dataset.sxDay) || v6SxDay; v6SxIdx = 0; v6SxRevealed = false; v6SxRender(); return; }
+      if (dc) { v6SxDay = Number(dc.dataset.sxDay) || v6SxDay; v6SxIdx = 0; v6SxRevealed = false; v6SxCutOpen = false; v6SxRender(); return; }
       const jp = t && t.closest ? t.closest("[data-sx-jump]") : null;
       if (jp) { v6SxGo(Number(jp.dataset.sxJump)); return; }
       const gr = t && t.closest ? t.closest("[data-sx-grade]") : null;
       if (gr) { v6SxSaveMemo(); v6SxGrade(gr.dataset.sxGrade); return; }
       if (t && t.closest) {
-        if (t.closest("#sx-cut-btn")) { v6SxSaveMemo(); const cb = document.getElementById("sx-cut-box"); if (cb) cb.classList.toggle("hidden"); const btn = document.getElementById("sx-cut-btn"); if (btn) btn.setAttribute("aria-expanded", cb && !cb.classList.contains("hidden") ? "true" : "false"); return; }
+        if (t.closest("#sx-cut-btn")) { v6SxSaveMemo(); v6SxCutOpen = !v6SxCutOpen; const cb = document.getElementById("sx-cut-box"); if (cb) cb.classList.toggle("hidden", !v6SxCutOpen); const btn = document.getElementById("sx-cut-btn"); if (btn) btn.setAttribute("aria-expanded", v6SxCutOpen ? "true" : "false"); return; }
         if (t.closest("#sx-speak-btn")) { const day = sxDayByNo(v6SxDay); const it = day && day.items[v6SxIdx]; if (it) speakUS(it.en, TTS_RATE.sent); return; }
         if (t.closest("#sx-reveal-btn")) { v6SxSaveMemo(); v6SxRevealed = true; v6SxRender(); const m = document.getElementById("sx-model"); if (m && m.scrollIntoView) { try { m.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (err) {} } return; }
         if (t.closest("#sx-prev-btn")) { v6SxSaveMemo(); v6SxGo(v6SxIdx - 1); return; }
