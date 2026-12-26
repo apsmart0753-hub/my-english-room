@@ -6803,7 +6803,7 @@ button:active { transform: scale(.97); }
 
   // ===== 저장소 helpers =====
   const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
-  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); if (typeof window !== "undefined" && typeof window.__merTouch === "function") { try { window.__merTouch(k); } catch (e) {} } return true; } catch { return false; } };
   const lsDel = (k) => { try { localStorage.removeItem(k); } catch {} };
   const todayStr = () => {
     const d = new Date();
@@ -10516,6 +10516,270 @@ button:active { transform: scale(.97); }
   v4FetchJson("data/reading_types_v4.json", j => { if (j && j.totalTypes === 14) lsSet("j3_v4_reading_loaded", j.totalTypes); });
   renderHeroCta();
   showTab("solve");
+
+  // ===== 부모 대시보드 실시간 동기화 (Supabase my-english-room · mer_* 테이블) =====
+  // - 주하 학습 상태(localStorage)를 요약 JSON으로 만들어 mer_ingest RPC로 자동 업로드
+  // - 3초 디바운스 · 실패해도 로컬 학습에는 전혀 영향 없음 · 오프라인 시 지수 백오프로 재시도
+  // - 프런트엔드에는 공개(publishable) 키만 둔다. 읽기는 부모 PIN 검증 RPC로만 가능.
+  const MER_SB_URL = "https://cvqellzbrulxzsxjozjh.supabase.co";
+  const MER_SB_KEY = "sb_publishable_UFg32HB3PM_Fgpan4EzJUQ_TdR_-e9z";
+  const MER_STUDENT = "juha";
+  const merSync = { timer: null, busy: false, pending: false, fails: 0, lastOkAt: 0 };
+  const merIso = (iso) => { const d = new Date(iso); return isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const merDayKstIso = (d) => { try { return new Date(d + "T00:00:00+09:00").toISOString(); } catch (e) { return null; } };
+  const merSumDone = (dm) => {
+    if (!dm) return 0;
+    return (dm.vc ? dm.vc.done : 0) + ["word", "grammar", "reading", "listening"].reduce((a, k) => a + ((dm.q && dm.q[k]) ? dm.q[k].done : 0), 0);
+  };
+  const buildMerPayload = () => {
+    const t = todayStr();
+    const pi = paceInfo();
+    const mp = missionProgress();
+    const steps = activeMissionSteps();
+    const missionTotal = steps.length;
+    const missionDone = missionDoneCount(mp);
+    const listenOpen = isListeningOpen();
+    const week = weekOfDay(pi.currentDay);
+    const dayInWeek = ((clampDay(pi.currentDay) - 1) % 7) + 1;
+    const areaGoals = {};
+    ["word", "grammar", "reading", "listening"].forEach(k => { areaGoals[k] = QUESTIONS.filter(q => q.area === k).length; });
+
+    // 1) 문항 답안(j3_q_*) — 날짜별·영역별 집계 + 최근 활동
+    const qRecs = [];
+    QUESTIONS.forEach(q => {
+      const rec = lsGet("j3_q_" + q.id, null);
+      if (rec && typeof rec === "object") qRecs.push({ q, rec, date: rec.lockedAt ? merIso(rec.lockedAt) : "" });
+    });
+    const qAll = { solved: qRecs.length, correct: qRecs.filter(x => x.rec.ok === true).length };
+
+    // 2) 필수단어(vcheck) 날짜별 기록(j3_vcheck_wrong_YYYY-MM-DD)
+    const vcByDate = {};
+    const vcWrongIdsByDate = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf("j3_vcheck_wrong_") === 0) {
+          const d = k.slice("j3_vcheck_wrong_".length);
+          const r = lsGet(k, null);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d) && r && typeof r === "object") {
+            const right = Array.isArray(r.rightIds) ? r.rightIds : [];
+            const wrong = Array.isArray(r.wrongIds) ? r.wrongIds : [];
+            vcByDate[d] = { right: right.length, wrong: wrong.length, done: right.length + wrong.length };
+            if (wrong.length) vcWrongIdsByDate[d] = wrong.slice();
+          }
+        }
+      }
+    } catch (e) {}
+    const vcAll = Object.keys(vcByDate).reduce((a, d) => { a.solved += vcByDate[d].done; a.correct += vcByDate[d].right; return a; }, { solved: 0, correct: 0 });
+
+    // 3) 날짜별 집계 맵
+    const dayMap = {};
+    const dayOf = (d) => {
+      if (!dayMap[d]) dayMap[d] = { q: { word: { done: 0, correct: 0 }, grammar: { done: 0, correct: 0 }, reading: { done: 0, correct: 0 }, listening: { done: 0, correct: 0 } }, vc: { done: 0, correct: 0 }, study: false };
+      return dayMap[d];
+    };
+    qRecs.forEach(x => {
+      if (!x.date) return;
+      const dm = dayOf(x.date);
+      const s = dm.q[x.q.area] || (dm.q[x.q.area] = { done: 0, correct: 0 });
+      s.done++; if (x.rec.ok === true) s.correct++;
+    });
+    Object.keys(vcByDate).forEach(d => { const dm = dayOf(d); dm.vc.done = vcByDate[d].done; dm.vc.correct = vcByDate[d].right; });
+    // 오늘 필수단어 진행은 앱의 오늘 큐 기준으로 보정
+    const vp = vcDayProgress();
+    if (vp && vp.done > 0) { const dm = dayOf(t); dm.vc.done = Math.max(dm.vc.done, vp.done); }
+    // 단어 익히기(j3_v_*)의 날짜별 마지막 학습일
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf("j3_v_") === 0) {
+          const st = lsGet(k, null);
+          if (st && typeof st === "object" && /^\d{4}-\d{2}-\d{2}$/.test(st.lastDate || "")) { const dm = dayOf(st.lastDate); dm.study = true; }
+        }
+      }
+    } catch (e) {}
+
+    // 4) 날짜별 스냅샷 (최근 14일 · 활동 있거나 오늘인 날)
+    const days = [];
+    const studyDates = {};
+    Object.keys(dayMap).forEach(d => { if (dayMap[d].study || merSumDone(dayMap[d]) > 0) studyDates[d] = true; });
+    for (let i = 0; i < 14; i++) {
+      const d = addDays(t, -i);
+      const dm = dayMap[d];
+      const mrec = lsGet("j3_mission_done_" + d, null);
+      const missionRecorded = !!(mrec && typeof mrec === "object" && mrec.done);
+      const solved = dm ? merSumDone(dm) : 0;
+      if (d !== t && solved === 0 && !missionRecorded) continue;
+      const dayNum = clampDay(pi.currentDay - daysBetween(d, t));
+      const wk = weekOfDay(dayNum);
+      const listenOpenDay = isListeningUnlocked(wk);
+      const goalSteps = listenOpenDay ? MISSION_STEPS.length : MISSION_STEPS.filter(st => st.key !== "listening").length;
+      const qCorrect = dm ? ["word", "grammar", "reading", "listening"].reduce((a, k) => a + dm.q[k].correct, 0) : 0;
+      const correct = dm ? dm.vc.correct + qCorrect : 0;
+      let mDoneCount = 0;
+      if (d === t) mDoneCount = missionDone;
+      else if (missionRecorded && mrec.steps) mDoneCount = MISSION_STEPS.filter(st => listenOpenDay ? true : st.key !== "listening").filter(st => mrec.steps[st.key]).length;
+      const sec = {};
+      sec.vcheck = { name: "필수단어", done: dm ? dm.vc.done : 0, correct: dm ? dm.vc.correct : 0, goal: d === t ? vp.total : null, locked: false };
+      ["word", "grammar", "reading", "listening"].forEach(k => {
+        const s = dm ? dm.q[k] : { done: 0, correct: 0 };
+        sec[k] = { name: AREA_NAME[k], done: s.done, correct: s.correct, goal: areaGoals[k], locked: k === "listening" && !listenOpenDay };
+      });
+      days.push({
+        date: d, week: wk, day: dayNum,
+        mission_done_count: mDoneCount, mission_total: goalSteps,
+        sector_stats: sec,
+        total_solved: solved, total_correct: correct,
+        streak_days: 0,
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    // 5) 연속 학습일 · 누적 학습일
+    const hasStudy = (d) => {
+      if (studyDates[d]) return true;
+      const rec = lsGet("j3_mission_done_" + d, null);
+      if (rec && typeof rec === "object" && rec.done) { studyDates[d] = true; return true; }
+      return false;
+    };
+    let streak = 0;
+    let curD = hasStudy(t) ? t : addDays(t, -1);
+    while (hasStudy(curD) && streak < 1000) { streak++; curD = addDays(curD, -1); }
+    const studyDayCount = Object.keys(studyDates).length;
+    days.forEach(x => { if (x.date === t) x.streak_days = streak; });
+
+    // 6) 최근 활동 (최신 30건)
+    const recent = qRecs.filter(x => x.rec.lockedAt).sort((a, b) => String(b.rec.lockedAt).localeCompare(String(a.rec.lockedAt))).slice(0, 30).map(x => ({
+      qid: x.q.id,
+      area: x.q.area,
+      level: x.q.level,
+      ok: x.rec.ok === true,
+      sec: Number(x.rec.sec) || 0,
+      prompt_preview: [x.q.cat || "", x.q.label || x.q.prompt || ""].filter(Boolean).join(" · ").slice(0, 160),
+      wrong_count: Math.max(0, (Number(x.rec.tries) || 1) - 1),
+      answered_at: x.rec.lockedAt
+    }));
+
+    // 7) 자주 틀린 단어 (필수단어 테스트 오답 + 단어 익히기 오답)
+    const wrongMap = {};
+    const addWrong = (id, count, date) => {
+      const w = wordById(id);
+      if (!w || !w.word) return;
+      const key = String(w.word).toLowerCase();
+      const prev = wrongMap[key];
+      const cnt = Math.max(1, Number(count) || 1);
+      const dt = date || "";
+      if (!prev) wrongMap[key] = { word: w.word, word_id: id, meaning: String(w.mean || w.enDef || "").slice(0, 120), wrong_count: cnt, last_wrong_at: dt };
+      else { prev.wrong_count = Math.max(prev.wrong_count, cnt); if (dt > prev.last_wrong_at) prev.last_wrong_at = dt; }
+    };
+    Object.keys(vcWrongIdsByDate).forEach(d => vcWrongIdsByDate[d].forEach(id => {
+      const st = lsGet("j3_v_" + id, null) || {};
+      addWrong(id, Math.max(1, Number(st.wrong) || 1), d);
+    }));
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf("j3_v_") === 0) {
+          const st = lsGet(k, null);
+          if (st && typeof st === "object" && ((st.wrong || 0) > 0 || st.last === "wrong")) addWrong(k.slice("j3_v_".length), st.wrong || st.wrongCount || 1, st.lastDate || "");
+        }
+      }
+    } catch (e) {}
+    const wrongWords = Object.keys(wrongMap).map(k => wrongMap[k])
+      .sort((a, b) => b.wrong_count - a.wrong_count || String(b.last_wrong_at).localeCompare(String(a.last_wrong_at)))
+      .slice(0, 40)
+      .map(x => Object.assign({}, x, { last_wrong_at: x.last_wrong_at ? merDayKstIso(x.last_wrong_at) : null }));
+
+    // 8) 오늘 요약 + 전체 개요
+    const todaySnap = days.find(x => x.date === t) || null;
+    const todaySteps = steps.map(st => ({ key: st.key, name: st.name, done: mp[st.key].done, goal: mp[st.key].goal, ok: !!mp[st.key].ok }));
+    const overview = {
+      student_id: MER_STUDENT,
+      generated_at: new Date().toISOString(),
+      today_date: t,
+      start_date: startDate,
+      day_done: dayDone,
+      current_day: pi.currentDay,
+      current_week: week,
+      current_day_in_week: dayInWeek,
+      week_label: formatWeekDay(pi.currentDay),
+      target_day: pi.targetDay,
+      pace_diff: pi.diff,
+      total_days: TOTAL_DAYS,
+      listening_open: listenOpen,
+      listening_unlock_week: LISTENING_UNLOCK_WEEK,
+      mission_done_count: missionDone,
+      mission_total: missionTotal,
+      mission_steps: todaySteps,
+      today_solved: todaySnap ? todaySnap.total_solved : 0,
+      today_correct: todaySnap ? todaySnap.total_correct : 0,
+      total_solved: qAll.solved + vcAll.solved,
+      total_correct: qAll.correct + vcAll.correct,
+      study_days: studyDayCount,
+      streak_days: streak,
+      today_sector: todaySnap ? todaySnap.sector_stats : null
+    };
+
+    return {
+      v: 1,
+      student_id: MER_STUDENT,
+      generated_at: overview.generated_at,
+      overview,
+      today: todaySnap,
+      days,
+      recent_activity: recent,
+      wrong_words: wrongWords
+    };
+  };
+
+  const merSyncSchedule = (ms) => {
+    merSync.pending = true;
+    if (merSync.timer) clearTimeout(merSync.timer);
+    merSync.timer = setTimeout(merSyncFlush, ms == null ? 3000 : ms);
+  };
+  async function merSyncFlush() {
+    if (merSync.busy) { merSync.pending = true; return; }
+    if (typeof fetch !== "function") return;
+    merSync.busy = true;
+    merSync.timer = null;
+    merSync.pending = false;
+    try {
+      const payload = buildMerPayload();
+      const r = await fetch(MER_SB_URL + "/rest/v1/rpc/mer_ingest", {
+        method: "POST",
+        headers: { "apikey": MER_SB_KEY, "Authorization": "Bearer " + MER_SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_payload: payload }),
+        keepalive: true
+      });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!j || j.ok !== true) throw new Error("RPC " + (j && j.error ? j.error : "fail"));
+      merSync.fails = 0;
+      merSync.lastOkAt = Date.now();
+      try { localStorage.setItem("mer_sync_last_ok", String(merSync.lastOkAt)); } catch (e) {}
+    } catch (e) {
+      merSync.fails = Math.min(6, merSync.fails + 1);
+      merSync.pending = true;
+      const wait = Math.min(180000, 15000 * Math.pow(2, Math.min(4, merSync.fails - 1)));
+      if (merSync.timer) clearTimeout(merSync.timer);
+      merSync.timer = setTimeout(merSyncFlush, wait);
+    } finally {
+      merSync.busy = false;
+      if (merSync.pending && !merSync.timer) merSyncSchedule(1500);
+    }
+  }
+  window.__merTouch = (k) => {
+    if (typeof k !== "string" || k.indexOf("j3_") !== 0) return;
+    if (k.indexOf("j3_resume_") === 0) return;   // 이어하기 위치 저장은 업로드 불필요
+    merSyncSchedule(3000);
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") { if (merSync.pending && !merSync.busy) merSyncFlush(); }
+    else merSyncSchedule(800);
+  });
+  window.addEventListener("online", () => merSyncSchedule(800));
+  window.addEventListener("pagehide", () => { if (merSync.pending && !merSync.busy) merSyncFlush(); });
+  merSyncSchedule(1500);   // 앱 시작 시 1회 자동 동기화
 })();
 </script>
 <script>
