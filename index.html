@@ -7369,12 +7369,12 @@ button:active { transform: scale(.97); }
   const josaUlReul = (w) => {
     const s = String(w || ""); const c = s.charCodeAt(s.length - 1);
     const hasBatchim = c >= 0xAC00 && c <= 0xD7A3 && ((c - 0xAC00) % 28) > 0;
-    return s + (hasBatchim ? "을" : "를");
+    return hasBatchim ? "을" : "를";
   };
   const lockToastMsg = (k, mp) => {
     if (k === "listening" && !isListeningOpen()) return LISTEN_LOCK_MSG;
     const p = prevLockStep(k, mp);
-    return p ? `먼저 ${josaUlReul("'" + STEP_NAME[p] + "'")} 다 완료해야 열려요` : "";
+    return p ? `먼저 '${STEP_NAME[p]}'${josaUlReul(STEP_NAME[p])} 다 완료해야 열려요` : "";
   };
   const showAppToast = (msg) => {
     const t = document.getElementById("app-toast");
