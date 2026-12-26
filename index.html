@@ -7379,7 +7379,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
       renderTodayWords();
     }
     if (name === "word") { wtRenderedKey = ""; renderWordTest(true); merMarkActive(); }
-    if (name === "grammar") { if (!grViewDay) grViewDay = grCurrentDay(); grRender(); if (typeof v6SetGrMode === "function") v6SetGrMode(v6GrMode, true); merMarkActive(); }
+    if (name === "grammar") { if (!grViewDay) grViewDay = grCurrentDay(); grRender(); if (typeof v6SetGrMode === "function") v6SetGrMode(v6GrMode, false); merMarkActive(); }
     if (name === "wordlist") { renderWordList(); merMarkActive(); }
     if (name === "vocab") { renderQueueBar(); renderWord(); }
     if (name === "curri") renderCurri();
