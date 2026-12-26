@@ -199,6 +199,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   font-size: 13px; padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 50;
 }
 .toast.on { opacity: 1; }
+
+/* ===== v4.6: 지금 학습 중 배지(녹색 펄스) · 시작일 ===== */
+.live-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 2px 12px; }
+.live-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 800; padding: 8px 14px; border-radius: 999px; background: var(--fill); color: var(--quiet); }
+.live-badge .pulse { width: 9px; height: 9px; border-radius: 50%; background: #B9B4CC; display: inline-block; flex: 0 0 auto; }
+.live-badge.on { background: var(--green-bg); color: var(--green); }
+.live-badge.on .pulse { background: #16A34A; animation: livePulse 1.4s ease-out infinite; }
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(22,163,74,.55); }
+  70% { box-shadow: 0 0 0 9px rgba(22,163,74,0); }
+  100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); }
+}
+.live-start { font-size: 12.5px; font-weight: 700; color: var(--quiet); padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.72); border: 1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -251,6 +264,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
     </div>
 
     <div id="content" class="hidden">
+      <div class="live-strip" id="live-strip">
+        <span class="live-badge" id="live-badge"><i class="pulse" aria-hidden="true"></i><span id="live-main">지금 학습 중인지 확인 중…</span></span>
+        <span class="live-start" id="live-start">시작일 -</span>
+      </div>
       <div class="summary-grid" id="summary-grid"></div>
 
       <div class="sec-title"><h3>섹터별 현황</h3><span class="note" id="sector-note">오늘 기준</span></div>
@@ -272,7 +289,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         <div id="recent-wrong"></div>
       </div>
 
-      <p class="foot">주하가 마이 잉글리쉬룸에서 문제를 풀면 3초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 자동으로 갱신됩니다.</p>
+      <p class="foot">주하가 마이 잉글리쉬룸에서 문제를 풀면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.</p>
     </div>
   </div>
 </section>
@@ -288,7 +305,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   var SB_KEY = "sb_publishable_UFg32HB3PM_Fgpan4EzJUQ_TdR_-e9z";
   var CHANNEL = "mer_parent_juha";
   var PIN_KEY = "mer_parent_pin";
-  var POLL_MS = 20000;
+  var POLL_MS = 5000;
 
   var state = { pin: "", data: null, loading: false, autoTimer: null, ws: null, wsRetry: 0, wsTimer: null, hbTimer: null, refreshTimer: null, lastFetchAt: 0 };
 
@@ -503,12 +520,43 @@ button { font: inherit; color: inherit; cursor: pointer; }
     $("empty-state").classList.add("hidden");
     $("content").classList.remove("hidden");
 
+    renderLive(ov, d);
     renderSummary(ov, d, days);
     renderSectors(ov, days);
     renderHistory(ov, days);
     renderWeak(d);
   }
 
+  function fmtDotDate(s) { return s ? String(s).replace(/-/g, ".") : "-"; }
+  // ===== v4.6: 지금 학습 중 · {현재 단계} N/M 배지 (최근 2분 내 활동 시 녹색 펄스) + 시작일 =====
+  function renderLive(ov, d) {
+    var badge = $("live-badge");
+    var main = $("live-main");
+    var start = $("live-start");
+    if (start) start.textContent = "시작일 " + fmtDotDate(ov.start_date || d && d.overview && d.overview.start_date);
+    if (!badge || !main) return;
+    var ls = ov.live_status || {};
+    var at = ls.active_at || ov.active_at || null;
+    var now = (d && d.server_time) ? new Date(d.server_time).getTime() : Date.now();
+    var syncedAt = (d && d.synced_at) ? new Date(d.synced_at).getTime() : 0;
+    var agoMs = (ls.ago_ms != null) ? Number(ls.ago_ms) : null;
+    var live = false;
+    if (ls.area && syncedAt) {
+      if (agoMs == null && at) agoMs = Math.max(0, syncedAt - new Date(at).getTime());
+      var age = (now - syncedAt) + (agoMs != null ? agoMs : 1e9);
+      live = age <= 120000 && age >= -30000;
+    }
+    var name = ls.name || AREA_LABEL[ls.area] || ls.area || "";
+    var idx = Number(ls.index) || 0;
+    var tot = Number(ls.total) || 0;
+    if (live) {
+      badge.classList.add("on");
+      main.textContent = "지금 학습 중 · " + name + " " + idx + "/" + tot;
+    } else {
+      badge.classList.remove("on");
+      main.textContent = at ? ("지금은 학습 중이 아니에요 · 마지막 활동 " + timeAgo(at)) : "아직 학습 활동이 없어요";
+    }
+  }
   function renderSummary(ov, d, days) {
     var md = Number(ov.mission_done_count) || 0, mt = Number(ov.mission_total) || 0;
     var steps = Array.isArray(ov.mission_steps) ? ov.mission_steps : [];
@@ -542,7 +590,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     html += '<div class="card sum-card">'
       + '<div class="k">현재 진도</div>'
       + '<div class="v" style="font-size:21px">' + esc(ov.week_label || "") + '</div>'
-      + '<div class="s">' + (Number(ov.day_done) || 0) + ' / ' + (Number(ov.total_days) || 364) + '일 완료 · 시작 ' + esc(ov.start_date || "-") + '</div>'
+      + '<div class="s">' + (Number(ov.day_done) || 0) + ' / ' + (Number(ov.total_days) || 364) + '일 완료 · 시작일 ' + esc(fmtDotDate(ov.start_date)) + '</div>'
       + '<span class="pace-badge ' + paceCls + '">' + paceTxt + '</span>'
       + '</div>';
 
@@ -701,7 +749,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
   function scheduleRefreshSoon() {
     if (state.refreshTimer) clearTimeout(state.refreshTimer);
-    state.refreshTimer = setTimeout(function () { refresh(false); }, 900);
+    state.refreshTimer = setTimeout(function () { refresh(false); }, 250);
   }
   function connectRealtime() {
     if (typeof WebSocket === "undefined" || !state.pin) return;

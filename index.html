@@ -958,6 +958,14 @@ button:active { transform: scale(.97); }
 .rt-badge.master { background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-color: #F59E0B; }
 .rt-badge.master .rt-name { color: #3B2F00; }
 .rt-badge.open { box-shadow: inset 0 0 0 2px var(--plum); }
+
+/* ===== v4.6: 시작일 · 단계 잠금 · 전체 완료 후 정답 확인 · 결과 O/X 스트립 ===== */
+.q-reveal-lock { background: var(--fill) !important; color: var(--quiet) !important; box-shadow: none !important; opacity: .9; }
+.ox-strip { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; }
+.ox-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 7px; background: var(--fill); color: var(--quiet); }
+.ox-chip.ok { background: var(--green-bg); color: var(--green); }
+.ox-chip.bad { background: var(--red-bg); color: var(--red); }
+.done-next-step { box-shadow: 0 8px 20px rgba(91,70,199,.28); }
 </style>
 </head>
 <body>
@@ -1000,6 +1008,7 @@ button:active { transform: scale(.97); }
         <!-- v4.4: 히어로 초심플 — 1주차_1일 · 0 / 35문제만 표시 (상단 라벨·배지·커브·목표 문구 삭제) -->
         <p class="pace-main-line" style="margin:0;"><span class="pace-cur" id="pace-now-label" style="font-size:24px;font-weight:800;">1주차_1일</span><span class="pace-of hidden" id="pace-now-of">/ 52주차_7일 (1 / 364일)</span></p>
         <p class="hero-big" style="margin:0;font-size:20px;"><span id="hero-done" style="font-size:22px;">0</span><span class="hero-of" style="font-size:14px;">/ 35문제</span></p>
+        <p class="hero-start-line" id="hero-start-line" style="margin:0;font-size:12px;font-weight:600;color:var(--quiet);letter-spacing:-0.01em;">시작일</p>
         <p class="hero-sub hidden" id="hero-sub">고1 내신 트랙 · 공통영어1·2</p>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -1154,7 +1163,7 @@ button:active { transform: scale(.97); }
         </div>
         <div class="ans-wait" id="ans-wait">
           <p class="ans-wait-main" id="ans-wait-main">📖 해답 · 단어 · 숙어</p>
-          <p class="ans-wait-sub" id="ans-wait-sub">답을 고르고 <b>[확인]</b>을 누르면 답이 확정돼요. <b>[정답 확인]</b>은 확인 후에 열려요.</p>
+          <p class="ans-wait-sub" id="ans-wait-sub">답을 고르고 <b>[확인]</b>을 누르면 다음 문제로 넘어가요. <b>[정답 확인]</b>은 이 섹터의 전체 문제를 다 푼 뒤에 열려요.</p>
           <p class="ans-wait-tip" id="ans-wait-tip"></p>
         </div>
         <div class="ans-reveal hidden" id="ans-reveal"></div>
@@ -1303,7 +1312,11 @@ button:active { transform: scale(.97); }
         <p class="vc-sum-sub" id="vc-sum-sub"></p>
         <p class="caption" id="vc-reexpose-sum"></p>
       </div>
+      <div class="ox-strip hidden" id="vc-ox-strip" aria-label="오늘 단어별 정오답"></div>
       <div class="vc-wrong-list" id="vc-wrong-list"></div>
+      <div class="btn-row mt-8 hidden" id="vc-go-next-row">
+        <button class="btn primary grow done-next-step" id="vc-go-next-btn" type="button" style="font-size:16px;font-weight:800;padding:14px 16px;">다음 단계(단어활용)로 이동 →</button>
+      </div>
       <div class="btn-row mt-8">
         <button class="btn primary grow" id="vc-retry-btn" type="button">틀린 단어만 다시 체크</button>
         <button class="btn sm" id="vc-restart-btn" type="button">이 단계 처음부터</button>
@@ -1679,9 +1692,9 @@ button:active { transform: scale(.97); }
 <nav class="tabs" aria-label="하단 탭">
   <button class="tab-btn active" data-tab="solve"><svg class="glyph"><use href="#glyph-pencil"></use></svg>홈화면</button>
   <button class="tab-btn" data-tab="vcheck"><svg class="glyph"><use href="#glyph-check"></use></svg>필수단어</button>
-  <button class="tab-btn" data-tab="word"><svg class="glyph"><use href="#glyph-book"></use></svg>단어활용</button>
-  <button class="tab-btn" data-tab="grammar"><svg class="glyph"><use href="#glyph-list"></use></svg>문법</button>
-  <button class="tab-btn" data-tab="reading"><svg class="glyph"><use href="#glyph-reading"></use></svg>독해</button>
+  <button class="tab-btn" data-tab="word"><svg class="glyph"><use href="#glyph-book"></use></svg>단어활용<span class="tab-lock hidden" id="tab-lock-word">🔒</span></button>
+  <button class="tab-btn" data-tab="grammar"><svg class="glyph"><use href="#glyph-list"></use></svg>문법<span class="tab-lock hidden" id="tab-lock-grammar">🔒</span></button>
+  <button class="tab-btn" data-tab="reading"><svg class="glyph"><use href="#glyph-reading"></use></svg>독해<span class="tab-lock hidden" id="tab-lock-reading">🔒</span></button>
   <button class="tab-btn" data-tab="listening"><svg class="glyph"><use href="#glyph-headphones"></use></svg>듣기<span class="tab-lock" id="tab-listen-lock">16주~</span></button>
 </nav>
 
@@ -6912,6 +6925,14 @@ button:active { transform: scale(.97); }
     startDate = todayStr();
     lsSet("j3_start_date", startDate);
   }
+  // ===== v4.6: 부모 대시보드 실시간 — 마지막 활동 시각(로컬) =====
+  let merActiveAt = 0;
+  try { merActiveAt = Number(localStorage.getItem("j3_last_active_at")) || 0; } catch (e) {}
+  const merMarkActive = () => {
+    merActiveAt = Date.now();
+    try { localStorage.setItem("j3_last_active_at", String(merActiveAt)); } catch (e) {}
+    if (typeof window !== "undefined" && typeof window.__merTouch === "function") { try { window.__merTouch("j3_live_active"); } catch (e) {} }
+  };
   let dayDone = Number(lsGet("j3_day_done", 0));
   if (!Number.isFinite(dayDone) || dayDone < 0) dayDone = 0;
   if (dayDone > TOTAL_DAYS) dayDone = TOTAL_DAYS;
@@ -6963,6 +6984,11 @@ button:active { transform: scale(.97); }
   const showTab = (name, fromHist) => {
     if (!TAB_VIEW[name]) name = "solve";
     if (name === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); name = "solve"; }   // v4.3: 듣기는 16주차부터
+    else if (LOCK_CHAIN.indexOf(name) >= 0 && stepLocked(name)) {   // v4.6: 순차 잠금 — 앞 단계를 다 완료해야 열림
+      showAppToast(lockToastMsg(name));
+      if (!fromHist) return;
+      name = "solve";
+    }
     try { listenStop(); } catch (e) {}
     if (!fromHist && tabName && tabName !== name) tabHist.push(tabName);
     tabName = name;
@@ -6976,8 +7002,11 @@ button:active { transform: scale(.97); }
       pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode);
       if (area === "listening") { const fq = courseList()[0]; if (fq) { level = fq.level; lsSet("j3_level", level); } }
       qIdx = 0;
-      resetAnsPanel(); renderCourseBar(); applySolveMode(); renderQuestion();
+      resetAnsPanel(); renderCourseBar(); applySolveMode();
+      if (sectionAllDone(area)) { renderQuestion(); showSectionDone(area); }   // v4.6: 완료한 단계는 결과·해설 화면부터
+      else { gotoFirstUnsolvedInSector(area); renderQuestion(); }
       syncTabActive();
+      if (name !== "solve") merMarkActive();
       return;
     }
     if (name === "solve") { resetAnsPanel(); renderCourseBar(); applySolveMode(); }
@@ -6993,6 +7022,7 @@ button:active { transform: scale(.97); }
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
     const t = b.dataset.tab;
     if (t === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }   // v4.3: 듣기 탭 잠금 안내
+    if (LOCK_CHAIN.indexOf(t) >= 0 && stepLocked(t)) { showAppToast(lockToastMsg(t)); return; }   // v4.6: 앞 단계를 다 완료해야 열림
     if (t === "solve") { solveVcheck = true; showTab("solve"); }   // 홈화면 = 홈 대시보드(필수단어 인라인)
     else showTab(t);
   }));
@@ -7099,6 +7129,8 @@ button:active { transform: scale(.97); }
     document.getElementById("pace-now-label").textContent = formatWeekDay(s.currentDay);
     document.getElementById("pace-now-of").textContent = `/ ${formatWeekDay(TOTAL_DAYS)} (${s.currentDay} / ${TOTAL_DAYS}일)`;
     document.getElementById("pace-goal").textContent = `시작일 ${startDate} · 오늘 목표 ${formatWeekDay(s.targetDay)} (${dayKind(s.targetDay)})`;
+    const hsl = document.getElementById("hero-start-line");
+    if (hsl) hsl.textContent = `시작일 ${String(startDate).replace(/-/g, ".")}`;   // v4.6: 홈 히어로 시작일 표시
     const badge = document.getElementById("pace-badge");   // v4.4: 히어로 배지 삭제 → null-guard
     if (badge) { badge.className = "pace-badge " + s.cls; badge.textContent = s.badge; }
     const note = document.getElementById("pace-note");
@@ -7272,11 +7304,24 @@ button:active { transform: scale(.97); }
     const tip = document.getElementById("ans-wait-tip");
     if (wait) wait.classList.remove("hidden");
     if (rev) { rev.classList.add("hidden"); rev.innerHTML = ""; }
+    // v4.6: 해당 섹터 전체 문제를 다 제출하기 전에는 해답·단어·숙어 패널을 가린다
+    const allDone = q ? sectionAllDone(q.area) : false;
+    const dc = q ? sectionDoneCount(q.area) : 0;
+    const dq = q ? sectionQuestions(q.area).length : 0;
+    if (!allDone) {
+      if (st) st.textContent = `🔒 전체 완료 후 열림 (${dc}/${dq})`;
+      if (main) main.textContent = "🔒 해답 · 단어 · 숙어";
+      if (sub) sub.innerHTML = `<b>${esc(AREA_NAME[q.area] || "")}</b> 문제를 <b>모두</b> 제출하면 정답·해설이 열려요. 지금은 <b>${dc}/${dq}</b> 완료 — 남은 ${Math.max(0, dq - dc)}문제.`;
+      if (tip) tip.textContent = q
+        ? (locked ? `${qKindText(q)} · 5지선다 · 답은 저장됐어요. 다음 문제로 이어서 풀어요.` : `${qKindText(q)} · 5지선다 · 보기를 고르면 [확인] 버튼이 열려요`)
+        : "";
+      return;
+    }
     if (st) st.textContent = locked ? "답 확정 · 정답 확인 가능" : "답 확정 전";
     if (main) main.textContent = locked ? "✅ 답이 확정됐어요!" : "📖 해답 · 단어 · 숙어";
     if (sub) sub.innerHTML = locked
-      ? "답이 확정됐어요! <b>[정답 확인]</b>을 누르면 해설·단어·숙어가 펼쳐져요."
-      : "답을 고르고 <b>[확인]</b>을 누르면 답이 확정돼요. <b>[정답 확인]</b>은 확인 후에 열려요.";
+      ? "전체 문제를 다 풀었어요! <b>[정답 확인]</b>을 누르면 해설·단어·숙어가 펼쳐져요."
+      : "답을 고르고 <b>[확인]</b>을 누르면 답이 확정돼요.";
     if (tip) tip.textContent = q
       ? (locked ? `${qKindText(q)} · 5지선다 · 처음 고른 답은 바꿀 수 없어요` : `${qKindText(q)} · 5지선다 · 보기를 고르면 [확인] 버튼이 열려요`)
       : "";
@@ -7285,7 +7330,7 @@ button:active { transform: scale(.97); }
     const q = curQ();
     if (!q) return;
     const rec = qRecOf(q.id);
-    if (rec && (rec.revealed || rec.peek)) { showAnsPanel(q); return; }
+    if (sectionAllDone(q.area) && rec && (rec.revealed || rec.peek)) { showAnsPanel(q); return; }   // v4.6: 전체 완료 후에만 해설 공개
     ansWaitState(q, !!rec);
   };
   const showAnsPanel = (q) => {
@@ -7305,6 +7350,27 @@ button:active { transform: scale(.97); }
   const currentWeekNo = () => weekOfDay(paceInfo().currentDay);
   const isListeningOpen = () => isListeningUnlocked(currentWeekNo());
   const LISTEN_LOCK_MSG = "듣기평가는 16주차부터 열려요!";
+  // ===== v4.6: 4단계 순차 잠금 — 필수단어 → 단어활용 → 문법 → 독해 → 듣기(16주~) =====
+  const LOCK_CHAIN = ["vcheck", "word", "grammar", "reading", "listening"];
+  const STEP_NAME = { vcheck: "필수단어", word: "단어활용", grammar: "문법", reading: "독해", listening: "듣기" };
+  const lockChainNow = () => isListeningOpen() ? LOCK_CHAIN : LOCK_CHAIN.filter(k => k !== "listening");
+  const stepIsDone = (k, mp) => { const m = mp || missionProgress(); return !!(m[k] && m[k].ok); };
+  const prevLockStep = (k, mp) => {
+    const chain = lockChainNow(); const i = chain.indexOf(k);
+    for (let j = i - 1; j >= 0; j--) { if (!stepIsDone(chain[j], mp)) return chain[j]; }
+    return "";
+  };
+  const stepLocked = (k, mp) => {
+    if (LOCK_CHAIN.indexOf(k) < 0) return false;
+    if (k === "listening" && !isListeningOpen()) return true;
+    if (stepIsDone(k, mp)) return false;      // 이미 완료한 이전 단계는 복습·결과 확인 가능
+    return !!prevLockStep(k, mp);
+  };
+  const lockToastMsg = (k, mp) => {
+    if (k === "listening" && !isListeningOpen()) return LISTEN_LOCK_MSG;
+    const p = prevLockStep(k, mp);
+    return p ? `먼저 '${STEP_NAME[p]}'를 다 완료해야 열려요` : "";
+  };
   const showAppToast = (msg) => {
     const t = document.getElementById("app-toast");
     if (!t) return;
@@ -7430,6 +7496,7 @@ button:active { transform: scale(.97); }
   };
   const ctaGoUnsolved = (k) => {
     if (k === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }
+    if (stepLocked(k)) { showAppToast(lockToastMsg(k)); return; }   // v4.6: 앞 단계를 다 완료해야 열림
     solveVcheck = false;
     area = k; pickMode = "course"; sessionStorage.setItem("j3_pm", "course");
     let found = null, foundLv = 1;
@@ -7448,10 +7515,15 @@ button:active { transform: scale(.97); }
       });
     }
     level = foundLv; lsSet("j3_area", area); lsSet("j3_level", level);
+    if (k === "listening") lsSet("j3_listen_mode", listenMode);
+    showTab(k);   // v4.6: 해당 섹터 탭으로 이동(하단 탭 활성 동기화)
+    level = foundLv;
     const list = courseList();
     qIdx = found ? Math.max(0, list.findIndex(x => x.id === found.id)) : 0;
-    showTab("solve");
-    renderQuestion();
+    renderCourseBar();
+    if (sectionAllDone(area)) { renderQuestion(); showSectionDone(area); }
+    else renderQuestion();
+    merMarkActive();
   };
   const ctaClick = () => {
     renderHeroCta();
@@ -7530,6 +7602,14 @@ button:active { transform: scale(.97); }
     document.querySelectorAll(".tab-btn").forEach(b => { if (b.dataset && b.dataset.tab === "listening") b.classList.toggle("locked", !listenOpen); });
     const tlock = document.getElementById("tab-listen-lock");
     if (tlock) tlock.classList.toggle("hidden", listenOpen);
+    // v4.6: 단계 순차 잠금 — 아직 열리지 않은 하단 탭은 흐리게 + 🔒
+    ["word", "grammar", "reading"].forEach(k => {
+      const lkTab = stepLocked(k, mp);
+      const tb = document.querySelector('.tab-btn[data-tab="' + k + '"]');
+      if (tb) tb.classList.toggle("locked", lkTab);
+      const tl = document.getElementById("tab-lock-" + k);
+      if (tl) tl.classList.toggle("hidden", !lkTab);
+    });
     const vcCard = `<button class="area-card vcheck ${solveVcheck ? "active" : ""} ${vOk ? "mission-done" : ""}" id="go-vcheck-card" aria-label="필수단어 ${vcDone} of ${vcTotal}${vOk ? " · 미션 완료" : ""}">
       ${missionTickHTML(vOk)}
       <img src="assets/pencil.png" alt="">
@@ -7541,13 +7621,15 @@ button:active { transform: scale(.97); }
     ac.innerHTML = vcCard + AREAS.map(([k, n]) => {
       const all = QUESTIONS.filter(q => q.area === k);
       const dn = all.filter(q => !!lsGet("j3_q_" + q.id, null)).length;
-      const lk = k === "listening" && !listenOpen;
+      const lkWeek = k === "listening" && !listenOpen;
+      const lkStep = !lkWeek && stepLocked(k, mp);      // v4.6: 앞 단계를 다 완료해야 열림
+      const lk = lkWeek || lkStep;
       const act = !solveVcheck && pickMode === "course" && area === k && !lk;
       const mOk = !lk && !!(mp[k] && mp[k].ok);
       const tick = lk ? `<span class="mission-tick lock" aria-hidden="true">🔒</span>` : missionTickHTML(mOk);
-      const subHTML = lk ? `<span class="area-lock-note">🔒 16주차부터</span>` : `<span class="area-sub">${dn}/${all.length} 완료</span>`;
+      const subHTML = lkWeek ? `<span class="area-lock-note">🔒 16주차부터</span>` : (lkStep ? `<span class="area-lock-note">🔒 ${esc(STEP_NAME[prevLockStep(k, mp)] || "")} 완료 후</span>` : `<span class="area-sub">${dn}/${all.length} 완료</span>`);
       const arrow = k === "listening" ? "" : `<span class="area-arrow" aria-hidden="true"></span>`;
-      return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""} ${lk ? "locked" : ""}" data-area="${k}"${lk ? ' aria-disabled="true"' : ""} aria-label="${n} 영역 ${lk ? "16주차부터 열림" : dn + " of " + all.length}${mOk ? " · 미션 완료" : ""}">
+      return `<button class="area-card ${k} ${act ? "active" : ""} ${mOk ? "mission-done" : ""} ${lk ? "locked" : ""}" data-area="${k}"${lk ? ' aria-disabled="true"' : ""} aria-label="${n} 영역 ${lkWeek ? "16주차부터 열림" : (lkStep ? "잠금 — 먼저 " + STEP_NAME[prevLockStep(k, mp)] + " 완료 필요" : dn + " of " + all.length)}${mOk ? " · 미션 완료" : ""}">
         ${tick}
         <img src="assets/${AREA_PIC[k]}.png" alt="">
         <span class="area-name">${n}</span>
@@ -7562,13 +7644,17 @@ button:active { transform: scale(.97); }
     ac.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => {
       const clickedArea = b.dataset.area;
       if (clickedArea === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); return; }   // v4.3: 16주차 전에는 듣기 잠금 안내만
+      if (stepLocked(clickedArea)) { showAppToast(lockToastMsg(clickedArea)); return; }   // v4.6: 앞 단계를 다 완료해야 열림
       solveVcheck = false;
       area = clickedArea; lsSet("j3_area", area);
       pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode);
       if (area === "listening") { const fq = courseList()[0]; if (fq) { level = fq.level; lsSet("j3_level", level); } }
       qIdx = 0;
       if (tabName === "vcheck" || SOLVE_SECTOR_TABS.indexOf(tabName) >= 0) tabName = area;   // v4.2: 섹터 탭에서 카드 변경 시 하단 active 동기화
-      applySolveMode(); renderQuestion();
+      applySolveMode();
+      if (sectionAllDone(area)) { renderQuestion(); showSectionDone(area); }
+      else { gotoFirstUnsolvedInSector(area); renderQuestion(); }
+      merMarkActive();
     }));
 
     const lc = document.getElementById("level-chips");
@@ -7679,12 +7765,13 @@ button:active { transform: scale(.97); }
   let qLocked = false;        // [확인] 완료 = 답 확정·잠금
   let qRevealed = false;      // [정답 확인] 완료 = 해설 공개
   let qDoneArea = null;       // 완료(결과) 요약 화면을 띄운 영역: word | grammar | reading
+  let qAdvanceTimer = null;   // v4.6: 확인 후 자동 다음 문제 전환 타이머(0.3초)
 
   const qRecOf = (id) => lsGet("j3_q_" + id, null);
   const sectionQuestions = (a) => QUESTIONS.filter(x => x.area === a);
   const sectionDoneCount = (a) => sectionQuestions(a).filter(x => !!qRecOf(x.id)).length;
   const sectionAllDone = (a) => sectionDoneCount(a) >= sectionQuestions(a).length;
-  const cancelQAdvance = () => {};
+  const cancelQAdvance = () => { if (qAdvanceTimer) { clearTimeout(qAdvanceTimer); qAdvanceTimer = null; } };
   const qLabelText = (q) => (q.examTag ? `[${q.examTag}] ${q.label}` : q.label);
 
   // ── 완료 화면 · ‘정답 확인’ 공용 답지 해설 카드 (정답 → 내가 고른 보기 진단 → 정답 근거 → 오답 한 줄 소거 → 전체 해석 → 핵심 단어 → 핵심 문법) ──
@@ -7729,7 +7816,13 @@ button:active { transform: scale(.97); }
     return h;
   };
 
-  // ── 섹션 완료(결과) 요약 화면 ──
+  // ── 다음 단계(순차) ──
+  const nextStepAfter = (a) => {
+    const steps = activeMissionSteps().map(st => st.key);
+    const i = steps.indexOf(a);
+    return (i >= 0 && i + 1 < steps.length) ? steps[i + 1] : "";
+  };
+  // ── 섹션 완료(결과) 요약 화면 — v4.6: 전체 문제를 모두 제출한 뒤에만 열리는 결과·해설 화면 ──
   const renderSectionDone = () => {
     const a = qDoneArea;
     const card = document.getElementById("q-done-card");
@@ -7740,22 +7833,29 @@ button:active { transform: scale(.97); }
     const wrongQs = list.filter(q => (qRecOf(q.id) || {}).ok !== true);
     const allOk = wrongQs.length === 0;
     const pct = total ? Math.round(rightN / total * 100) : 0;
-    const title = allOk ? `🎉 ${AREA_NAME[a]} ${total}문항 모두 정답!` : `📋 ${AREA_NAME[a]} ${total}문항 완료`;
-    const h = `<div class="card-h"><h2 class="card-title">${title}</h2><span class="tag p1">${AREA_NAME[a]} · ${total}문항</span></div>`
+    const title = allOk ? `🎉 ${AREA_NAME[a]} ${total}문항 모두 정답!` : `📋 ${AREA_NAME[a]} ${total}문항 전체 결과`;
+    const nextKey = nextStepAfter(a);
+    const nextName = nextKey ? (nextKey === "vcheck" ? "필수단어" : AREA_NAME[nextKey]) : "";
+    const nextBtn = nextKey
+      ? `<button class="btn primary grow done-next-step" id="q-done-next" type="button" style="font-size:16px;font-weight:800;padding:14px 16px;">다음 단계(${nextName})로 이동 →</button>`
+      : `<button class="btn primary grow done-next-step" id="q-done-next" type="button" style="font-size:16px;font-weight:800;padding:14px 16px;">🎉 오늘 미션 완료! 홈으로 →</button>`;
+    const ox = list.map((q, i) => { const r = qRecOf(q.id) || {}; const ok = r.ok === true; return `<span class="ox-chip ${ok ? "ok" : "bad"}">${i + 1}${ok ? " ✓" : " ✗"}</span>`; }).join("");
+    const h = `<div class="card-h"><h2 class="card-title">${title}</h2><span class="tag p1">${AREA_NAME[a]} · ${total}문항 완료</span></div>`
       + `<div class="vc-sum done-sum"><p class="vc-sum-rate" id="q-done-score">${rightN} / ${total}</p>`
-      + `<p class="vc-sum-sub" id="q-done-sub">맞힌 수 ${rightN} / ${total} · 틀린 문제 ${wrongQs.length}개 · 정답률 ${pct}%</p></div>`
-      + `<div class="btn-row mt-8"><button class="btn primary grow" id="q-done-next" type="button">다음 미션으로 →</button>`
-      + `<button class="btn sm" id="q-done-retry" type="button">↻ 다시 풀기</button></div>`
-      + (allOk
-        ? `<p class="caption" style="margin-top:10px;font-weight:800;">틀린 문제가 없어요! 이번 섹션 전체 해설 카드를 확인하세요.</p>`
-        : `<p class="caption" style="margin-top:10px;font-weight:800;">틀린 문제 ${wrongQs.length}개 — 정답 · 정답 근거 · 오답 소거 · 전체 해석 · 핵심 단어·문법</p>`)
-      + `<div class="review-list" id="q-done-review">${(allOk ? list : wrongQs).map(q => reviewCardHTML(q, {})).join("")}</div>`;
+      + `<p class="vc-sum-sub" id="q-done-sub">총점 ${rightN} / ${total} · 정답률 ${pct}% · 틀린 문제 ${wrongQs.length}개</p></div>`
+      + `<div class="ox-strip" id="q-done-ox" aria-label="문항별 정오답">${ox}</div>`
+      + `<div class="btn-row mt-8" style="flex-direction:column;gap:8px;">${nextBtn}`
+      + `<div class="btn-row" style="gap:8px;width:100%;"><button class="btn sm grow" id="q-done-retry" type="button">↻ 다시 풀기</button><button class="btn sm grow" id="q-done-review-btn" type="button">📖 문항별로 다시 보기</button></div></div>`
+      + `<p class="caption" style="margin-top:10px;font-weight:800;">전체 ${total}문항 정답 · 정답 근거 · 오답 소거 · 전체 해석 · 핵심 단어·문법 — 문항별 O/X는 위 번호로 확인하세요.</p>`
+      + `<div class="review-list" id="q-done-review">${list.map(q => reviewCardHTML(q, {})).join("")}</div>`;
     card.innerHTML = h;
     bindWordChips(card);
     const nb = document.getElementById("q-done-next");
     if (nb) nb.addEventListener("click", () => goNextMission(a));
     const rb = document.getElementById("q-done-retry");
     if (rb) rb.addEventListener("click", () => retrySection(a));
+    const rvb = document.getElementById("q-done-review-btn");
+    if (rvb) rvb.addEventListener("click", () => { hideSectionDone(); qIdx = 0; renderQuestion(); });
   };
   const showSectionDone = (a) => {
     cancelQAdvance();
@@ -7781,21 +7881,12 @@ button:active { transform: scale(.97); }
     if (nc) nc.classList.remove("hidden");
   };
   const goNextMission = (a) => {
-    const mp = missionProgress();
-    const order = isListeningOpen() ? ["word", "grammar", "reading", "listening"] : ["word", "grammar", "reading"];   // v4.3: 1~15주차 듣기 건너뜀
-    const at = order.indexOf(a);
-    for (let k = at + 1; k < order.length; k++) {
-      if (!mp[order[k]].ok) { ctaGoUnsolved(order[k]); return; }
-    }
-    const st = activeMissionSteps().find(s => !mp[s.key].ok);
-    if (st) {
-      if (st.key === "vcheck") { solveVcheck = true; showTab("vcheck"); }
-      else ctaGoUnsolved(st.key);
-      return;
-    }
+    // v4.6: '다음 단계({단계명})로 이동 →' — 순서상 바로 다음 단계로
+    const nextKey = nextStepAfter(a);
     hideSectionDone();
-    solveVcheck = false;
-    showTab("solve");
+    if (!nextKey) { solveVcheck = true; showTab("solve"); return; }   // 1~15주차 독해까지 마치면 오늘 미션 완료
+    if (nextKey === "vcheck") { solveVcheck = true; showTab("vcheck"); return; }
+    ctaGoUnsolved(nextKey);
   };
   const retrySection = (a) => {
     cancelQAdvance();
@@ -7808,6 +7899,68 @@ button:active { transform: scale(.97); }
     qIdx = 0;
     updateHero();
     renderQuestion();
+  };
+  // ===== v4.6: 섹터 진입 시 첫 미풀이 문제로 · 확인 후 자동으로 다음 미풀이 문제/전체 완료 화면으로 =====
+  const firstUnsolvedTarget = (k) => {
+    if (k === "listening") {
+      let q = QUESTIONS.find(x => x.area === "listening" && x.mode === "basic" && !qRecOf(x.id));
+      if (!q) q = QUESTIONS.find(x => x.area === "listening" && x.mode === "advanced" && !qRecOf(x.id));
+      return q || null;
+    }
+    for (const lv of [1, 2, 3]) {
+      const q = QUESTIONS.filter(x => x.area === k && x.level === lv).sort((a, b) => a.day - b.day).find(x => !qRecOf(x.id));
+      if (q) return q;
+    }
+    return null;
+  };
+  const gotoFirstUnsolvedInSector = (k) => {
+    const fq = firstUnsolvedTarget(k);
+    if (!fq) return false;
+    if (k === "listening") { listenMode = fq.mode === "advanced" ? "advanced" : "basic"; lsSet("j3_listen_mode", listenMode); }
+    level = fq.level; lsSet("j3_level", level);
+    const list = courseList();
+    qIdx = Math.max(0, list.findIndex(x => x.id === fq.id));
+    return true;
+  };
+  const nextUnsolvedInSector = (a, fromQ) => {
+    // 1) 지금 코스 리스트에서 fromQ 다음의 미풀이 문제
+    const list = listFor();
+    const ci = fromQ ? list.findIndex(x => x.id === fromQ.id) : -1;
+    for (let step = 1; step <= list.length; step++) {
+      const i = (ci + step) % list.length;
+      if (i === ci) continue;
+      if (!qRecOf(list[i].id)) return { same: true, idx: i };
+    }
+    // 2) 다른 레벨(단어활용·문법·독해) · 다른 모드(듣기)로 이어서
+    if (a === "listening") {
+      const other = listenMode === "advanced" ? "basic" : "advanced";
+      const fq = QUESTIONS.filter(x => x.area === "listening" && x.mode === other).sort((x, y) => x.level - y.level || x.day - y.day).find(x => !qRecOf(x.id));
+      if (fq) return { listenMode: other, qid: fq.id };
+      const fq2 = QUESTIONS.find(x => x.area === "listening" && !qRecOf(x.id));
+      if (fq2) return { listenMode: fq2.mode === "advanced" ? "advanced" : "basic", qid: fq2.id };
+      return null;
+    }
+    for (const lv of [1, 2, 3]) {
+      const fq = QUESTIONS.filter(x => x.area === a && x.level === lv).sort((x, y) => x.day - y.day).find(x => !qRecOf(x.id));
+      if (fq) return { level: lv, qid: fq.id };
+    }
+    return null;
+  };
+  const advanceAfterConfirm = () => {
+    const q = curQ();
+    if (!q) return;
+    const a = q.area;
+    if (sectionAllDone(a)) { showSectionDone(a); return; }   // 섹터 전체 완료 → 결과·해설 화면 + 다음 단계 잠금 해제
+    if (pickMode === "day") { pickMode = "course"; sessionStorage.setItem("j3_pm", pickMode); }
+    const t = nextUnsolvedInSector(a, q);
+    if (!t) { showSectionDone(a); return; }
+    if (t.same) { qIdx = t.idx; renderQuestion(); return; }
+    if (t.level != null) { level = t.level; lsSet("j3_level", level); }
+    if (t.listenMode) { listenMode = t.listenMode; lsSet("j3_listen_mode", listenMode); }
+    const nl = courseList();
+    const ni = nl.findIndex(x => x.id === t.qid);
+    qIdx = ni >= 0 ? ni : 0;
+    renderCourseBar(); applySolveMode(); renderQuestion();
   };
   const recordQAnswer = (q, pick) => {
     const ok = pick === q.answerIdx;
@@ -7830,7 +7983,23 @@ button:active { transform: scale(.97); }
     }
     if (toggleBtn) { toggleBtn.disabled = !qLocked; toggleBtn.textContent = showAlt ? "해석팁 숨기기" : "해석팁"; }
     if (confirmBtn) { confirmBtn.textContent = qLocked ? "확인됨 ✓" : "확인"; confirmBtn.disabled = qLocked || qPick < 0; }
-    if (revealBtn) { revealBtn.textContent = qRevealed ? "정답 확인됨 ✓" : "정답 확인"; revealBtn.disabled = !qLocked || qRevealed; }
+    if (revealBtn) {
+      // v4.6: 섹터 전체 문제를 다 풀기 전에는 [정답 확인] 절대 열리지 않음
+      const allDone = q ? sectionAllDone(q.area) : false;
+      if (!allDone) {
+        const dc = q ? sectionDoneCount(q.area) : 0;
+        const dq = q ? sectionQuestions(q.area).length : 0;
+        revealBtn.textContent = `🔒 전체 완료 후 열림 (${dc}/${dq})`;
+        revealBtn.disabled = true;
+        revealBtn.classList.add("q-reveal-lock");
+        revealBtn.title = "이 섹터의 전체 문제를 다 풀면 [정답 확인]이 열려요";
+      } else {
+        revealBtn.textContent = qRevealed ? "정답 확인됨 ✓" : "정답 확인";
+        revealBtn.disabled = !qLocked || qRevealed;
+        revealBtn.classList.remove("q-reveal-lock");
+        revealBtn.title = "";
+      }
+    }
   };
   const lockQOptions = () => {
     const optsEl = document.getElementById("q-opts");
@@ -7992,6 +8161,7 @@ button:active { transform: scale(.97); }
         qPick = pick;             // 확인 전에는 다른 보기로 민트 선택 이동 가능
         optsEl.querySelectorAll(".opt").forEach((x, xi) => x.classList.toggle("picked-mint", xi === pick));
         syncQActionState(q);      // 확인 활성 · 정답 확인은 여전히 비활성
+        merMarkActive();          // v4.6: 부모 대시보드 실시간 상태 갱신
       });
     });
     syncQActionState(q);
@@ -8030,14 +8200,26 @@ button:active { transform: scale(.97); }
     if (!(qPick >= 0 && qPick < (q.choices || []).length)) return;
     qLocked = true;               // 답 확정 + 영구 잠금
     stopQTimer();
-    recordQAnswer(q, qPick);      // j3_q_{qid}에 locked:true, picked, ok 저장
+    merMarkActive();
+    recordQAnswer(q, qPick);      // j3_q_{qid}에 locked:true, picked, ok 저장 + 즉시 실시간 동기화
+    if (typeof window.__merNow === "function") { try { window.__merNow(); } catch (e) {} }
     lockQOptions();
-    syncQActionState(q);          // 확인됨 ✓ 비활성 · 정답 확인 오렌지 활성
-    resetAnsPanel();              // “답이 확정됐어요! [정답 확인]을 누르면 해설·단어·숙어가 펼쳐져요.”
+    syncQActionState(q);          // 확인됨 ✓ · 정답 확인은 전체 완료 전까지 잠금
+    resetAnsPanel();              // 해답·단어·숙어 패널은 전체 완료 후에만 열림
+    // v4.6: 정오답·해설을 공개하지 않고 0.3초 짧은 피드백 후 다음 미풀이 문제(또는 전체 완료 화면)로 자동 이동
+    const cbtn = document.getElementById("q-confirm-btn");
+    if (cbtn) { cbtn.textContent = "확인 ✓"; cbtn.disabled = true; }
+    cancelQAdvance();
+    qAdvanceTimer = setTimeout(() => { qAdvanceTimer = null; advanceAfterConfirm(); }, 300);
   });
   document.getElementById("q-reveal-btn").addEventListener("click", () => {
     const q = curQ();
-    if (!q || !qLocked || qRevealed) return;
+    if (!q) return;
+    if (!sectionAllDone(q.area)) {   // v4.6: 전체 문제를 다 풀기 전에는 정답 확인 불가
+      showAppToast(`전체 문제를 다 풀면 정답 확인이 열려요 (${sectionDoneCount(q.area)}/${sectionQuestions(q.area).length})`);
+      return;
+    }
+    if (!qLocked || qRevealed) return;
     qRevealed = true;
     peeked = true;
     const rec = lsGet("j3_q_" + q.id, null) || {};
@@ -8671,9 +8853,12 @@ button:active { transform: scale(.97); }
     } catch (e) {}
     try { vcRecordDay(wordId, ok, isCarry, plan); } catch (e) {}
   };
+  // v4.6: 오늘의 필수단어 테스트(기본 30/40/50 + 복습)를 전부 마쳤는지
+  const vcAllDoneToday = () => { const p = vcDayProgress(); return p.total > 0 && p.done >= p.total; };
   let vcStage = Number(lsGet("j3_vcstage", 1)) || 1;
   if (!(vcStage >= 1 && vcStage <= 3)) vcStage = 1;
   let vcQueue = [], vcIdx = 0, vcPhase = "quiz", vcPicked = -1, vcOptions = [], vcAnswer = -1, vcWrong = [], vcRoundMode = "stage", vcNextKind = "";
+  let vcAutoTimer = null;   // v4.6: 확인 후 자동 다음 단어 전환 타이머(0.3초)
   // v3.2: 필수단어도 보기 선택(민트) → [확인] 답 확정·영구 잠금 → [정답 확인] 해설 박스
   let vcLocked = false, vcRevealed = false, vcRenderedWordId = "", vcRestoreState = null;
 
@@ -8850,14 +9035,25 @@ button:active { transform: scale(.97); }
       if (vcLocked) b.disabled = true;
       b.addEventListener("click", () => vcPick(Number(b.dataset.vci)));
     });
-    // 버튼 바: 확인 / 정답 확인 / 다음 단어
+    // 버튼 바: 확인 / 정답 확인(오늘 전체 완료 후 열림) — v4.6: 확인하면 자동으로 다음 단어
     const cbtn = document.getElementById("vc-confirm-btn");
     if (cbtn) { cbtn.textContent = vcLocked ? "확인됨 ✓" : "확인"; cbtn.disabled = vcLocked || vcPicked < 0; }
     const rbtn = document.getElementById("vc-reveal-btn");
-    if (rbtn) { rbtn.textContent = vcRevealed ? "정답 확인됨 ✓" : "정답 확인"; rbtn.disabled = !vcLocked || vcRevealed; }
+    if (rbtn) {
+      if (vcAllDoneToday()) {
+        rbtn.textContent = vcRevealed ? "정답 확인됨 ✓" : "정답 확인";
+        rbtn.disabled = !vcLocked || vcRevealed;
+        rbtn.classList.remove("q-reveal-lock");
+      } else {
+        const vp = vcDayProgress();
+        rbtn.textContent = `🔒 전체 완료 후 열림 (${vp.done}/${vp.total})`;
+        rbtn.disabled = true;
+        rbtn.classList.add("q-reveal-lock");
+      }
+    }
     const nbtn = document.getElementById("vc-next-btn");
-    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.toggle("hidden", !vcLocked); }
-    if (vcLocked && vcRevealed) renderVCExplain(w);
+    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.add("hidden"); }
+    if (vcLocked && vcRevealed && vcAllDoneToday()) renderVCExplain(w);
     else vcClearFeedback();
   };
   const vcPick = (i) => {
@@ -8870,6 +9066,7 @@ button:active { transform: scale(.97); }
     if (cbtn) cbtn.disabled = false;                  // 확인 활성 · 정답 확인은 아직 비활성
     const rbtn = document.getElementById("vc-reveal-btn");
     if (rbtn) rbtn.disabled = true;
+    merMarkActive();                                  // v4.6: 부모 대시보드 실시간 상태 갱신
   };
   const vcConfirm = () => {
     if (vcPhase !== "quiz" || vcLocked || vcPicked < 0) return;
@@ -8902,20 +9099,34 @@ button:active { transform: scale(.97); }
     } catch (e) {}
     wlAdd("vcheck", ok);
     vcSaveResume();
+    merMarkActive();
+    if (typeof window.__merNow === "function") { try { window.__merNow(); } catch (e) {} }   // v4.6: 확인 즉시 부모 대시보드로 전송
     renderMissionStatus();
-    renderCourseBar();   // 상단·코스 카드 진행(주차별 기본 30/40/50 + 복습 M) 즉시 갱신
+    renderCourseBar();   // 상단·코스 카드 진행 + 다음 단계 잠금 해제 즉시 갱신
     renderVCSteps();
     const optsEl = document.getElementById("vc-opts");
     optsEl.querySelectorAll(".opt").forEach((b, bi) => { b.disabled = true; b.classList.toggle("picked-mint", bi === vcPicked); });
     const cbtn = document.getElementById("vc-confirm-btn");
-    if (cbtn) { cbtn.textContent = "확인됨 ✓"; cbtn.disabled = true; }
+    if (cbtn) { cbtn.textContent = "확인 ✓"; cbtn.disabled = true; }
     const rbtn = document.getElementById("vc-reveal-btn");
-    if (rbtn) { rbtn.textContent = "정답 확인"; rbtn.disabled = false; }
+    if (rbtn) {
+      const doneNow = vcAllDoneToday();
+      if (doneNow) { rbtn.textContent = "정답 확인"; rbtn.disabled = false; rbtn.classList.remove("q-reveal-lock"); }
+      else { const vp = vcDayProgress(); rbtn.textContent = `🔒 전체 완료 후 열림 (${vp.done}/${vp.total})`; rbtn.disabled = true; rbtn.classList.add("q-reveal-lock"); }
+    }
     const nbtn = document.getElementById("vc-next-btn");
-    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.remove("hidden"); }
+    if (nbtn) { nbtn.textContent = "다음 단어 →"; nbtn.classList.add("hidden"); }
+    // v4.6: 정오답·해설을 공개하지 않고 0.3초 뒤 자동으로 다음 단어(또는 결과 화면)로
+    if (vcAutoTimer) clearTimeout(vcAutoTimer);
+    vcAutoTimer = setTimeout(() => { vcAutoTimer = null; vcNext(); }, 300);
   };
   const vcReveal = () => {
     if (vcPhase !== "quiz" || !vcLocked || vcRevealed) return;
+    if (!vcAllDoneToday()) {   // v4.6: 오늘 필수단어 전체를 다 풀기 전에는 정답 확인 불가
+      const vp = vcDayProgress();
+      showAppToast(`오늘 필수단어를 다 풀면 정답 확인이 열려요 (${vp.done}/${vp.total})`);
+      return;
+    }
     const w = wordById(vcQueue[vcIdx]);
     if (!w) return;
     vcRevealed = true;
@@ -8949,18 +9160,48 @@ button:active { transform: scale(.97); }
     const isCarry = vcRoundMode === "carry";
     const roundFull = isCarry ? "복습 · 전날 틀린 단어" : VC_STAGE[vcStage].full;
     const dp = vcDayProgress();
+    const allDoneToday = vcAllDoneToday();
     document.getElementById("vc-sum-tag").textContent = roundFull;
+    const sumTitle = document.getElementById("vc-sum-title");
+    const sumRate = document.getElementById("vc-sum-rate");
+    const sumSub = document.getElementById("vc-sum-sub");
+    const rsum = document.getElementById("vc-reexpose-sum");
+    const listEl = document.getElementById("vc-wrong-list");
+    const retryBtn = document.getElementById("vc-retry-btn");
+    const nextBtn = document.getElementById("vc-nextstage-btn");
+    const goNextRow = document.getElementById("vc-go-next-row");
+    const goNextBtn = document.getElementById("vc-go-next-btn");
+    const oxEl = document.getElementById("vc-ox-strip");
+    const plan = buildDailyVcheckQueue();
+    vcNextKind = "";
+    if (!allDoneToday) {
+      // v4.6: 오늘 필수단어 전체(30/40/50 + 복습)를 모두 풀기 전에는 정오답·해설을 가린다
+      sumTitle.textContent = `✅ ${roundFull} 라운드 완료`;
+      sumRate.textContent = `${dp.done} / ${dp.total}`;
+      sumSub.textContent = `${roundFull} 라운드 완료 · 오늘 필수단어 ${dp.done}/${dp.total} · 남은 ${Math.max(0, dp.total - dp.done)}개`;
+      if (rsum) rsum.textContent = `정답·해설은 오늘 필수단어 ${dp.total}개를 모두 마치면 열려요.`;
+      if (oxEl) { oxEl.classList.add("hidden"); oxEl.innerHTML = ""; }
+      listEl.innerHTML = `<div class="vc-wrong-item ok"><b>🔒 정답·해설 잠김</b><span>전체 완료 후 열림 (${dp.done}/${dp.total})</span></div>`
+        + `<p class="caption" style="margin-top:8px;font-weight:700;">오늘 필수단어 ${dp.total}개를 모두 풀면 단어별 정오답·뜻·예문·문법 포인트가 펼쳐져요.</p>`;
+      retryBtn.disabled = allOk;
+      retryBtn.textContent = allOk ? "틀린 단어 없음" : "틀린 단어만 다시 체크";
+      let nextLabel = "";
+      if (allOk && !isCarry && vcStage < 3) { nextLabel = `다음 단계: ${VC_STAGE[vcStage + 1].label} →`; vcNextKind = "stage"; }
+      else if (!isCarry && vcRoundMode === "stage" && vcStage === 3 && plan.carryIds.length > 0) { nextLabel = `복습 라운드 시작 (${plan.carryIds.length}개) →`; vcNextKind = "carry"; }
+      if (nextLabel) { nextBtn.classList.remove("hidden"); nextBtn.textContent = nextLabel; } else nextBtn.classList.add("hidden");
+      if (goNextRow) goNextRow.classList.add("hidden");
+      return;
+    }
+    // 오늘 필수단어 전체 완료 — 전체 결과·해설 공개 + 다음 단계(단어활용) 잠금 해제
     let title = allOk ? "🎉 모두 정답!" : "필수단어 테스트 결과";
     if (allOk && isCarry) title = "🎉 복습 라운드 모두 정답!";
     else if (allOk && vcRoundMode === "stage" && vcStage === 3) title = "🏆 3단계 전체 완료!";
-    document.getElementById("vc-sum-title").textContent = title;
-    document.getElementById("vc-sum-rate").textContent = `${pct}%`;
-    document.getElementById("vc-sum-sub").textContent = `${roundFull} · ${rightCnt} / ${total} 정답${vcRoundMode === "wrong" ? " (틀린 단어 재체크)" : ""} · 오늘 ${dp.done}/${dp.total}`;
+    sumTitle.textContent = title;
+    sumRate.textContent = `${pct}%`;
+    sumSub.textContent = `${roundFull} · ${rightCnt} / ${total} 정답${vcRoundMode === "wrong" ? " (틀린 단어 재체크)" : ""} · 오늘 ${dp.done}/${dp.total}`;
     const reexpIds = Object.keys(vcReexposed || {});
     const reexpOk = reexpIds.filter(id => vcReexpResult && vcReexpResult[id] === "ok").length;
-    const rsum = document.getElementById("vc-reexpose-sum");
     if (rsum) rsum.textContent = reexpIds.length ? `오늘 다시 본 오답 ${reexpIds.length}장 · 그중 바로 잡힘 ${reexpOk}장` : "이번 라운드에 다시 본 오답은 없어요.";
-    const listEl = document.getElementById("vc-wrong-list");
     const wordCard = (id) => {
       const w = wordById(id);
       if (!w) return "";
@@ -8977,12 +9218,15 @@ button:active { transform: scale(.97); }
         + roundIds.map(wordCard).join("")
       : `<p class="caption" style="font-weight:700;">틀린 단어 ${wrongCnt}개 · 뜻 · 예문 · 문법 포인트</p>`
         + vcWrong.map(wordCard).join("");
-    const retryBtn = document.getElementById("vc-retry-btn");
+    if (oxEl) {
+      const wr = vcWrongLoad(todayStr());
+      const parts = wr.rightIds.map(id => `<span class="ox-chip ok">${esc((wordById(id) || {}).word || id)} O</span>`)
+        .concat(wr.wrongIds.map(id => `<span class="ox-chip bad">${esc((wordById(id) || {}).word || id)} X</span>`));
+      oxEl.innerHTML = parts.join("");
+      oxEl.classList.toggle("hidden", !parts.length);
+    }
     retryBtn.disabled = allOk;
     retryBtn.textContent = allOk ? "틀린 단어 없음" : `틀린 단어만 다시 체크 (${wrongCnt}개)`;
-    const nextBtn = document.getElementById("vc-nextstage-btn");
-    const plan = buildDailyVcheckQueue();
-    vcNextKind = "";
     let nextLabel = "";
     if (allOk && !isCarry && vcStage < 3) {
       nextLabel = `다음 단계: ${VC_STAGE[vcStage + 1].label} →`; vcNextKind = "stage";
@@ -8994,6 +9238,12 @@ button:active { transform: scale(.97); }
       nextBtn.textContent = nextLabel;
     } else {
       nextBtn.classList.add("hidden");
+    }
+    if (goNextRow && goNextBtn) {
+      const nk = nextStepAfter("vcheck");
+      goNextBtn.textContent = nk ? `다음 단계(${nk === "vcheck" ? "필수단어" : AREA_NAME[nk]})로 이동 →` : "🎉 오늘 미션 완료! 홈으로 →";
+      goNextBtn.dataset.nextStep = nk || "";
+      goNextRow.classList.remove("hidden");
     }
   };
   document.querySelectorAll("#vc-steps [data-vcstage]").forEach(b => b.addEventListener("click", () => {
@@ -9033,6 +9283,12 @@ button:active { transform: scale(.97); }
   document.getElementById("vc-nextstage-btn").addEventListener("click", () => {
     if (vcNextKind === "carry") vcStartCarryRound();
     else if (vcStage < 3) vcStartRound(vcStage + 1);
+  });
+  const vcGoNextBtn = document.getElementById("vc-go-next-btn");
+  if (vcGoNextBtn) vcGoNextBtn.addEventListener("click", () => {
+    const nk = vcGoNextBtn.dataset.nextStep || "";
+    if (!nk) { solveVcheck = true; showTab("solve"); return; }
+    ctaGoUnsolved(nk);
   });
 
   // ===== ⚡ 3초컷 리뷰 : 버튼 없는 자동 플래시 슬라이드 (3초 카운트 → 뜻 공개 → 2.5초 유지 → 자동 다음 → 오늘 테스트 자동 실행) =====
@@ -9459,6 +9715,8 @@ button:active { transform: scale(.97); }
   const gTocCore = (t) => t.no >= 1 && t.no <= 5;
   const gJumpQuestion = (t) => {
     const q = t.jump ? QUESTIONS.find(x => x.id === t.jump) : null;
+    const tgtArea = q ? q.area : "grammar";
+    if (LOCK_CHAIN.indexOf(tgtArea) >= 0 && stepLocked(tgtArea)) { showAppToast(lockToastMsg(tgtArea)); return; }   // v4.6: 잠금 단계 점프 차단
     if (q) {
       area = q.area; level = q.level;
       lsSet("j3_area", area); lsSet("j3_level", level);
@@ -9581,6 +9839,11 @@ button:active { transform: scale(.97); }
       </button>`;
     }).join("");
     daysEl.querySelectorAll("[data-jump-day]").forEach(b => b.addEventListener("click", () => {
+      {   // v4.6: 그날 세트에 든 영역 중 잠긴 단계가 있으면 이동 차단
+        const dl0 = QUESTIONS.filter(x => x.day === Number(b.dataset.jumpDay));
+        const lkA = dl0.map(x => x.area).find(a => LOCK_CHAIN.indexOf(a) >= 0 && stepLocked(a));
+        if (lkA) { showAppToast(lockToastMsg(lkA)); return; }
+      }
       daySel = Number(b.dataset.jumpDay);
       sessionStorage.setItem("j3_day", String(daySel));
       pickMode = "day"; sessionStorage.setItem("j3_pm", "day");
@@ -9623,6 +9886,7 @@ button:active { transform: scale(.97); }
     });
     el.innerHTML = html;
     el.querySelectorAll("[data-mx-a]").forEach(b => b.addEventListener("click", () => {
+      if (LOCK_CHAIN.indexOf(b.dataset.mxA) >= 0 && stepLocked(b.dataset.mxA)) { showAppToast(lockToastMsg(b.dataset.mxA)); return; }   // v4.6: 잠금 단계 점프 차단
       area = b.dataset.mxA; level = Number(b.dataset.mxL);
       if (area === "listening") listenMode = level >= 3 ? "advanced" : "basic";
       lsSet("j3_area", area); lsSet("j3_level", level);
@@ -10531,6 +10795,27 @@ button:active { transform: scale(.97); }
     if (!dm) return 0;
     return (dm.vc ? dm.vc.done : 0) + ["word", "grammar", "reading", "listening"].reduce((a, k) => a + ((dm.q && dm.q[k]) ? dm.q[k].done : 0), 0);
   };
+  // v4.6: 지금 학습 중인 영역·진행(부모 대시보드 "지금 학습 중 · {단계} N/M" 배지)
+  const merLiveAreaNow = () => {
+    if (tabName === "vcheck") return "vcheck";
+    if (tabName === "solve") return solveVcheck ? "vcheck" : area;
+    if (SOLVE_SECTOR_TABS.indexOf(tabName) >= 0) return area;
+    return "";
+  };
+  const merLiveStatus = (mp) => {
+    const a = merLiveAreaNow();
+    let idx = 0, total = 0, qi = 0, qt = 0;
+    if (a === "vcheck") {
+      const vp = vcDayProgress(); idx = vp.done; total = vp.total;
+      qt = vcQueue.length || vp.total; qi = vcQueue.length ? Math.min(vcQueue.length, vcIdx + 1) : 0;
+    } else if (a) {
+      const m = mp[a] || { done: 0, goal: 0 };
+      idx = m.done; total = m.goal;
+      qi = qIdx + 1; qt = listFor().length;
+    }
+    const at = merActiveAt ? new Date(merActiveAt).toISOString() : null;
+    return { area: a, name: a ? (a === "vcheck" ? "필수단어" : AREA_NAME[a]) : "", index: idx, total: total, q_index: qi, q_total: qt, active_at: at, ago_ms: merActiveAt ? Math.max(0, Date.now() - merActiveAt) : null };
+  };
   const buildMerPayload = () => {
     const t = todayStr();
     const pi = paceInfo();
@@ -10693,11 +10978,17 @@ button:active { transform: scale(.97); }
     // 8) 오늘 요약 + 전체 개요
     const todaySnap = days.find(x => x.date === t) || null;
     const todaySteps = steps.map(st => ({ key: st.key, name: st.name, done: mp[st.key].done, goal: mp[st.key].goal, ok: !!mp[st.key].ok }));
+    const live = merLiveStatus(mp);
     const overview = {
       student_id: MER_STUDENT,
       generated_at: new Date().toISOString(),
       today_date: t,
       start_date: startDate,
+      current_area: live.area,
+      current_index: live.index,
+      current_total: live.total,
+      active_at: live.active_at,
+      live_status: live,
       day_done: dayDone,
       current_day: pi.currentDay,
       current_week: week,
@@ -10732,13 +11023,14 @@ button:active { transform: scale(.97); }
     };
   };
 
+  // ===== v4.6: 실시간 강화 — 0.4초 짧은 병합 · 확인 즉시 전송 · 진행 중이면 1회 재전송 =====
   const merSyncSchedule = (ms) => {
     merSync.pending = true;
     if (merSync.timer) clearTimeout(merSync.timer);
-    merSync.timer = setTimeout(merSyncFlush, ms == null ? 3000 : ms);
+    merSync.timer = setTimeout(merSyncFlush, ms == null ? 400 : ms);
   };
   async function merSyncFlush() {
-    if (merSync.busy) { merSync.pending = true; return; }
+    if (merSync.busy) { merSync.pending = true; return; }   // 진행 중 1회만 재전송
     if (typeof fetch !== "function") return;
     merSync.busy = true;
     merSync.timer = null;
@@ -10765,19 +11057,20 @@ button:active { transform: scale(.97); }
       merSync.timer = setTimeout(merSyncFlush, wait);
     } finally {
       merSync.busy = false;
-      if (merSync.pending && !merSync.timer) merSyncSchedule(1500);
+      if (merSync.pending && !merSync.timer) merSyncSchedule(200);   // v4.6: 진행 중에 바뀐 게 있으면 1회 재전송
     }
   }
+  window.__merNow = () => merSyncSchedule(30);   // v4.6: [확인] 클릭 즉시 전송
   window.__merTouch = (k) => {
     if (typeof k !== "string" || k.indexOf("j3_") !== 0) return;
     if (k.indexOf("j3_resume_") === 0) return;   // 이어하기 위치 저장은 업로드 불필요
-    merSyncSchedule(3000);
+    merSyncSchedule(400);   // v4.6: 3초 → 0.4초 짧은 병합
   };
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") { if (merSync.pending && !merSync.busy) merSyncFlush(); }
-    else merSyncSchedule(800);
+    else merSyncSchedule(400);
   });
-  window.addEventListener("online", () => merSyncSchedule(800));
+  window.addEventListener("online", () => merSyncSchedule(400));
   window.addEventListener("pagehide", () => { if (merSync.pending && !merSync.busy) merSyncFlush(); });
   merSyncSchedule(1500);   // 앱 시작 시 1회 자동 동기화
 })();
