@@ -12604,8 +12604,9 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
       csel.value = v6WlCourse();
       csel.addEventListener("change", (e) => {
         lsSet("j3_wl_course", e.target.value === "expanded" ? "expanded" : "base");
-        try { wlWeek = 0; wlDay = 0; } catch (err) {}
+        try { wlWeek = 0; wlDay = todayWordDay(); } catch (err) {}
         renderWordList();
+        try { const dd = document.getElementById("wl-day-sel"); if (dd && wlDay) dd.value = String(wlDay); } catch (err) {}
       });
     }
     try { v6SetGrMode(v6GrMode, true); } catch (e) {}
