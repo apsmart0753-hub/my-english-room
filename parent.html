@@ -585,7 +585,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
         ? '<div class="big">🔒</div><div class="small">잠금</div>'
         : '<div class="big">' + done + (goal != null ? '<span style="font-weight:600;color:var(--quiet);font-size:12px"> / ' + goal + '</span>' : "") + '</div><div class="small acc ' + accClass(acc) + '">' + (done ? "정답률 " + accText(acc) : "미시작") + '</div>';
       var desc = locked
-        ? '<span class="locked-note">🔒 16주차(' + (ov.listening_unlock_week || 16) + '주차)부터 열려요</span>'
+        ? '<span class="locked-note">🔒 ' + (ov.listening_unlock_week || 16) + '주차부터 열려요</span>'
         : (done ? (correct + "개 정답 · " + (done - correct) + "개 오답") + (s14.done ? " · 최근 14일 " + s14.done + "문항(" + accText(acc14) + ")" : "") : "아직 풀지 않았어요");
       html += '<div class="sector-row">'
         + '<div class="sector-ico" style="background:' + st.bg + ';color:' + st.tx + '">' + st.ico + '</div>'
