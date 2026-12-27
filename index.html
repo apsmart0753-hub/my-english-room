@@ -1324,6 +1324,69 @@ body.parent-tab .app { max-width: none; padding: 0; }
 .parent-ext-card h2 { margin: 8px 0 4px; font-size: 18px; }
 .parent-ext-card p { margin: 0 0 14px; color: var(--quiet); font-size: 13px; }
 .parent-ext-card a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* ===== v6.5: A4 접이식 인쇄 미리보기 모달 (화면 전용 · 실제 인쇄 레이아웃을 210×297mm 시트에 축소 재현) ===== */
+body.clp-pv-open { overflow: hidden; }
+.clp-pv { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.clp-pv.hidden { display: none !important; }
+.clp-pv-back { position: absolute; inset: 0; background: rgba(18,12,40,.55); }
+.clp-pv-panel { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(900px, 100%); height: min(960px, 100%); max-height: 100%; background: #E9E6F5; border-radius: 18px; box-shadow: 0 24px 70px rgba(18,12,40,.38); overflow: hidden; }
+.clp-pv-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--line); }
+.clp-pv-info { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; min-width: 0; flex: 1 1 auto; }
+.clp-pv-title { font-family: Hahmlet, Pretendard, serif; font-size: 16px; font-weight: 800; color: var(--key); white-space: nowrap; }
+.clp-pv-chip { display: inline-flex; align-items: center; max-width: 100%; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--plum); font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clp-pv-chip.alt { background: rgba(70,184,147,.14); color: #157A62; }
+.clp-pv-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; margin-left: auto; }
+.clp-pv-toggle { min-height: 40px; padding: 0 10px; border-radius: 11px; border: 1.5px solid rgba(91,70,199,.28); background: var(--card); color: var(--plum); font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.clp-pv-toggle[aria-pressed="true"] { background: var(--plum); border-color: var(--plum); color: #FFFFFF; }
+.clp-pv-print { min-height: 40px !important; padding: 0 12px !important; font-size: 12.5px !important; white-space: nowrap; }
+.clp-pv-x { flex: 0 0 auto; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--key); font-size: 22px; line-height: 1; font-weight: 700; cursor: pointer; }
+.clp-pv-nav { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 6px 10px; background: rgba(255,255,255,.74); border-bottom: 1px solid var(--line); }
+.clp-pv-pager, .clp-pv-zoom { display: inline-flex; align-items: center; gap: 5px; }
+.clp-pv-nb { width: 34px; height: 34px; padding: 0; border-radius: 10px; border: 1.5px solid rgba(91,70,199,.22); background: var(--card); color: var(--plum); font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; }
+.clp-pv-nb:disabled { opacity: .35; cursor: default; }
+.clp-pv-pos { min-width: 58px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--key); font-variant-numeric: tabular-nums; }
+.clp-pv-zlabel { min-width: 70px; text-align: center; font-size: 11.5px; font-weight: 800; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.clp-pv-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: auto; padding: 14px 12px calc(20px + env(safe-area-inset-bottom)); background: #E9E6F5; -webkit-overflow-scrolling: touch; }
+.clp-pv-sheet { width: calc(210mm * var(--pv-scale, .5)); max-width: none; margin: 0 auto 16px; }
+.clp-pv-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 1px 5px; font-size: 12px; font-weight: 800; color: var(--key); white-space: nowrap; overflow: hidden; }
+.clp-pv-label small { font-size: 10.5px; font-weight: 700; color: var(--quiet); }
+.clp-pv-paper { position: relative; width: 100%; aspect-ratio: 210 / 297; background: #FFFFFF; border-radius: 2px; box-shadow: 0 6px 20px rgba(20,14,40,.22), 0 0 0 1px rgba(20,14,40,.10); overflow: hidden; }
+.clp-pv-scale { position: absolute; left: 0; top: 0; width: 210mm; height: 297mm; padding: 7mm 6mm; box-sizing: border-box; background: #FFFFFF; color: #111; transform-origin: top left; transform: scale(var(--pv-scale, .5)); }
+.clp-pv-empty { margin: 18px auto; text-align: center; color: var(--quiet); font-size: 13px; font-weight: 700; }
+/* 미리보기 시트 안 — @media print 의 v6.3 .clp-* 규칙과 같은 값(화면용 사본) */
+.clp-pv .clp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 2mm; white-space: nowrap; font-size: 7.2pt; line-height: 1.2; padding: 0 0 0.5mm; margin: 0 0 0.6mm; border-bottom: 0.6pt solid #333; }
+.clp-pv .clp-head > span { display: inline-block; }
+.clp-pv .clp-head b { font-size: 8.6pt; font-weight: 800; }
+.clp-pv .clp-head .clp-guide { font-size: 6.7pt; font-weight: 600; color: #333; }
+.clp-pv .clp-head .clp-legend { font-size: 6.1pt; font-weight: 700; color: #4b3bb5; }
+.clp-pv .clp-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.clp-pv .clp-grid td { padding: 0 0.8mm; vertical-align: middle; line-height: 1.18; overflow: hidden; box-sizing: border-box; border-bottom: 0.3pt solid #d6d6de; }
+.clp-pv .clp-w { white-space: nowrap; text-overflow: ellipsis; }
+.clp-pv .clp-box { display: inline-block; width: 2.9mm; height: 2.9mm; border: 0.55pt solid #333; vertical-align: -0.45mm; margin-right: 0.8mm; box-sizing: border-box; }
+.clp-pv .clp-no { font-size: 6.6pt; font-weight: 700; color: #555; font-variant-numeric: tabular-nums; }
+.clp-pv .clp-word { font-size: 8pt; font-weight: 800; color: #111; margin-left: 0.6mm; }
+.clp-pv .clp-pos { font-size: 6pt; font-weight: 700; color: #555; margin-left: 0.6mm; }
+.clp-pv .clp-gi { font-size: 5.8pt; font-weight: 800; color: #4b3bb5; margin-left: 0.6mm; }
+.clp-pv .clp-m { border-left: 0.8pt dashed #666; padding-left: 1.2mm; padding-right: 0.8mm; font-size: 7.2pt; color: #111; }
+.clp-pv .clp-m > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.clp-pv .clp-w.clp-rw { border-left: 1.2pt solid #444; padding-left: 1.3mm; }
+/* 뜻 가리기 — 미리보기 전용(실제 인쇄 DOM에는 적용되지 않음) */
+.clp-pv.clp-mask .clp-m > span { filter: blur(4px); opacity: .30; }
+@media (max-width: 480px) {
+  .clp-pv { padding: 6px; }
+  .clp-pv-panel { border-radius: 14px; }
+  .clp-pv-bar { padding: 8px 10px; gap: 6px; }
+  .clp-pv-title { font-size: 14px; }
+  .clp-pv-chip { font-size: 11px; padding: 2px 8px; }
+  .clp-pv-print { padding: 0 9px !important; font-size: 12px !important; }
+  .clp-pv-toggle { padding: 0 8px; font-size: 11.5px; }
+  .clp-pv-body { padding: 10px 8px calc(16px + env(safe-area-inset-bottom)); }
+}
+@media print {
+  .clp-pv { display: none !important; }
+  body.clp-pv-open { overflow: visible !important; }
+}
 </style>
 </head>
 <body>
@@ -2190,6 +2253,38 @@ body.parent-tab .app { max-width: none; padding: 0; }
   </div>
   <p class="wd-pop-mean" id="wd-pop-mean"></p>
   <p class="wd-pop-note" id="wd-pop-note"></p>
+</div>
+
+<!-- v6.5: A4 접이식 인쇄 미리보기 모달 -->
+<div class="clp-pv hidden" id="clp-pv" role="dialog" aria-modal="true" aria-labelledby="clp-pv-title" aria-hidden="true">
+  <div class="clp-pv-back" id="clp-pv-back"></div>
+  <div class="clp-pv-panel" role="document">
+    <div class="clp-pv-bar">
+      <div class="clp-pv-info">
+        <b class="clp-pv-title" id="clp-pv-title">🖨️ 인쇄 미리보기</b>
+        <span class="clp-pv-chip" id="clp-pv-range">선택 범위</span>
+        <span class="clp-pv-chip alt" id="clp-pv-pages">총 1장</span>
+      </div>
+      <div class="clp-pv-acts">
+        <button class="clp-pv-toggle" id="clp-pv-mask" type="button" aria-pressed="false" title="미리보기에서만 뜻을 가려 접었을 때 느낌을 확인합니다">🙈 뜻 가리기</button>
+        <button class="btn sm primary clp-pv-print" id="clp-pv-print" type="button">🖨️ 바로 인쇄하기</button>
+        <button class="clp-pv-x" id="clp-pv-close" type="button" aria-label="인쇄 미리보기 닫기">×</button>
+      </div>
+    </div>
+    <div class="clp-pv-nav">
+      <div class="clp-pv-pager">
+        <button class="clp-pv-nb" id="clp-pv-prev" type="button" aria-label="이전 쪽">‹</button>
+        <span class="clp-pv-pos" id="clp-pv-pos">1 / 1쪽</span>
+        <button class="clp-pv-nb" id="clp-pv-next" type="button" aria-label="다음 쪽">›</button>
+      </div>
+      <div class="clp-pv-zoom">
+        <button class="clp-pv-nb" id="clp-pv-zout" type="button" aria-label="축소">−</button>
+        <span class="clp-pv-zlabel" id="clp-pv-zlabel">맞춤</span>
+        <button class="clp-pv-nb" id="clp-pv-zin" type="button" aria-label="확대">＋</button>
+      </div>
+    </div>
+    <div class="clp-pv-body" id="clp-pv-body"></div>
+  </div>
 </div>
 <div class="app-toast hidden" id="app-toast" role="status" aria-live="polite"></div>
 
@@ -13006,7 +13101,9 @@ body.parent-tab .app { max-width: none; padding: 0; }
     });
     return h || '<p class="clp-empty">표시할 단어가 없어요. (주차·일차·필터·검색어를 확인해 보세요)</p>';
   }
-  function v62PrintCore() {
+  // ── v6.5: 인쇄 전 미리보기 모달 — 실제 @media print 와 같은 v63 4분할 DOM을 A4(210×297mm) 시트 카드에 축소 렌더 ──
+  let clpPvZoom = 1, clpPvPages = 0, clpPvPage = 1, clpPvMask = false, clpPvOpen = false;
+  function v65DoPrint() {
     const host = document.getElementById("cl-print");
     if (!host) return;
     host.innerHTML = v63BuildCorePrintHTML();
@@ -13015,6 +13112,128 @@ body.parent-tab .app { max-width: none; padding: 0; }
     try { window.addEventListener("afterprint", cleanup); } catch (e) {}
     try { window.print(); } catch (e) { cleanup(); }
     setTimeout(cleanup, 30000);
+  }
+  function v65RangeLabel(days) {
+    const n = days.reduce((a, d) => a + d.ids.length, 0);
+    const nn = n.toLocaleString();
+    if (clPrintRange === "all") return "전체 1~10주 · " + nn + "단어";
+    const m = /^w(\d+)$/.exec(String(clPrintRange || ""));
+    if (m) return m[1] + "주차 · " + nn + "단어";
+    if (clDay > 0) return "DAY " + String(clDay).padStart(3, "0") + " · " + nn + "단어";
+    if (clWeek > 0) return clWeek + "주차 · " + nn + "단어";
+    if (days.length === 1) return "DAY " + String(days[0].day).padStart(3, "0") + " · " + nn + "단어";
+    return "전체 " + days.length + "일(DAY " + String(days[0].day).padStart(3, "0") + "~" + String(days[days.length - 1].day).padStart(3, "0") + ") · " + nn + "단어";
+  }
+  function v65PvFitScale() {
+    const body = document.getElementById("clp-pv-body");
+    if (!body) return 0.5;
+    const cs = getComputedStyle(body);
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const avail = Math.max(160, body.clientWidth - padX - 2);
+    const MM = 96 / 25.4;
+    return Math.min(1, avail / (210 * MM));
+  }
+  function v65PvApplyZoom(keepRatio) {
+    const root = document.getElementById("clp-pv"), body = document.getElementById("clp-pv-body");
+    if (!root || !body) return;
+    const fit = v65PvFitScale();
+    const eff = Math.max(0.2, Math.min(3.6, fit * clpPvZoom));
+    const ratio = (keepRatio && body.scrollHeight > body.clientHeight) ? body.scrollTop / (body.scrollHeight - body.clientHeight) : -1;
+    root.style.setProperty("--pv-scale", eff.toFixed(4));
+    const zl = document.getElementById("clp-pv-zlabel");
+    if (zl) zl.textContent = clpPvZoom <= 1.001 ? ("맞춤 " + Math.round(eff * 100) + "%") : ("확대 " + Math.round(clpPvZoom * 100) + "%");
+    if (ratio >= 0) body.scrollTop = Math.round(ratio * Math.max(0, body.scrollHeight - body.clientHeight));
+  }
+  function v65PvScrollTo(i, smooth) {
+    const body = document.getElementById("clp-pv-body");
+    if (!body) return;
+    const sheets = body.querySelectorAll(".clp-pv-sheet");
+    if (!sheets.length) return;
+    const idx = Math.max(0, Math.min(sheets.length - 1, i));
+    const br = body.getBoundingClientRect(), sr = sheets[idx].getBoundingClientRect();
+    const top = Math.max(0, body.scrollTop + (sr.top - br.top) - 12);
+    try { body.scrollTo({ top: top, behavior: smooth ? "smooth" : "auto" }); } catch (e) { body.scrollTop = top; }
+  }
+  function v65PvSyncPage() {
+    const body = document.getElementById("clp-pv-body");
+    if (!body) return;
+    const sheets = body.querySelectorAll(".clp-pv-sheet");
+    let cur = 0;
+    if (sheets.length) {
+      const br = body.getBoundingClientRect();
+      for (let i = 0; i < sheets.length; i++) {
+        if (sheets[i].getBoundingClientRect().top - br.top <= 48) cur = i; else break;
+      }
+    }
+    clpPvPage = sheets.length ? cur + 1 : 0;
+    const pos = document.getElementById("clp-pv-pos");
+    if (pos) pos.textContent = (clpPvPages ? clpPvPage : 0) + " / " + clpPvPages + "쪽";
+    const prev = document.getElementById("clp-pv-prev"), next = document.getElementById("clp-pv-next");
+    if (prev) prev.disabled = clpPvPage <= 1;
+    if (next) next.disabled = clpPvPage >= clpPvPages;
+  }
+  function v65PvSetMask(on) {
+    clpPvMask = !!on;
+    const root = document.getElementById("clp-pv"), btn = document.getElementById("clp-pv-mask");
+    if (root) root.classList.toggle("clp-mask", clpPvMask);
+    if (btn) { btn.setAttribute("aria-pressed", clpPvMask ? "true" : "false"); btn.textContent = clpPvMask ? "👁️ 뜻 보기" : "🙈 뜻 가리기"; }
+  }
+  function v65PvOpen() {
+    const root = document.getElementById("clp-pv"), body = document.getElementById("clp-pv-body");
+    if (!root || !body) { v65DoPrint(); return; }
+    const days = v62PrintDays();
+    const rangeEl = document.getElementById("clp-pv-range"), pagesEl = document.getElementById("clp-pv-pages");
+    if (!days.length) {
+      clpPvPages = 0; clpPvPage = 0;
+      if (rangeEl) rangeEl.textContent = "선택된 단어 없음";
+      if (pagesEl) pagesEl.textContent = "총 0장";
+      body.innerHTML = '<p class="clp-pv-empty">표시할 단어가 없어요. (주차·일차·필터·검색어를 확인해 보세요)</p>';
+    } else {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = v63BuildCorePrintHTML();
+      const src = Array.prototype.slice.call(tmp.querySelectorAll(".clp-sheet"));
+      clpPvPages = src.length; clpPvPage = 1;
+      body.innerHTML = src.map((sh, i) => {
+        const dayNo = String(sh.getAttribute("data-clp-day") || "").padStart(3, "0");
+        return '<div class="clp-pv-sheet" data-pv-page="' + (i + 1) + '" data-pv-day="' + dayNo + '">'
+          + '<div class="clp-pv-label"><span>' + (i + 1) + '쪽</span><small>A4 210×297mm · DAY ' + dayNo + '</small></div>'
+          + '<div class="clp-pv-paper"><div class="clp-pv-scale">' + sh.innerHTML + '</div></div></div>';
+      }).join("");
+      if (rangeEl) rangeEl.textContent = v65RangeLabel(days);
+      if (pagesEl) pagesEl.textContent = "총 " + clpPvPages + "장";
+    }
+    clpPvZoom = 1; clpPvOpen = true;
+    root.classList.remove("hidden");
+    root.setAttribute("aria-hidden", "false");
+    document.body.classList.add("clp-pv-open");
+    v65PvSetMask(false);
+    body.scrollTop = 0;
+    v65PvApplyZoom(false);
+    v65PvSyncPage();
+  }
+  function v65PvClose() {
+    const root = document.getElementById("clp-pv"), body = document.getElementById("clp-pv-body");
+    if (!root) return;
+    clpPvOpen = false;
+    root.classList.add("hidden");
+    root.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("clp-pv-open");
+    if (body) body.innerHTML = "";
+  }
+  function v65PvBind() {
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    on("clp-pv-close", "click", () => v65PvClose());
+    on("clp-pv-back", "click", () => v65PvClose());
+    on("clp-pv-print", "click", () => v65DoPrint());
+    on("clp-pv-mask", "click", () => v65PvSetMask(!clpPvMask));
+    on("clp-pv-prev", "click", () => { if (clpPvPage > 1) v65PvScrollTo(clpPvPage - 2, true); });
+    on("clp-pv-next", "click", () => { if (clpPvPage < clpPvPages) v65PvScrollTo(clpPvPage, true); });
+    on("clp-pv-zin", "click", () => { clpPvZoom = Math.min(3.5, +(clpPvZoom * 1.4).toFixed(3)); v65PvApplyZoom(true); });
+    on("clp-pv-zout", "click", () => { clpPvZoom = clpPvZoom / 1.4; if (clpPvZoom < 1.02) clpPvZoom = 1; else clpPvZoom = +clpPvZoom.toFixed(3); v65PvApplyZoom(true); });
+    const body = document.getElementById("clp-pv-body");
+    if (body) body.addEventListener("scroll", () => { if (clpPvOpen) v65PvSyncPage(); }, { passive: true });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && clpPvOpen) v65PvClose(); });
+    window.addEventListener("resize", () => { if (clpPvOpen) v65PvApplyZoom(true); });
   }
   function v62WlMode() { const m = lsGet("j3_wl_mode", "core"); return m === "all" ? "all" : "core"; }
   function v62ShowWordlistMode(mode, silent) {
@@ -13041,7 +13260,8 @@ body.parent-tab .app { max-width: none; padding: 0; }
     let clqTid = null;
     on("cl-search", "input", (e) => { const v = e.target.value || ""; if (clqTid) clearTimeout(clqTid); clqTid = setTimeout(() => { clQuery = v; v62RenderCoreList(); }, 140); });
     on("cl-print-range", "change", (e) => { clPrintRange = e.target.value || "view"; });
-    on("cl-print-btn", "click", () => v62PrintCore());
+    on("cl-print-btn", "click", () => v65PvOpen());
+    try { v65PvBind(); } catch (e) {}
     const list = document.getElementById("cl-list");
     if (list) list.addEventListener("click", (e) => {
       const b = e.target && e.target.closest ? e.target.closest("[data-cl-chk]") : null;
