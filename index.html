@@ -1148,7 +1148,7 @@ button:active { transform: scale(.97); }
 @media print {
   @page { size: A4 portrait; margin: 7mm 6mm; }
   html, body { background: #fff !important; }
-  .topbar, .hero, .tabs, .app-toast, .sub-nav, .wl-controls, .btn, .wd-pop, .wd-pop-backdrop, #wl-guide, #wl-toolbar, #wl-mode-seg, #cl-toolbar, #cl-schedule, #cl-list, .cl-controls { display: none !important; }
+  .topbar, .hero, .tabs, #view-parent, .app-toast, .sub-nav, .wl-controls, .btn, .wd-pop, .wd-pop-backdrop, #wl-guide, #wl-toolbar, #wl-mode-seg, #cl-toolbar, #cl-schedule, #cl-list, .cl-controls { display: none !important; }
   .app { padding: 0 !important; max-width: none !important; }
   #view-solve, #view-vcheck, #view-wordtest, #view-grammar, #view-vocab, #view-curri, #view-report, #view-corelist { display: none !important; }
   #view-wordlist { display: block !important; }
@@ -1309,6 +1309,21 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
 }
 .cl-empty { padding: 18px 14px; text-align: center; color: var(--quiet); font-size: 13px; }
 #cl-print { display: none; }
+/* ===== v6.4: 하단 탭 8개(부모 추가) · 부모 탭 인앱 임베드(비번 없이 바로) ===== */
+.tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding-left: 1px; padding-right: 1px; }
+.tab-btn { font-size: clamp(7.2px, 1.9vw, 10px); letter-spacing: -0.05em; padding: 0; }
+@media (max-width: 430px) { .tab-btn .glyph { width: 17px; height: 17px; } .tab-lock { right: 0; padding: 0 3px; font-size: 7.5px; } }
+@media (min-width: 720px) { .tab-btn { font-size: 11px; } }
+body.parent-tab .app > header.topbar, body.parent-tab .app > .hero { display: none !important; }
+body.parent-tab .app { max-width: none; padding: 0; }
+#view-parent { position: fixed; left: 0; right: 0; top: 0; bottom: var(--tabs-h, 66px); z-index: 15; background: #F7F5FC; }
+.parent-embed-wrap { width: 100%; height: 100%; }
+.parent-frame { width: 100%; height: 100%; border: 0; display: block; background: #F7F5FC; }
+.parent-ext-card { max-width: 520px; margin: 28px auto; padding: 24px 18px; background: var(--card); border-radius: 20px; box-shadow: var(--shadow); text-align: center; }
+.parent-ext-card .pe-ico { font-size: 38px; }
+.parent-ext-card h2 { margin: 8px 0 4px; font-size: 18px; }
+.parent-ext-card p { margin: 0 0 14px; color: var(--quiet); font-size: 13px; }
+.parent-ext-card a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -1325,6 +1340,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
   <symbol id="glyph-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="glyph-reading" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
   <symbol id="glyph-headphones" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M4 14h3v6H6a2 2 0 0 1-2-2z"/><path d="M20 14h-3v6h1a2 2 0 0 0 2-2z"/></symbol>
+  <symbol id="glyph-parent" viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><circle cx="16.5" cy="9.5" r="2"/><path d="M3.5 19c.6-3.2 2.5-5 4.5-5s3.9 1.8 4.5 5"/><path d="M14 18.6c.4-2.4 1.7-3.9 3.3-3.9 1.5 0 2.7 1.3 3.2 3.7"/></symbol>
 </svg>
 
 <div class="app">
@@ -2138,6 +2154,19 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     </div>
     </div>
   </section>
+
+  <!-- v6.4: 부모님 대시보드 (비번 없이 바로 · parent.html 인앱 임베드) -->
+  <section id="view-parent" class="hidden">
+    <div class="parent-embed-wrap" id="parent-embed-wrap">
+      <iframe id="parent-frame" class="parent-frame" title="부모님 대시보드" data-src="parent.html?embed=1"></iframe>
+    </div>
+    <div class="parent-ext-card hidden" id="parent-ext-card">
+      <div class="pe-ico">👨‍👩‍👧</div>
+      <h2>부모님 대시보드</h2>
+      <p>부모님 대시보드는 온라인에서 실시간으로 열려요.</p>
+      <a class="btn sm primary" href="https://apsmart0753-hub.github.io/my-english-room/parent.html" target="_blank" rel="noopener">부모님 대시보드 열기 ↗</a>
+    </div>
+  </section>
 </div>
 
 <nav class="tabs" aria-label="하단 탭">
@@ -2148,6 +2177,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
   <button class="tab-btn" data-tab="reading"><svg class="glyph"><use href="#glyph-reading"></use></svg>독해<span class="tab-lock hidden" id="tab-lock-reading">🔒</span></button>
   <button class="tab-btn" data-tab="wordlist"><svg class="glyph"><use href="#glyph-chart-bar"></use></svg>단어리스트</button>
   <button class="tab-btn" data-tab="listening"><svg class="glyph"><use href="#glyph-headphones"></use></svg>듣기<span class="tab-lock" id="tab-listen-lock">16주~</span></button>
+  <button class="tab-btn" data-tab="parent"><svg class="glyph"><use href="#glyph-parent"></use></svg>부모</button>
 </nav>
 
 <div class="wd-pop-backdrop hidden" id="wd-pop-backdrop"></div>
@@ -7473,7 +7503,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
   // ===== 하단 탭 (v4.2: 홈화면 | 필수단어 | 단어활용 | 문법 | 독해 | 듣기 — 홈 화면 5섹터 메뉴와 동일) =====
   let tabHist = [];
   const SOLVE_SECTOR_TABS = ["reading", "listening"];
-  const TAB_VIEW = { solve: "solve", vcheck: "vcheck", word: "wordtest", grammar: "grammar", reading: "solve", listening: "solve", wordlist: "wordlist", vocab: "vocab", curri: "curri", report: "report" };
+  const TAB_VIEW = { solve: "solve", vcheck: "vcheck", word: "wordtest", grammar: "grammar", reading: "solve", listening: "solve", wordlist: "wordlist", vocab: "vocab", curri: "curri", report: "report", parent: "parent" };
   const syncTabActive = () => {
     let key = tabName;
     if (tabName === "solve") key = "solve";
@@ -7481,6 +7511,43 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     else if (SOLVE_SECTOR_TABS.indexOf(tabName) >= 0) key = area;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === key));
   };
+  // ===== v6.4: 부모 탭 — parent.html 인앱 임베드 (PIN 없이 바로 · 다른 탭과 자유롭게 왕복) =====
+  let PARENT_EMBED = true;   // 단일 파일·미니앱 빌드에서는 false로 치환(온라인 대시보드 링크 카드 표시)
+  let parentFrameReady = false;
+  const syncTabsHeight = () => {
+    const nav = document.querySelector(".tabs");
+    if (nav) document.documentElement.style.setProperty("--tabs-h", Math.round(nav.getBoundingClientRect().height) + "px");
+  };
+  const postParentVisibility = (visible) => {
+    const fr = document.getElementById("parent-frame");
+    try { if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: "mer-parent-visibility", visible: !!visible }, location.origin); } catch (e) {}
+  };
+  const openParentTab = () => {
+    document.body.classList.add("parent-tab");
+    syncTabsHeight();
+    const wrap = document.getElementById("parent-embed-wrap");
+    const ext = document.getElementById("parent-ext-card");
+    const fr = document.getElementById("parent-frame");
+    if (PARENT_EMBED) {
+      if (ext) ext.classList.add("hidden");
+      if (wrap) wrap.classList.remove("hidden");
+      if (fr) {
+        if (!parentFrameReady) {
+          if (fr.dataset.src && !fr.getAttribute("src")) fr.src = fr.dataset.src;
+          fr.addEventListener("load", () => { parentFrameReady = true; syncTabsHeight(); postParentVisibility(true); }, { once: true });
+        } else postParentVisibility(true);
+      }
+    } else {
+      if (wrap) wrap.classList.add("hidden");
+      if (ext) ext.classList.remove("hidden");
+    }
+  };
+  const closeParentTab = () => {
+    if (!document.body.classList.contains("parent-tab")) return;
+    document.body.classList.remove("parent-tab");
+    postParentVisibility(false);
+  };
+  window.addEventListener("resize", () => { if (document.body.classList.contains("parent-tab")) syncTabsHeight(); });
   const showTab = (name, fromHist) => {
     if (!TAB_VIEW[name]) name = "solve";
     if (name === "listening" && !isListeningOpen()) { showAppToast(LISTEN_LOCK_MSG); name = "solve"; }   // v4.3: 듣기는 16주차부터
@@ -7493,8 +7560,9 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     if (!fromHist && tabName && tabName !== name) tabHist.push(tabName);
     tabName = name;
     const view = TAB_VIEW[name];
-    ["solve", "vcheck", "wordtest", "grammar", "wordlist", "vocab", "curri", "report"].forEach(t => { const el = document.getElementById("view-" + t); if (el) el.classList.toggle("hidden", t !== view); });
+    ["solve", "vcheck", "wordtest", "grammar", "wordlist", "vocab", "curri", "report", "parent"].forEach(t => { const el = document.getElementById("view-" + t); if (el) el.classList.toggle("hidden", t !== view); });
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+    if (name !== "parent") closeParentTab();   // v6.4: 부모 탭을 벗어나면 임베드 화면 해제
     if (SOLVE_SECTOR_TABS.indexOf(name) >= 0) {
       // 독해·듣기: 홈 화면 문제 풀이 워크스페이스로 이동
       solveVcheck = false;
@@ -7521,6 +7589,7 @@ details.expl-box[open] .expl-sum::after { content: "▴"; }
     if (name === "vocab") { renderQueueBar(); renderWord(); }
     if (name === "curri") renderCurri();
     if (name === "report") { pendingDel = null; renderReport(); }
+    if (name === "parent") openParentTab();   // v6.4: 부모님 대시보드 인앱 임베드
   };
   document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => {
     const t = b.dataset.tab;
