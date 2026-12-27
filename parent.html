@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>마이 영어쌤 · 부모 대시보드</title>
-<meta name="description" content="주하의 마이 영어쌤 학습 현황 — 부모님 전용 실시간 대시보드">
+<title>마이 쌤 · 부모 대시보드</title>
+<meta name="description" content="주하의 마이 영어쌤·마이 수학쌤 학습 현황 — 부모님 전용 실시간 대시보드">
 <meta name="theme-color" content="#7C6AE6">
 <meta name="robots" content="noindex,nofollow">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="마이 영어쌤 부모">
+<meta name="apple-mobile-web-app-title" content="마이쌤 부모">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="parent-manifest.json">
@@ -67,6 +67,16 @@ html.embed .app { padding-bottom: 20px; }
 .subj-seg button { flex: 1 1 0; min-height: 40px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-size: 13px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
 .subj-seg button.active { background: var(--primary-grad); color: #fff; border-color: transparent; }
 .subj-seg button[disabled] { opacity: .4; }
+.src-badge { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 7px; padding: 1px 7px; white-space: nowrap; line-height: 1.5; flex: 0 0 auto; }
+.src-badge.src-eng { background: #F1EEFF; color: #5B46C7; }
+.src-badge.src-math { background: #E7EDFF; color: #1F4FD1; }
+.group-head { display: flex; align-items: center; gap: 7px; margin: 14px 2px 2px; font-size: 13.5px; font-weight: 800; color: var(--text); }
+.group-head:first-child { margin-top: 2px; }
+.mi-row { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.mi-row:first-child { border-top: 0; }
+.mi-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mi-unit { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+.mi-prev { font-size: 12.5px; color: var(--text); margin-top: 3px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- 대시보드 ---------- */
 .topbar {
@@ -214,7 +224,7 @@ html.embed .app { padding-bottom: 20px; }
     <div id="empty-state" class="empty-state hidden">
       <div class="ico">🌱</div>
       <h3>아직 동기화된 학습 기록이 없습니다</h3>
-      <p>주하가 마이 영어쌤에서 학습을 시작하면<br>여기에 오늘의 현황이 자동으로 나타납니다.</p>
+      <p id="empty-text">주하가 마이 영어쌤에서 학습을 시작하면<br>여기에 오늘의 현황이 자동으로 나타납니다.</p>
     </div>
 
     <div id="content" class="hidden">
@@ -229,7 +239,7 @@ html.embed .app { padding-bottom: 20px; }
         <div id="v6-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;"></div>
       </div>
 
-      <div class="sec-title"><h3>섹터별 현황</h3><span class="note" id="sector-note">오늘 기준</span></div>
+      <div class="sec-title"><h3 id="sector-title">섹터별 현황</h3><span class="note" id="sector-note">오늘 기준</span></div>
       <div class="card" id="sector-card"></div>
 
       <div class="sec-title"><h3>최근 14일 학습 기록</h3><span class="note">막대 높이 = 그날 푼 문항 수</span></div>
@@ -240,15 +250,15 @@ html.embed .app { padding-bottom: 20px; }
 
       <div class="sec-title"><h3>어려워하는 부분</h3><span class="note">칭찬하거나 슬쩍 물어보기 좋은 포인트</span></div>
       <div class="card" style="margin-bottom:12px">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="font-size:14.5px">📌 자주 틀린 단어</strong><span class="note" style="font-size:11.5px;color:var(--quiet)" id="ww-count"></span></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="font-size:14.5px" id="ww-title">📌 자주 틀린 단어</strong><span class="note" style="font-size:11.5px;color:var(--quiet)" id="ww-count"></span></div>
         <div class="ww-list" id="wrong-words"></div>
       </div>
       <div class="card">
-        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="font-size:14.5px">✏️ 최근 오답 문제</strong><span class="note" style="font-size:11.5px;color:var(--quiet)" id="act-count"></span></div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><strong style="font-size:14.5px" id="wrong-title">✏️ 최근 오답 문제</strong><span class="note" style="font-size:11.5px;color:var(--quiet)" id="act-count"></span></div>
         <div id="recent-wrong"></div>
       </div>
 
-      <p class="foot">주하가 마이 영어쌤에서 문제를 풀면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.</p>
+      <p class="foot" id="foot-text">주하가 마이 영어쌤에서 문제를 풀면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.</p>
     </div>
   </div>
 </section>
@@ -279,9 +289,13 @@ html.embed .app { padding-bottom: 20px; }
       rpc: "mer_get_parent_dashboard_open",
       channel: "mer_parent_juha",
       fetch: function () { return rpcCall(this.rpc, {}); }
+    },
+    math: {
+      key: "math", label: "수학",
+      rpc: "math_get_parent_dashboard_open",
+      channel: "math_parent_juha",
+      fetch: function () { return rpcCall(this.rpc, {}); }
     }
-    // v6.5 수학 통합 예시:
-    // math: { key: "math", label: "수학", rpc: "math_get_parent_dashboard_open", channel: "math_parent_juha", fetch: function () { return rpcCall(this.rpc, {}); } }
   };
   var SUBJECT_TABS = [
     { key: "all", label: "전체" },
@@ -289,7 +303,7 @@ html.embed .app { padding-bottom: 20px; }
     { key: "math", label: "수학" }
   ];
 
-  var state = { subject: "english", data: null, bySource: {}, loading: false, started: false, visible: true,
+  var state = { subject: "all", data: null, bySource: {}, loading: false, started: false, visible: true,
     autoTimer: null, ws: {}, wsRetry: {}, wsTimer: {}, hbTimer: null, refreshTimer: null, lastFetchAt: 0 };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -360,17 +374,107 @@ html.embed .app { padding-bottom: 20px; }
   function fetchSubject(subject) {
     var keys = subject === "all" ? Object.keys(DATA_SOURCES) : [subject];
     if (!keys.length || (subject !== "all" && !DATA_SOURCES[subject])) return Promise.reject(new Error("unknown_subject"));
-    return Promise.all(keys.map(function (k) { return DATA_SOURCES[k].fetch(); })).then(function (list) {
+    return Promise.all(keys.map(function (k) {
+      return DATA_SOURCES[k].fetch().catch(function (err) {
+        return { ok: false, error: "network", message: String((err && err.message) || err) };
+      });
+    })).then(function (list) {
       var out = {};
       keys.forEach(function (k, i) { out[k] = list[i]; });
       return out;
     });
   }
-  // 전체 탭: 소스 1개면 그대로, 2개 이상이면 여기서 영어·수학 payload를 합친다(v6.5)
+  // 전체 탭: 소스 1개면 그대로, 2개 이상이면 여기서 영어·수학 payload를 합산한다(v6.5)
   function mergeSources(bySrc) {
     var keys = Object.keys(bySrc);
-    if (keys.length === 1) return bySrc[keys[0]];
-    return bySrc[keys[0]];   // v6.5 수학 통합 시 합산 로직을 이 자리에 넣는다
+    if (!bySrc.math && keys.length <= 1) return bySrc[keys[0]];
+    var e = (bySrc.english && bySrc.english.ok === true) ? bySrc.english : null;
+    var m = (bySrc.math && bySrc.math.ok === true) ? bySrc.math : null;
+    if (e && !m && !("math" in bySrc)) return e;
+    var eOv = (e && e.overview) || {};
+    var mOv = (m && m.overview) || {};
+    var today = kstToday();
+    var eDays = (e && Array.isArray(e.days)) ? e.days : [];
+    var mDays = (m && Array.isArray(m.days)) ? m.days : [];
+
+    // ---- 14일 추이 합산 ----
+    var eBy = {}, mBy = {};
+    eDays.forEach(function (x) { if (x && x.date) eBy[x.date] = x; });
+    mDays.forEach(function (x) { if (x && x.date) mBy[x.date] = x; });
+    var days = [];
+    for (var i = 13; i >= 0; i--) {
+      var ds = addDaysStr(today, -i);
+      var ed = eBy[ds] || null, md = mBy[ds] || null;
+      if (!ed && !md && ds !== today) continue;
+      var es = ed ? (Number(ed.total_solved) || 0) : 0;
+      var ec = ed ? (Number(ed.total_correct) || 0) : 0;
+      var ms = md ? (Number(md.total_solved) || 0) : 0;
+      var mc = md ? (Number(md.total_correct) || 0) : 0;
+      days.push({
+        date: ds, en: es, enOk: ec, ma: ms, maOk: mc,
+        total_solved: es + ms, total_correct: ec + mc,
+        study_sec: md ? (Number(md.study_sec) || 0) : 0,
+        mission_done_count: ed ? (Number(ed.mission_done_count) || 0) : 0,
+        mission_total: ed ? (Number(ed.mission_total) || 0) : 0
+      });
+    }
+
+    // ---- 최근 활동 통합 타임라인 (과목 배지 src) ----
+    var acts = [];
+    if (e && Array.isArray(e.recent_activity)) e.recent_activity.forEach(function (a) { acts.push(Object.assign({}, a, { src: "english" })); });
+    if (m && Array.isArray(m.recent_activity)) m.recent_activity.forEach(function (a) { acts.push(Object.assign({}, a, { src: "math" })); });
+    acts.sort(function (a, b) { return String(b.answered_at || "").localeCompare(String(a.answered_at || "")); });
+
+    // ---- 오답·복습 리스트 (과목 배지 src) ----
+    var wrong = [];
+    if (e && Array.isArray(e.wrong_words)) e.wrong_words.forEach(function (w) { wrong.push(Object.assign({}, w, { src: "english" })); });
+    if (m && Array.isArray(m.wrong_words)) m.wrong_words.forEach(function (w) { wrong.push(Object.assign({}, w, { src: "math" })); });
+    wrong.sort(function (a, b) {
+      return (Number(b.wrong_count) || 0) - (Number(a.wrong_count) || 0)
+        || String(b.last_wrong_at || "").localeCompare(String(a.last_wrong_at || ""));
+    });
+
+    // ---- 오늘 학습 시간(수학=자체 누적, 영어=오늘 최근 활동 sec 합) · 오늘 활동 수 ----
+    function sumTodaySec(ov, list) {
+      if (ov && Number(ov.today_study_sec) > 0) return Number(ov.today_study_sec);
+      var t = 0;
+      (list || []).forEach(function (a) { if (kstDateOf(a.answered_at) === today) t += Number(a.sec) || 0; });
+      return t;
+    }
+    var eSec = sumTodaySec(eOv, e && e.recent_activity);
+    var mSec = sumTodaySec(mOv, m && m.recent_activity);
+    var todayActsE = (e && Array.isArray(e.recent_activity)) ? e.recent_activity.filter(function (a) { return kstDateOf(a.answered_at) === today; }).length : 0;
+    var todayActsM = (m && Array.isArray(m.recent_activity)) ? m.recent_activity.filter(function (a) { return kstDateOf(a.answered_at) === today; }).length : 0;
+
+    var syncedAt = null;
+    [e, m].forEach(function (x) { if (x && x.synced_at && (!syncedAt || String(x.synced_at) > syncedAt)) syncedAt = x.synced_at; });
+
+    return {
+      ok: true, merged: true, source: "all",
+      server_time: (e && e.server_time) || (m && m.server_time) || new Date().toISOString(),
+      synced_at: syncedAt,
+      hasData: !!((e && e.synced_at && eOv.current_day) || (m && m.synced_at && mOv.total_questions != null)),
+      overview: {
+        today_date: today,
+        start_date: minDate(eOv.start_date, mOv.start_date),
+        today_solved: (Number(eOv.today_solved) || 0) + (Number(mOv.today_solved) || 0),
+        today_correct: (Number(eOv.today_correct) || 0) + (Number(mOv.today_correct) || 0),
+        total_solved: (Number(eOv.total_solved) || 0) + (Number(mOv.total_solved) || 0),
+        total_correct: (Number(eOv.total_correct) || 0) + (Number(mOv.total_correct) || 0),
+        today_study_sec: eSec + mSec,
+        today_study_sec_en: eSec, today_study_sec_ma: mSec,
+        today_activity: todayActsE + todayActsM,
+        today_activity_en: todayActsE, today_activity_ma: todayActsM,
+        study_days_en: Number(eOv.study_days) || 0, study_days_ma: Number(mOv.study_days) || 0,
+        streak_en: Number(eOv.streak_days) || 0, streak_ma: Number(mOv.streak_days) || 0,
+        en: e ? eOv : null,
+        ma: m ? mOv : null
+      },
+      sources: { english: e, math: m },
+      days: days,
+      recent_activity: acts.slice(0, 40),
+      wrong_words: wrong.slice(0, 50)
+    };
   }
 
   // ============================================================
@@ -457,12 +561,20 @@ html.embed .app { padding-bottom: 20px; }
 
   function render() {
     var d = state.data || {};
+    if (d.merged) { renderMerged(d); return; }
+    if (d.source === "math" || (d.overview && d.overview.subject_key === "math")) { renderMath(d); return; }
+    renderEnglish();
+  }
+
+  function renderEnglish() {
+    var d = state.data || {};
     var ov = d.overview || {};
     var days = Array.isArray(d.days) ? d.days : [];
     var hasData = !!(d.synced_at && ov && ov.current_day);
 
     $("sync-text").textContent = d.synced_at ? ("마지막 동기화 " + fmtDateTime(d.synced_at)) : "동기화 정보 없음";
     var _ld = $("loading-state"); if (_ld) _ld.classList.add("hidden");
+    setEmptyText("english");
     if (!hasData) {
       $("empty-state").classList.remove("hidden");
       $("content").classList.add("hidden");
@@ -470,6 +582,11 @@ html.embed .app { padding-bottom: 20px; }
     }
     $("empty-state").classList.add("hidden");
     $("content").classList.remove("hidden");
+
+    var stT = $("sector-title"); if (stT) stT.textContent = "섹터별 현황";
+    var wwT = $("ww-title"); if (wwT) wwT.textContent = "📌 자주 틀린 단어";
+    var wrT = $("wrong-title"); if (wrT) wrT.textContent = "✏️ 최근 오답 문제";
+    setFootText(ENGLISH_FOOT);
 
     renderLive(ov, d);
     renderSummary(ov, d, days);
@@ -575,7 +692,7 @@ html.embed .app { padding-bottom: 20px; }
     }).join("");
   }
 
-  function renderSectors(ov, days) {
+  function sectorRowsHTML(ov, days) {
     var today = ov.today_date;
     var todaySnap = null;
     for (var i = 0; i < days.length; i++) { if (days[i].date === today) { todaySnap = days[i]; break; } }
@@ -622,8 +739,11 @@ html.embed .app { padding-bottom: 20px; }
         + '<div class="sector-right">' + right + '</div>'
         + '</div>';
     });
-    $("sector-card").innerHTML = html;
-    $("sector-note").textContent = "오늘(" + fmtDateLabel(today) + ") 기준";
+    return html;
+  }
+  function renderSectors(ov, days) {
+    $("sector-card").innerHTML = sectorRowsHTML(ov, days);
+    $("sector-note").textContent = "오늘(" + fmtDateLabel(ov.today_date) + ") 기준";
   }
 
   function renderHistory(ov, days) {
@@ -699,6 +819,470 @@ html.embed .app { padding-bottom: 20px; }
         var cnt = Number(a.wrong_count) || 0;
         return '<div class="act-row">'
           + '<span class="act-tag" style="color:' + st.tx + ';background:' + st.bg + '">' + esc(AREA_LABEL[area] || area) + '</span>'
+          + '<span class="act-main" title="' + esc(a.prompt_preview || "") + '">' + esc(a.prompt_preview || a.qid || "") + '</span>'
+          + (cnt > 0 ? '<span class="ww-cnt">' + (cnt + 1) + '번 시도</span>' : "")
+          + '<span class="act-when">' + esc(timeAgo(a.answered_at)) + '</span>'
+          + '</div>';
+      }).join("");
+    }
+  }
+
+  // ============================================================
+  // v6.5: 통합 대시보드 (전체 | 영어 | 수학) — 과목별 렌더 · 합산
+  // ============================================================
+  var MATH_SECTOR_ORDER = ["c1", "c2", "d", "m"];
+  var MATH_SECTOR_STYLE = {
+    c1: { tx: "#1F4FD1", bg: "#E7EDFF", ico: "📘", name: "공통수학1" },
+    c2: { tx: "#0F766E", bg: "#E6F7F4", ico: "📗", name: "공통수학2" },
+    d:  { tx: "#7C3AED", bg: "#F1EBFF", ico: "📙", name: "대수" },
+    m:  { tx: "#B45309", bg: "#FFF4E5", ico: "📕", name: "미적분Ⅰ" }
+  };
+  var ENGLISH_FOOT = "주하가 마이 영어쌤에서 문제를 풀면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.";
+
+  function kstDateOf(iso) {
+    if (!iso) return "";
+    try {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(iso));
+      var o = {}; parts.forEach(function (p) { o[p.type] = p.value; });
+      return o.year + "-" + o.month + "-" + o.day;
+    } catch (e) { return String(iso).slice(0, 10); }
+  }
+  function minDate(a, b) {
+    if (!a) return b || null;
+    if (!b) return a;
+    return String(a) <= String(b) ? a : b;
+  }
+  function fmtMinutes(sec) {
+    sec = Number(sec) || 0;
+    if (sec < 60) return sec > 0 ? (sec + "초") : "0분";
+    return Math.round(sec / 60) + "분";
+  }
+  function setEmptyText(kind) {
+    var el = $("empty-text"); if (!el) return;
+    el.innerHTML = kind === "math"
+      ? "주하가 마이 수학쌤에서 문제를 풀고 채점하면<br>여기에 오늘의 현황이 자동으로 나타납니다."
+      : kind === "all"
+        ? "주하가 마이 영어쌤·마이 수학쌤에서 학습을 시작하면<br>여기에 오늘의 현황이 자동으로 나타납니다."
+        : "주하가 마이 영어쌤에서 학습을 시작하면<br>여기에 오늘의 현황이 자동으로 나타납니다.";
+  }
+  function setFootText(t) { var el = $("foot-text"); if (el) el.innerHTML = t; }
+  function hideV6() { var c = $("v6-card"); if (c) c.style.display = "none"; }
+  function liveStateOf(payload, kind) {
+    var o = payload && payload.overview ? payload.overview : null;
+    if (!o) return null;
+    var ls = o.live_status || {};
+    var now = payload.server_time ? new Date(payload.server_time).getTime() : Date.now();
+    var syncedAt = payload.synced_at ? new Date(payload.synced_at).getTime() : 0;
+    var agoMs = (ls.ago_ms != null) ? Number(ls.ago_ms) : null;
+    var at = ls.active_at || o.active_at || null;
+    var live = false;
+    if (ls.area && syncedAt) {
+      if (agoMs == null && at) agoMs = Math.max(0, syncedAt - new Date(at).getTime());
+      var age = (now - syncedAt) + (agoMs != null ? agoMs : 1e9);
+      live = age <= 120000 && age >= -30000;
+    }
+    var nm = ls.name || (kind === "math" ? ((MATH_SECTOR_STYLE[ls.area] || {}).name || ls.area) : (AREA_LABEL[ls.area] || ls.area)) || "";
+    return { live: live, text: nm + " " + (Number(ls.index) || 0) + "/" + (Number(ls.total) || 0), at: at };
+  }
+
+  // ---------------- 수학(마이 수학쌤) 렌더 ----------------
+  function renderMath(d) {
+    var ov = d.overview || {};
+    var days = Array.isArray(d.days) ? d.days : [];
+    var hasData = !!(d.synced_at && ov && ov.total_questions != null);
+    $("sync-text").textContent = d.synced_at ? ("마지막 동기화 " + fmtDateTime(d.synced_at)) : "동기화 정보 없음";
+    var ld = $("loading-state"); if (ld) ld.classList.add("hidden");
+    setEmptyText("math");
+    if (!hasData) {
+      $("empty-state").classList.remove("hidden");
+      $("content").classList.add("hidden");
+      return;
+    }
+    $("empty-state").classList.add("hidden");
+    $("content").classList.remove("hidden");
+
+    $("sector-title").textContent = "과목별 현황";
+    $("ww-title").textContent = "📌 자주 틀린 문제(오답)";
+    $("wrong-title").textContent = "✏️ 최근 오답 문제";
+    setFootText("주하가 마이 수학쌤에서 문제를 풀고 채점하면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.");
+
+    renderMathLive(ov, d);
+    renderMathSummary(ov, d, days);
+    hideV6();
+    renderMathSectors(ov, days);
+    renderMathHistory(ov, days);
+    renderMathWeak(d);
+  }
+
+  function renderMathLive(ov, d) {
+    var badge = $("live-badge"), main = $("live-main"), start = $("live-start");
+    if (start) start.textContent = "시작일 " + fmtDotDate(ov.start_date);
+    if (!badge || !main) return;
+    var ls = ov.live_status || {};
+    var at = ls.active_at || ov.active_at || null;
+    var now = (d && d.server_time) ? new Date(d.server_time).getTime() : Date.now();
+    var syncedAt = (d && d.synced_at) ? new Date(d.synced_at).getTime() : 0;
+    var agoMs = (ls.ago_ms != null) ? Number(ls.ago_ms) : null;
+    var live = false;
+    if (ls.area && syncedAt) {
+      if (agoMs == null && at) agoMs = Math.max(0, syncedAt - new Date(at).getTime());
+      var age = (now - syncedAt) + (agoMs != null ? agoMs : 1e9);
+      live = age <= 120000 && age >= -30000;
+    }
+    if (live) {
+      badge.classList.add("on");
+      var nm = ls.name || ((MATH_SECTOR_STYLE[ls.area] || {}).name || ls.area || "");
+      main.textContent = "지금 학습 중 · " + nm + " " + (Number(ls.index) || 0) + "/" + (Number(ls.total) || 0);
+    } else {
+      badge.classList.remove("on");
+      main.textContent = at ? ("지금은 학습 중이 아니에요 · 마지막 활동 " + timeAgo(at)) : "아직 학습 활동이 없어요";
+    }
+  }
+
+  function renderMathSummary(ov, d, days) {
+    var graded = Number(ov.total_graded) || 0;
+    var tq = Number(ov.total_questions) || 0;
+    var tSolved = Number(ov.today_solved) || 0, tCorrect = Number(ov.today_correct) || 0;
+    var tAcc = pct(tCorrect, tSolved);
+    var allAcc = pct(Number(ov.total_correct) || 0, graded);
+    var pctAll = tq ? Math.round(graded / tq * 100) : 0;
+    var cur = ov.curriculum || {};
+    var subTxt = tq + "문항" + (cur.subjects ? (" · " + cur.subjects + "과목") : "") + (cur.subs ? (" · " + cur.subs + "소단원") : "");
+
+    var html = "";
+    html += '<div class="card sum-card hero">'
+      + '<div class="k">오늘 푼 문제</div>'
+      + '<div class="v">' + tSolved + '<small>문항</small></div>'
+      + '<div class="s">정답률 <b class="acc ' + accClass(tAcc) + '" style="color:#fff">' + accText(tAcc) + '</b>' + (tSolved ? " · " + tCorrect + "개 정답 · " + (tSolved - tCorrect) + "개 오답" : "") + '</div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">오늘 학습 시간</div>'
+      + '<div class="v">' + esc(fmtMinutes(ov.today_study_sec)) + '</div>'
+      + '<div class="s">수학쌤 화면을 열고 학습한 시간</div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">전체 진도</div>'
+      + '<div class="v">' + graded + '<small>/ ' + tq + '문항</small></div>'
+      + '<div class="bar"><i style="width:' + pctAll + '%"></i></div>'
+      + '<div class="s">' + pctAll + '% · ' + esc(subTxt) + '</div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">누적 학습</div>'
+      + '<div class="v">' + graded + '<small>문항</small></div>'
+      + '<div class="s">정답률 <b class="acc ' + accClass(allAcc) + '">' + accText(allAcc) + '</b><br>학습일 ' + (Number(ov.study_days) || 0) + '일 · 연속 ' + (Number(ov.streak_days) || 0) + '일' + ((Number(ov.streak_days) || 0) > 1 ? " 🔥" : "") + '</div>'
+      + '</div>';
+
+    $("summary-grid").innerHTML = html;
+  }
+
+  function mathSectorRowsHTML(ov, days) {
+    var today = ov.today_date;
+    var todaySnap = null;
+    for (var i = 0; i < days.length; i++) { if (days[i].date === today) { todaySnap = days[i]; break; } }
+    var todaySec = (todaySnap && todaySnap.sector_stats) ? todaySnap.sector_stats : {};
+    var stats = ov.subject_stats || {};
+    var html = "";
+    MATH_SECTOR_ORDER.forEach(function (k) {
+      var st = MATH_SECTOR_STYLE[k];
+      var s = stats[k] || {};
+      var done = Number(s.done) || 0;
+      var goal = Number(s.goal) || 0;
+      var correct = Number(s.correct) || 0;
+      var acc = pct(correct, done);
+      var p = goal ? Math.min(100, Math.round(done / goal * 100)) : (done > 0 ? 100 : 0);
+      var doneToday = Number((todaySec[k] || {}).done) || 0;
+      var desc = done
+        ? (correct + "개 정답 · " + (done - correct) + "개 오답 · 정답률 " + accText(acc)) + (doneToday ? " · 오늘 " + doneToday + "문항" : "")
+        : "아직 풀지 않았어요";
+      html += '<div class="sector-row">'
+        + '<div class="sector-ico" style="background:' + st.bg + ';color:' + st.tx + '">' + st.ico + '</div>'
+        + '<div class="sector-main">'
+        + '<div class="name">' + esc(s.name || st.name) + '</div>'
+        + '<div class="bar"><i style="width:' + p + '%;background:' + st.tx + '"></i></div>'
+        + '<div class="desc">' + esc(desc) + '</div>'
+        + '</div>'
+        + '<div class="sector-right"><div class="big">' + done + '<span style="font-weight:600;color:var(--quiet);font-size:12px"> / ' + goal + '</span></div><div class="small">' + Math.round(p) + '% 진행</div></div>'
+        + '</div>';
+    });
+    return html;
+  }
+  function renderMathSectors(ov, days) {
+    $("sector-card").innerHTML = mathSectorRowsHTML(ov, days);
+    $("sector-note").textContent = "4과목 누적 기준 · 오늘(" + fmtDateLabel(ov.today_date) + ") 반영";
+  }
+
+  function renderMathHistory(ov, days) {
+    var today = ov.today_date || kstToday();
+    var byDate = {};
+    days.forEach(function (d) { if (d && d.date) byDate[d.date] = d; });
+    var list = [];
+    for (var i = 13; i >= 0; i--) {
+      var ds = addDaysStr(today, -i);
+      var d = byDate[ds] || null;
+      list.push({ date: ds, snap: d, solved: d ? Number(d.total_solved) || 0 : 0, correct: d ? Number(d.total_correct) || 0 : 0, sec: d ? Number(d.study_sec) || 0 : 0 });
+    }
+    var maxSolved = 0;
+    list.forEach(function (x) { if (x.solved > maxSolved) maxSolved = x.solved; });
+    $("history-chart").innerHTML = list.map(function (x) {
+      var h = maxSolved ? Math.max(4, Math.round(x.solved / maxSolved * 100)) : 0;
+      var cls = "col" + (x.solved === 0 ? " none" : " done") + (x.date === today ? " today" : "");
+      var dayNum = Number(x.date.slice(8, 10));
+      var tip = fmtDateLabel(x.date) + " · " + x.solved + "문항 · 정답률 " + accText(pct(x.correct, x.solved));
+      return '<div class="' + cls + '" title="' + esc(tip) + '"><div class="barwrap"><div class="colbar" style="height:' + (x.solved ? h : 3) + '%"></div></div><div class="dlabel">' + dayNum + '</div></div>';
+    }).join("");
+    var active = list.filter(function (x) { return x.snap && (x.solved > 0 || x.sec > 0); }).reverse();
+    if (!active.length) {
+      $("history-list").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">최근 14일 동안 기록된 학습이 없어요.</p>';
+      return;
+    }
+    $("history-list").innerHTML = active.map(function (x) {
+      var acc = pct(x.correct, x.solved);
+      var perfect = x.solved > 0 && x.correct === x.solved;
+      return '<div class="day-row">'
+        + '<div class="d">' + esc(fmtDateLabel(x.date)) + (x.date === today ? " <span style='color:var(--plum)'>오늘</span>" : "") + '</div>'
+        + '<div class="mid">정답률 ' + accText(acc) + ' · 오답 ' + (x.solved - x.correct) + '문항' + (x.sec ? ' · 학습 ' + esc(fmtMinutes(x.sec)) : '') + '</div>'
+        + '<div class="r">' + x.solved + '문항</div>'
+        + '<span class="tag ' + (perfect ? "done" : "part") + '">' + (perfect ? "만점" : "채점") + '</span>'
+        + '</div>';
+    }).join("");
+  }
+
+  function mathActParts(a) {
+    var area = a.area || "";
+    var st = MATH_SECTOR_STYLE[area] || { tx: "var(--quiet)", bg: "var(--fill)", name: a.subject_name || area };
+    var cnt = Number(a.wrong_count) || 0;
+    return '<span class="act-tag" style="color:' + st.tx + ';background:' + st.bg + '">' + esc(a.subject_name || st.name) + '</span>'
+      + '<span class="act-main" title="' + esc(a.prompt_preview || "") + '">' + esc(a.prompt_preview || a.qid || "") + '</span>'
+      + (cnt > 0 ? '<span class="ww-cnt">' + (cnt + 1) + '번 시도</span>' : "")
+      + '<span class="act-when">' + esc(timeAgo(a.answered_at)) + '</span>';
+  }
+
+  function renderMathWeak(d) {
+    var ww = Array.isArray(d.wrong_words) ? d.wrong_words : [];
+    var recent = Array.isArray(d.recent_activity) ? d.recent_activity : [];
+    var wrongActs = recent.filter(function (x) { return x.ok === false; });
+
+    $("ww-count").textContent = ww.length ? ("총 " + ww.length + "문항" + (ww.length > 10 ? " · 상위 10개" : "")) : "";
+    if (!ww.length) {
+      $("wrong-words").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">아직 틀린 문제 기록이 없어요. 👏</p>';
+    } else {
+      $("wrong-words").innerHTML = ww.slice(0, 10).map(function (w) {
+        var st = MATH_SECTOR_STYLE[w.subject] || { tx: "var(--quiet)", bg: "var(--fill)", name: w.subject_name || w.subject };
+        var when = w.last_wrong_at ? fmtDateLabel(kstDateOf(w.last_wrong_at)) : "";
+        return '<div class="mi-row">'
+          + '<div class="mi-top">'
+          + '<span class="act-tag" style="color:' + st.tx + ';background:' + st.bg + '">' + esc(w.subject_name || st.name) + '</span>'
+          + '<span class="mi-unit">' + esc(w.unit || "") + '</span>'
+          + '<span class="ww-cnt">' + (Number(w.wrong_count) || 1) + '회 오답</span>'
+          + '<span class="act-when" style="margin-left:auto">' + esc(when) + '</span>'
+          + '</div>'
+          + '<div class="mi-prev">' + esc(w.preview || w.meaning || w.qid || "") + '</div>'
+          + '</div>';
+      }).join("");
+    }
+
+    $("act-count").textContent = wrongActs.length ? ("최근 " + wrongActs.length + "건") : "";
+    if (!wrongActs.length) {
+      $("recent-wrong").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">' + (recent.length ? "최근 푼 문제는 모두 맞혔어요. 👏" : "아직 푼 문제가 없어요.") + '</p>';
+    } else {
+      $("recent-wrong").innerHTML = wrongActs.slice(0, 10).map(function (a) {
+        return '<div class="act-row">' + mathActParts(a) + '</div>';
+      }).join("");
+    }
+  }
+
+  // ---------------- 전체(영어 + 수학 합산) 렌더 ----------------
+  function renderMerged(d) {
+    var ov = d.overview || {};
+    var days = Array.isArray(d.days) ? d.days : [];
+    $("sync-text").textContent = d.synced_at ? ("마지막 동기화 " + fmtDateTime(d.synced_at)) : "동기화 정보 없음";
+    var ld = $("loading-state"); if (ld) ld.classList.add("hidden");
+    setEmptyText("all");
+    if (!d.hasData) {
+      $("empty-state").classList.remove("hidden");
+      $("content").classList.add("hidden");
+      return;
+    }
+    $("empty-state").classList.add("hidden");
+    $("content").classList.remove("hidden");
+
+    $("sector-title").textContent = "과목별 현황";
+    $("ww-title").textContent = "📌 자주 틀린 단어·문제";
+    $("wrong-title").textContent = "✏️ 최근 오답 문제";
+    setFootText("주하가 마이 영어쌤·마이 수학쌤에서 학습하면 1초 안에 자동으로 올라오고,<br>이 화면은 열려 있는 동안 5초마다 자동으로 갱신됩니다.");
+
+    renderMergedLive(ov, d);
+    renderMergedSummary(ov, d, days);
+    hideV6();
+    renderMergedSectors(d);
+    renderMergedHistory(ov, days);
+    renderMergedWeak(d);
+  }
+
+  function renderMergedLive(ov, d) {
+    var badge = $("live-badge"), main = $("live-main"), start = $("live-start");
+    if (start) start.textContent = "시작일 " + fmtDotDate(ov.start_date);
+    if (!badge || !main) return;
+    var e = d.sources && d.sources.english, m = d.sources && d.sources.math;
+    var le = (e && e.ok) ? liveStateOf(e, "english") : null;
+    var lm = (m && m.ok) ? liveStateOf(m, "math") : null;
+    var liveTxt = [];
+    if (le && le.live) liveTxt.push("영어 · " + le.text);
+    if (lm && lm.live) liveTxt.push("수학 · " + lm.text);
+    if (liveTxt.length) {
+      badge.classList.add("on");
+      main.textContent = "지금 학습 중 · " + liveTxt.join(" / ");
+    } else {
+      badge.classList.remove("on");
+      var ats = [le && le.at, lm && lm.at].filter(Boolean).sort();
+      var last = ats.length ? ats[ats.length - 1] : null;
+      main.textContent = last ? ("지금은 학습 중이 아니에요 · 마지막 활동 " + timeAgo(last)) : "아직 학습 활동이 없어요";
+    }
+  }
+
+  function renderMergedSummary(ov, d, days) {
+    var eOv = ov.en || {}, mOv = ov.ma || {};
+    var tSolved = Number(ov.today_solved) || 0, tCorrect = Number(ov.today_correct) || 0;
+    var tAcc = pct(tCorrect, tSolved);
+    var totSolved = Number(ov.total_solved) || 0, totCorrect = Number(ov.total_correct) || 0;
+    var totAcc = pct(totCorrect, totSolved);
+    var eT = Number(eOv.today_solved) || 0, mT = Number(mOv.today_solved) || 0;
+
+    var html = "";
+    html += '<div class="card sum-card hero">'
+      + '<div class="k">오늘 총 학습</div>'
+      + '<div class="v">' + tSolved + '<small>문항</small></div>'
+      + '<div class="bar"><i style="width:' + (tSolved ? Math.max(4, Math.round(tCorrect / tSolved * 100)) : 0) + '%"></i></div>'
+      + '<div class="steps-mini"><span class="step-chip on">영어 ' + eT + '문항</span><span class="step-chip on">수학 ' + mT + '문항</span></div>'
+      + '<div class="s">정답률 <b class="acc ' + accClass(tAcc) + '" style="color:#fff">' + accText(tAcc) + '</b>' + (tSolved ? " · " + tCorrect + "개 정답 · " + (tSolved - tCorrect) + "개 오답" : "") + '</div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">오늘 학습 시간</div>'
+      + '<div class="v">' + esc(fmtMinutes(ov.today_study_sec)) + '</div>'
+      + '<div class="s">영어 ' + esc(fmtMinutes(ov.today_study_sec_en)) + ' · 수학 ' + esc(fmtMinutes(ov.today_study_sec_ma)) + '<br><span style="font-size:11px">영어는 최근 활동 기준</span></div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">오늘 활동 수</div>'
+      + '<div class="v">' + (Number(ov.today_activity) || 0) + '<small>건</small></div>'
+      + '<div class="s">영어 ' + (Number(ov.today_activity_en) || 0) + '건 · 수학 ' + (Number(ov.today_activity_ma) || 0) + '건<br><span style="font-size:11px">오늘 푼 문제 풀이 기록</span></div>'
+      + '</div>';
+
+    html += '<div class="card sum-card">'
+      + '<div class="k">누적 학습</div>'
+      + '<div class="v">' + totSolved + '<small>문항</small></div>'
+      + '<div class="s">정답률 <b class="acc ' + accClass(totAcc) + '">' + accText(totAcc) + '</b><br>학습일 영어 ' + (Number(ov.study_days_en) || 0) + '일·수학 ' + (Number(ov.study_days_ma) || 0) + '일<br>연속 영어 ' + (Number(ov.streak_en) || 0) + '일·수학 ' + (Number(ov.streak_ma) || 0) + '일</div>'
+      + '</div>';
+
+    $("summary-grid").innerHTML = html;
+  }
+
+  function renderMergedSectors(d) {
+    var html = "";
+    var e = d.sources && d.sources.english;
+    var m = d.sources && d.sources.math;
+    html += '<div class="group-head"><span class="src-badge src-eng">영어</span>마이 영어쌤 <span class="note" style="font-weight:600;font-size:11.5px;color:var(--quiet)">오늘 기준</span></div>';
+    if (e && e.ok && e.overview && e.overview.current_day) {
+      html += sectorRowsHTML(e.overview, Array.isArray(e.days) ? e.days : []);
+    } else {
+      html += '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">영어 학습 기록이 아직 없어요.</p>';
+    }
+    html += '<div class="group-head"><span class="src-badge src-math">수학</span>마이 수학쌤 <span class="note" style="font-weight:600;font-size:11.5px;color:var(--quiet)">4과목 누적</span></div>';
+    if (m && m.ok && m.overview && m.overview.total_questions != null) {
+      html += mathSectorRowsHTML(m.overview, Array.isArray(m.days) ? m.days : []);
+    } else {
+      html += '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">수학 학습 기록이 아직 없어요.</p>';
+    }
+    $("sector-card").innerHTML = html;
+    $("sector-note").textContent = "영어·수학 합산";
+  }
+
+  function renderMergedHistory(ov, days) {
+    var today = ov.today_date || kstToday();
+    var byDate = {};
+    days.forEach(function (d) { if (d && d.date) byDate[d.date] = d; });
+    var list = [];
+    for (var i = 13; i >= 0; i--) {
+      var ds = addDaysStr(today, -i);
+      var d = byDate[ds] || null;
+      list.push({ date: ds, snap: d, en: d ? Number(d.en) || 0 : 0, ma: d ? Number(d.ma) || 0 : 0, solved: d ? Number(d.total_solved) || 0 : 0, correct: d ? Number(d.total_correct) || 0 : 0 });
+    }
+    var maxSolved = 0;
+    list.forEach(function (x) { if (x.solved > maxSolved) maxSolved = x.solved; });
+    $("history-chart").innerHTML = list.map(function (x) {
+      var h = maxSolved ? Math.max(4, Math.round(x.solved / maxSolved * 100)) : 0;
+      var cls = "col" + (x.solved === 0 ? " none" : " done") + (x.date === today ? " today" : "");
+      var dayNum = Number(x.date.slice(8, 10));
+      var tip = fmtDateLabel(x.date) + " · 총 " + x.solved + "문항 (영어 " + x.en + " · 수학 " + x.ma + ") · 정답률 " + accText(pct(x.correct, x.solved));
+      return '<div class="' + cls + '" title="' + esc(tip) + '"><div class="barwrap"><div class="colbar" style="height:' + (x.solved ? h : 3) + '%"></div></div><div class="dlabel">' + dayNum + '</div></div>';
+    }).join("");
+    var active = list.filter(function (x) { return x.solved > 0; }).reverse();
+    if (!active.length) {
+      $("history-list").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">최근 14일 동안 기록된 학습이 없어요.</p>';
+      return;
+    }
+    $("history-list").innerHTML = active.map(function (x) {
+      var acc = pct(x.correct, x.solved);
+      var perfect = x.solved > 0 && x.correct === x.solved;
+      return '<div class="day-row">'
+        + '<div class="d">' + esc(fmtDateLabel(x.date)) + (x.date === today ? " <span style='color:var(--plum)'>오늘</span>" : "") + '</div>'
+        + '<div class="mid">영어 ' + x.en + ' · 수학 ' + x.ma + '문항 · 정답률 ' + accText(acc) + '</div>'
+        + '<div class="r">' + x.solved + '문항</div>'
+        + '<span class="tag ' + (perfect ? "done" : "part") + '">' + (perfect ? "만점" : "진행") + '</span>'
+        + '</div>';
+    }).join("");
+  }
+
+  function renderMergedWeak(d) {
+    var ww = Array.isArray(d.wrong_words) ? d.wrong_words : [];
+    var recent = Array.isArray(d.recent_activity) ? d.recent_activity : [];
+    var wrongActs = recent.filter(function (x) { return x.ok === false; });
+
+    $("ww-count").textContent = ww.length ? ("총 " + ww.length + "개" + (ww.length > 10 ? " · 상위 10개" : "")) : "";
+    if (!ww.length) {
+      $("wrong-words").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">아직 틀린 기록이 없어요. 👏</p>';
+    } else {
+      $("wrong-words").innerHTML = ww.slice(0, 10).map(function (w) {
+        if (w.src === "math") {
+          var mst = MATH_SECTOR_STYLE[w.subject] || { tx: "var(--quiet)", bg: "var(--fill)", name: w.subject_name || w.subject };
+          var when = w.last_wrong_at ? fmtDateLabel(kstDateOf(w.last_wrong_at)) : "";
+          return '<div class="mi-row">'
+            + '<div class="mi-top"><span class="src-badge src-math">수학</span>'
+            + '<span class="act-tag" style="color:' + mst.tx + ';background:' + mst.bg + '">' + esc(w.subject_name || mst.name) + '</span>'
+            + '<span class="mi-unit">' + esc(w.unit || "") + '</span>'
+            + '<span class="ww-cnt">' + (Number(w.wrong_count) || 1) + '회 오답</span>'
+            + '<span class="act-when" style="margin-left:auto">' + esc(when) + '</span></div>'
+            + '<div class="mi-prev">' + esc(w.preview || w.meaning || w.qid || "") + '</div>'
+            + '</div>';
+        }
+        var whenE = w.last_wrong_at ? fmtDateLabel(kstDateOf(w.last_wrong_at)) : "";
+        return '<div class="ww-row">'
+          + '<span class="src-badge src-eng">영어</span>'
+          + '<span class="ww-word" style="min-width:70px">' + esc(w.word) + '</span>'
+          + '<span class="ww-mean" title="' + esc(w.meaning) + '">' + esc(w.meaning || "") + '</span>'
+          + '<span class="ww-date">' + esc(whenE) + '</span>'
+          + '<span class="ww-cnt">' + (Number(w.wrong_count) || 1) + '회 오답</span>'
+          + '</div>';
+      }).join("");
+    }
+
+    $("act-count").textContent = wrongActs.length ? ("최근 " + wrongActs.length + "건") : "";
+    if (!wrongActs.length) {
+      $("recent-wrong").innerHTML = '<p style="margin:6px 0 0;font-size:12.5px;color:var(--quiet)">' + (recent.length ? "최근 푼 문제는 모두 맞혔어요. 👏" : "아직 푼 문제가 없어요.") + '</p>';
+    } else {
+      $("recent-wrong").innerHTML = wrongActs.slice(0, 12).map(function (a) {
+        if (a.src === "math") {
+          return '<div class="act-row"><span class="src-badge src-math">수학</span>' + mathActParts(a) + '</div>';
+        }
+        var st = SECTOR_STYLE[a.area] || { tx: "var(--quiet)", bg: "var(--fill)" };
+        var cnt = Number(a.wrong_count) || 0;
+        return '<div class="act-row">'
+          + '<span class="src-badge src-eng">영어</span>'
+          + '<span class="act-tag" style="color:' + st.tx + ';background:' + st.bg + '">' + esc(AREA_LABEL[a.area] || a.area) + '</span>'
           + '<span class="act-main" title="' + esc(a.prompt_preview || "") + '">' + esc(a.prompt_preview || a.qid || "") + '</span>'
           + (cnt > 0 ? '<span class="ww-cnt">' + (cnt + 1) + '번 시도</span>' : "")
           + '<span class="act-when">' + esc(timeAgo(a.answered_at)) + '</span>'

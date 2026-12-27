@@ -1,7 +1,7 @@
 {
-  "name": "마이 영어쌤 · 부모 대시보드",
-  "short_name": "영어쌤 부모",
-  "description": "주하의 마이 영어쌤 학습 현황 — 부모님 전용 실시간 대시보드",
+  "name": "마이 쌤 · 부모 대시보드",
+  "short_name": "마이쌤 부모",
+  "description": "주하의 마이 영어쌤·마이 수학쌤 학습 현황 — 부모님 전용 실시간 대시보드",
   "lang": "ko",
   "dir": "ltr",
   "id": "./parent.html",
