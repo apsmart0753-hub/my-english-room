@@ -85,23 +85,18 @@ html.embed .app { padding-bottom: 20px; }
 .live-pill.off { color: var(--quiet); }
 .live-pill.off i { background: #94A3B8; box-shadow: none; }
 
-/* ---------- 과목 탭 (전체 · 영어 · 수학) ---------- */
-.subj-seg { display: flex; gap: 6px; margin: 2px 0 12px; flex-wrap: wrap; }
+/* ---------- 과목 탭 (영어 | 수학 · 50:50 2개 탭) ---------- */
+.subj-seg { display: flex; gap: 8px; margin: 2px auto 12px; flex-wrap: nowrap; max-width: 900px; }
 .subj-seg button {
-  flex: 1 1 0; min-height: 42px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line-strong);
+  flex: 1 1 50%; min-width: 0; min-height: 42px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line-strong);
   background: #fff; font-size: 13.5px; font-weight: 800; color: var(--quiet); white-space: nowrap;
 }
 .subj-seg button.active { color: #fff; border-color: transparent; }
-.subj-seg button.active[data-subj="all"] { background: var(--primary-grad); box-shadow: 0 6px 16px rgba(13,148,136,.22); }
 .subj-seg button.active[data-subj="english"] { background: linear-gradient(135deg, #0D9488 0%, #14B8A6 100%); box-shadow: 0 6px 16px rgba(13,148,136,.22); }
 .subj-seg button.active[data-subj="math"] { background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%); box-shadow: 0 6px 16px rgba(2,132,199,.22); }
 
-/* ---------- 영어 | 수학 나란히 (와이드 PC 2열 · 모바일 스택) ---------- */
-.subj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (min-width: 1120px) {
-  .subj-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .subj-grid.single { grid-template-columns: minmax(0, 1fr); max-width: 900px; margin: 0 auto; }
-}
+/* ---------- 과목 단독 1열 (영어 | 수학 전환 · 900px 중앙 정렬 · 2열 동시 렌더 없음) ---------- */
+.subj-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; max-width: 900px; margin: 0 auto; }
 .subj-panel { min-width: 0; }
 
 /* ---------- 과목 패널 머리 ---------- */
@@ -357,13 +352,19 @@ details.v6-details > summary .note { font-size: 11.5px; font-weight: 600; color:
     english: { key: "english", label: "영어", appName: "마이 영어쌤", rpc: "mer_get_parent_dashboard_open", channel: "mer_parent_juha" },
     math:    { key: "math",    label: "수학", appName: "마이 수학쌤", rpc: "math_get_parent_dashboard_open", channel: "math_parent_juha" }
   };
+  // 2026-12-27 대표님 지시(#17081): 전체 탭 삭제 — 영어 | 수학 2개 탭만
   var SUBJECT_TABS = [
-    { key: "all", label: "전체" },
     { key: "english", label: "영어" },
     { key: "math", label: "수학" }
   ];
+  // URL ?tab=math → 수학으로 시작 / 그 외(파라미터 없음·알 수 없는 값)는 영어가 기본
+  function subjectFromURL() {
+    var t = "";
+    try { t = String(new URLSearchParams(location.search).get("tab") || "").toLowerCase(); } catch (e) {}
+    return (t === "math" || t === "\uc218\ud559") ? "math" : "english";
+  }
 
-  var state = { subject: "all", payloads: {}, loading: false, started: false, visible: true,
+  var state = { subject: subjectFromURL(), payloads: {}, loading: false, started: false, visible: true,
     autoTimer: null, ws: {}, wsRetry: {}, wsTimer: {}, hbTimer: {}, refreshTimer: null, lastFetchAt: 0 };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1030,7 +1031,7 @@ details.v6-details > summary .note { font-size: 11.5px; font-weight: 600; color:
   }
 
   // ============================================================
-  // 과목 탭 (전체 | 영어 | 수학)
+  // 과목 탭 (영어 | 수학 — 2개 탭만 · 전체 탭 없음)
   // ============================================================
   function buildSeg() {
     var seg = $("subject-seg"); if (!seg) return;
@@ -1042,20 +1043,29 @@ details.v6-details > summary .note { font-size: 11.5px; font-weight: 600; color:
       b.addEventListener("click", function () { switchSubject(b.dataset.subj); });
     });
   }
+  // 선택한 탭을 URL(?tab=math)에 반영 — 새로고침·공유해도 같은 탭으로 열림
+  function syncURLTab(k) {
+    try {
+      var u = new URL(location.href);
+      if (k === "math") u.searchParams.set("tab", "math"); else u.searchParams.delete("tab");
+      history.replaceState(null, "", u.pathname + (u.search || "") + (u.hash || ""));
+    } catch (e) {}
+  }
   function switchSubject(k) {
-    if (!DATA_SOURCES[k] && k !== "all") return;
+    if (!DATA_SOURCES[k]) return;
     if (state.subject === k) return;
     state.subject = k;
+    syncURLTab(k);
     buildSeg();
     if (state.payloads.english || state.payloads.math) render();
     if (state.lastFetchAt && Date.now() - state.lastFetchAt > 1500) refresh(false);
   }
 
   function render() {
-    var subj = state.subject;
+    var subj = (state.subject === "math") ? "math" : "english";
     var pe = $("panel-english"), pm = $("panel-math"), content = $("content");
-    var showEn = subj === "all" || subj === "english";
-    var showMa = subj === "all" || subj === "math";
+    var showEn = subj === "english";
+    var showMa = subj === "math";
     var anyOk = false;
     var ed = state.payloads.english, md = state.payloads.math;
 
@@ -1071,7 +1081,7 @@ details.v6-details > summary .note { font-size: 11.5px; font-weight: 600; color:
       if (md && md.ok === true) anyOk = true;
     } else pm.classList.add("hidden");
 
-    content.classList.toggle("single", subj !== "all");
+    content.classList.add("single");
     content.classList.toggle("hidden", !anyOk && !!(ed || md));
     $("loading-state").classList.add("hidden");
     $("empty-state").classList.toggle("hidden", anyOk || !(ed || md));
@@ -1149,6 +1159,13 @@ details.v6-details > summary .note { font-size: 11.5px; font-weight: 600; color:
 
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "visible" && state.started && state.visible) { refresh(false); connectRealtime(); }
+  });
+  window.addEventListener("popstate", function () {
+    var k = subjectFromURL();
+    if (k === state.subject) return;
+    state.subject = k;
+    buildSeg();
+    if (state.payloads.english || state.payloads.math) render();
   });
 
   // ============================================================
