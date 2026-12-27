@@ -1266,6 +1266,9 @@ button:active { transform: scale(.97); }
   .clp-pos { font-size: 6pt; font-weight: 700; color: #555; margin-left: calc(5ch + 0.6mm); white-space: nowrap; }
   /* v6.7.1: 품사 바로 옆 뜻 개수 원형 배지 — CSS 원형(① 유니코드 대신 숫자), A4 흑백·절약 인쇄에서도 테두리·숫자 또렷 */
   .clp-cnt { display: inline-flex; align-items: center; justify-content: center; width: 3.6mm; height: 3.6mm; margin-left: 0.8mm; border: 0.7pt solid #333; border-radius: 50%; font-size: 6.6pt; font-weight: 800; line-height: 1; color: #111; vertical-align: -0.6mm; box-sizing: border-box; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  /* v6.7.1 추가지시: 품사별 뜻 개수 — 품사 라벨(.clp-pl)+원형 배지(.clp-cnt) 쌍, 쌍 사이는 1.1mm 균일 간격 */
+  .clp-pos .clp-cnt { margin-left: 0.45mm; }
+  .clp-pos .clp-pl + .clp-cnt + .clp-pl { margin-left: 1.1mm; }
   .clp-m { border-left: 0.8pt dashed #666 !important; padding-left: 1.2mm !important; padding-right: 0.8mm; font-size: 6.6pt; color: #111; }
   .clp-m > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .clp-m .clp-mi { font-style: normal; font-weight: 800; color: #333; }
@@ -1448,6 +1451,8 @@ body.clp-pv-open { overflow: hidden; }
 .clp-pv .clp-word[data-long="1"] { font-size: 7pt; }
 .clp-pv .clp-pos { font-size: 6pt; font-weight: 700; color: #555; margin-left: calc(5ch + 0.6mm); white-space: nowrap; }
 .clp-pv .clp-cnt { display: inline-flex; align-items: center; justify-content: center; width: 3.6mm; height: 3.6mm; margin-left: 0.8mm; border: 0.7pt solid #333; border-radius: 50%; font-size: 6.6pt; font-weight: 800; line-height: 1; color: #111; vertical-align: -0.6mm; box-sizing: border-box; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.clp-pv .clp-pos .clp-cnt { margin-left: 0.45mm; }
+.clp-pv .clp-pos .clp-pl + .clp-cnt + .clp-pl { margin-left: 1.1mm; }
 .clp-pv .clp-m { border-left: 0.8pt dashed #666; padding-left: 1.2mm; padding-right: 0.8mm; font-size: 6.6pt; color: #111; }
 .clp-pv .clp-m > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .clp-pv .clp-m .clp-mi { font-style: normal; font-weight: 800; color: #333; }
@@ -2595,7 +2600,7 @@ body.clp-pv-open { overflow: hidden; }
   <p class="wd-pop-note" id="wd-pop-note"></p>
 </div>
 
-<!-- v6.5/v6.7/v6.7.1: A4 접이식 인쇄 미리보기 모달 (v6.7 좌우 대칭·품사·뜻 번호·기출 배지 삭제 · v6.7.1 품사 옆 뜻 개수 원형 배지 .clp-cnt) -->
+<!-- v6.5/v6.7/v6.7.1: A4 접이식 인쇄 미리보기 모달 (v6.7 좌우 대칭·품사·뜻 번호·기출 배지 삭제 · v6.7.1 품사별 뜻 개수 원형 배지 동① 명② .clp-pl/.clp-cnt) -->
 <div class="clp-pv hidden" id="clp-pv" role="dialog" aria-modal="true" aria-labelledby="clp-pv-title" aria-hidden="true">
   <div class="clp-pv-back" id="clp-pv-back"></div>
   <div class="clp-pv-panel" role="document">
@@ -13465,16 +13470,55 @@ body.clp-pv-open { overflow: hidden; }
     return parts.map((p, i) => (i + 1) + ". " + p).join(" ");
   }
   function v63PrintMean(mean) { return v67MeanText(mean); }
-  // v6.7.1 ⑥ 뜻 개수 배지: v67MeanParts(...).length(분리된 뜻 개수)를 품사(.clp-pos) 바로 옆 원형 배지(.clp-cnt)로 — 1열(좌)·2열(우) 동일
+  // v6.7.1 ⑥/#17247 품사별 뜻 개수 배지: 뜻 조각마다 품사 태그([동]·[명]·[형]·[부]…)를 판정해
+  //   품사 라벨 바로 옆 원형 배지(동① 명②)로 표시. 태그 없는 조각은 단어의 대표 품사(첫 품사)에 배정.
+  //   품사 없음 4단어는 총개수 원형 배지만. (품사별 합계 == v67MeanParts 길이 100% 일치)
+  const V672_POS_TOK = "(?:명사|동사|형용사|부사|전치사|접속사|대명사|감탄사|관형사|명|동|형|부|전|접|대|감|관)";
+  const V672_POS_TAG = new RegExp("^\\[\\s*(" + V672_POS_TOK + "(?:\\s*[·,]\\s*" + V672_POS_TOK + ")*)\\s*\\]\\s*");
+  function v672PosCounts(id) {
+    const info = v62CoreInfo(id);
+    const raw = String(info.mean || "").trim();
+    const wordPos = v67PosOf(id);
+    const fallback = wordPos === "품사 없음" ? "" : wordPos.split("·")[0];
+    const order = [], map = {};
+    if (raw) raw.split(/\s*\/\s*/).forEach(seg0 => {
+      let seg = String(seg0).trim();
+      if (!seg) return;
+      let pos = "";
+      const mm = seg.match(V672_POS_TAG);
+      if (mm) {
+        const t = mm[1].split(/[·,]/)[0];
+        pos = v67NormPos(t) || v67NormPos(mm[1]);
+        seg = seg.replace(V672_POS_TAG, "").trim();
+      }
+      if (!pos) pos = fallback;
+      let n = 0;
+      seg.split(";").forEach(sub => {
+        sub = String(sub).trim();
+        if (!sub) return;
+        sub.replace(/(^|\s)(\d+)\.\s*/g, "$1\u0001").split("\u0001").forEach(ch => { if (String(ch).trim()) n++; });
+      });
+      if (!n || !pos) return;
+      if (!(pos in map)) { map[pos] = 0; order.push(pos); }
+      map[pos] += n;
+    });
+    return { order: order, map: map };
+  }
   function v67MeanCount(mean) { return v67MeanParts(mean).length; }
   function v63WordCell(id, no) {
     const info = v62CoreInfo(id);
     const pos = v67PosOf(id);
     const cnt = v67MeanCount(info.mean);
-    const wLong = String(info.word || "").length >= 17 ? ' data-long="1"' : "";
-    return `<span class="clp-box"></span><span class="clp-no">${String(no).padStart(2, "0")}</span><b class="clp-word"${wLong}>${esc(info.word)}</b>`
-      + `<span class="clp-pos">${esc(pos)}</span>`
-      + (cnt > 0 ? `<span class="clp-cnt" title="뜻 ${cnt}개">${cnt}</span>` : "");
+    const pc = v672PosCounts(id);
+    const wLen = String(info.word || "").length;
+    const wLong = (wLen >= 17 || (pc.order.length >= 2 && wLen >= 11)) ? ' data-long="1"' : "";
+    let posHtml;
+    if (pos === "품사 없음" || !pc.order.length) {
+      posHtml = `<span class="clp-pos">${esc(pos)}</span>` + (cnt > 0 ? `<span class="clp-cnt" title="뜻 ${cnt}개">${cnt}</span>` : "");
+    } else {
+      posHtml = `<span class="clp-pos">` + pc.order.map(p => `<span class="clp-pl">${esc(p)}</span><span class="clp-cnt" title="${esc(p)} ${pc.map[p]}뜻">${pc.map[p]}</span>`).join("") + `</span>`;
+    }
+    return `<span class="clp-box"></span><span class="clp-no">${String(no).padStart(2, "0")}</span><b class="clp-word"${wLong}>${esc(info.word)}</b>` + posHtml;
   }
   function v63MeanCell(id) {
     const parts = v67MeanParts(v62CoreInfo(id).mean);
